@@ -770,9 +770,26 @@ export function walk(m, i, t) {
   const phase = t * 0.088 + i * 34.3;
   const bridge = i < 6,
     a = Math.sin(phase);
-  const z = bridge ? 4 + 8 * a : [0.055, -4, 8.18][i % 3] + 0.135 * Math.cos(i);
+  const route =
+    i < 16
+      ? [0, [0.055, -4, 8.18][i % 3], 13]
+      : [
+          [-26, -4, 11],
+          [26, -4, 11],
+          [-26, 8, 11],
+          [26, 8, 11],
+          [-15, -18, 16],
+          [15, -18, 16],
+          [-18, 18, 16],
+          [18, 18, 16],
+          [0, -18, 13],
+          [0, 18, 14],
+          [-25, 0, 9],
+          [25, 0, 9],
+        ][(i - 16) % 12];
+  const z = bridge ? 4 + 8 * a : route[1] + 0.135 * Math.cos(i);
   const y = bridge ? Math.max(0, 1.05 * (1 - ((z - 4) / 3.6) ** 2)) : 0.005;
-  const x = bridge ? 0.408 * Math.cos(i) : a * 13;
+  const x = bridge ? 0.408 * Math.cos(i) : route[0] + a * route[2];
   const stride = (bridge ? z : x) * 9.3 + i;
   const moving = Math.min(1, Math.abs(Math.cos(phase)) * 3);
   const step = Math.sin(stride) * moving;

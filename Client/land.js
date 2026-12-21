@@ -1,3 +1,5 @@
+import { districts } from "./districts.js";
+import { outskirts } from "./outskirts.js";
 import { box, cone, rock, house, rand, flush, lantern } from "./models.js";
 export const spots = [
   [-10, 1, -2],
@@ -6,11 +8,12 @@ export const spots = [
   [-4, 7.35, -5],
   [5, 1, 6],
   [-6, 2, 9],
+  ...districts.map((d) => d.at),
 ];
 export function landscape(scene) {
   for (const s of [-1, 1]) {
-    box("#a4b780", 0, -0.55, 4 + s * 28, 94, 1, 50);
-    box("#928872", 0, -0.56, 4 + s * 3.1, 90, 1.05, 0.34);
+    box("#a4b780", 0, -0.55, 4 + s * 80, 300, 1, 154);
+    box("#928872", 0, -0.56, 4 + s * 3.1, 300, 1.05, 0.34);
     box("#dad0af", 0, -0.038, 4 + s * 3.92, 88, 0.045, 1.64);
     for (let i = -45; i <= 45; i++)
       box(
@@ -63,7 +66,7 @@ export function landscape(scene) {
       }
     }
   }
-  for (let x of [-13, 13]) {
+  for (let x of [-26, -13, 13, 26]) {
     box("#875433", x, 0.16, 4, 1.6, 0.22, 7);
     for (let s of [-1, 1])
       for (let z = 1; z <= 7; z++)
@@ -152,6 +155,7 @@ export function landscape(scene) {
       [i * 4.3, 14, 3, 2, 1, 3.1],
     );
   for (const args of buildings) house(scene, ...args);
+  outskirts(scene);
 }
 export function boat(scene) {
   box("#754123", 0, 0, 0, 2.6, 0.24, 0.86);

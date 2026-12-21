@@ -1,3 +1,4 @@
+import { navigation } from "./navigation.js";
 import { inkPass } from "./ink.js";
 import { grove } from "./garden.js";
 import { surfaces } from "./surfaces.js";
@@ -47,7 +48,7 @@ export function world(select, time, follow) {
     ),
     dummy = new T.Object3D();
   scene.add(waves);
-  const boats = [boat(scene), boat(scene)],
+  const boats = Array.from({ length: 4 }, () => boat(scene)),
     people = Array.from({ length: 52 }, (_, i) => resident(i));
   scene.add(...people);
   // Keep the chosen resident visible even behind a foreground roof.
@@ -146,11 +147,12 @@ export function world(select, time, follow) {
   controls.maxZoom = 18;
   controls.enableDamping = true;
   controls.screenSpacePanning = false;
-  controls.maxTargetRadius = 16;
+  const move = navigation(camera, controls);
+  scene.add(sun.target);
   function focus(i) {
     track(-1);
     const [x, , z] = spots[i] || [0, 0, 0];
-    controls.target.set(x, i === 3 ? 4 : 3.65, z);
+    controls.target.set(x, i === 3 ? 4 : i >= 6 ? 1.35 : 3.65, z);
     camera.position.set(x + 20, 33, z + 38);
     camera.zoom = spots[i] ? 1.7 : 1;
     camera.updateProjectionMatrix();
@@ -185,10 +187,14 @@ export function world(select, time, follow) {
     last = performance.now();
   const p = new T.Vector3();
   renderer.setAnimationLoop((now) => {
-    const hour = time(Math.min(0.25, (now - last) / 1000));
+    const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
+    const hour = time(dt);
     last = now;
     t = hour.total;
     controls.update();
+    move(dt);
+    sun.target.position.set(controls.target.x, 0, controls.target.z);
+    sun.position.set(-16, 26, 11).add(sun.target.position);
     const light = Math.min(
       1,
       Math.max(0, Math.sin(((hour.clock - 6) * Math.PI) / 12) * 2),
@@ -200,7 +206,7 @@ export function world(select, time, follow) {
     scene.background.copy(scene.fog.color);
     for (let i = 0; i < 180; i++) {
       dummy.position.set(
-        ((i * 13.71 + t * 0.32) % 54) - 27,
+        ((i * 13.71 + t * 0.32) % 88) - 44,
         -0.364,
         1.15 + ((i * 3.71) % 5.64),
       );
@@ -210,9 +216,12 @@ export function world(select, time, follow) {
     }
     waves.instanceMatrix.needsUpdate = true;
     boats.forEach((m, i) => {
-      let x = ((t * 0.65 + 16 + i * 23) % 46) - 23;
+      let x = ((t * 0.65 + 37 + i * 22) % 88) - 44;
       m.position.set(x, -0.22 + 0.03 * Math.sin(t * 3), 3.5 + i * 0.58);
-      m.visible = Math.abs(x) > 2 && Math.abs(Math.abs(x) - 13) > 2;
+      m.visible =
+        Math.abs(x) > 2 &&
+        Math.abs(Math.abs(x) - 13) > 2 &&
+        Math.abs(Math.abs(x) - 26) > 2;
     });
     people.forEach((m, i) => {
       m.visible = i < hour.pop;
@@ -244,6 +253,8 @@ export function world(select, time, follow) {
       const top = ((1 - p.y) * innerHeight) / 2;
       b.hidden =
         visiting !== -1 ||
+        p.z < -1 ||
+        p.z > 1 ||
         Math.abs(p.x) > 1 - 84 / innerWidth ||
         top < (innerWidth <= 760 ? 160 : 118) ||
         top > innerHeight - (innerWidth <= 760 ? 138 : 90);

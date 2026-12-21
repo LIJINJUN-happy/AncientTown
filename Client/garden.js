@@ -1,3 +1,4 @@
+import { districts } from "./districts.js";
 import * as T from "three";
 import { rand as r } from "./models.js";
 export function painted(width, height, draw) {
@@ -149,10 +150,21 @@ export function grove(scene) {
     shadow.scale.set(h * 0.92, h * 0.65, 1);
     scene.add(shadow);
   }
-  for (let i = 0; i < 155; i++) {
-    let x = r() * 54 - 27,
-      z = r() * 36 - 19;
+  for (let i = 0; i < 645; i++) {
+    let x = r() * 96 - 48,
+      z = r() * 78 - 39;
     if ((Math.abs(x) < 14 && z > -10 && z < 13) || (z > 0 && z < 8)) continue;
+    if (
+      districts.some(
+        ({ at: [u, , v] }) => Math.abs(x - u) < 4.8 && Math.abs(z - v) < 4.4,
+      )
+    )
+      continue;
+    if (
+      [-18, -4, 0, 8, 18].some((v) => Math.abs(z - v) < 1.3) ||
+      [-26, 0, 26].some((u) => Math.abs(x - u) < 1.25)
+    )
+      continue;
     plant(x, z, 2.5 + r() * 4, i % 8 === 0 ? 1 : i % 2 ? 3 : 0);
   }
   for (const [x, z, k, h] of [
@@ -188,6 +200,13 @@ export function grove(scene) {
     if (Math.abs(x) < 1.4 || (z < 0 && x < -7 && x > -13 && z > -4)) continue;
     plant(x, z, 0.45 + r() * 0.74, i % 3 ? 0 : 3);
   }
+  for (let i = 0; i < 5; i++)
+    for (let j = 0; j < 3; j++) {
+      const x = -36 + 3 * i,
+        z = 21 + 2.3 * j;
+      if (Math.abs(x + 30) > 2) plant(x, z, 2.6 + r() * 0.55, 1);
+      plant(29 + i * 2.7, -16 + j * 2.35, 3.1 + r() * 1.95, 3);
+    }
   return (daylight) => {
     for (const m of materials)
       m.color.set(0x637397).lerp(new T.Color(0xffffff), daylight);

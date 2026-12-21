@@ -1,3 +1,4 @@
+import { districts, districtAt, output } from "./districts.js";
 export const sites = [
   "稻香田",
   "临水坊",
@@ -5,6 +6,7 @@ export const sites = [
   "望江塔",
   "柳溪渡",
   "杏花里",
+  ...districts.map((d) => d.name),
 ];
 export const folk = [
   ["沈禾", "农人", "与陆舟约好，秋收后一起运新米。"],
@@ -48,7 +50,15 @@ export const jobs = [
     "民心增加 12 点，迁入 2 人（受住所限制）",
   ],
 ];
-export const units = { wood: "木材", rice: "粮食", cash: "铜钱" };
+export const units = {
+  herbs: "药材",
+  ore: "铁矿",
+  tea: "茶叶",
+  mood: "民心",
+  wood: "木材",
+  rice: "粮食",
+  cash: "铜钱",
+};
 export function start() {
   return {
     day: 0,
@@ -58,6 +68,10 @@ export function start() {
     rice: 186,
     wood: 96,
     mood: 86,
+    herbs: 0,
+    ore: 0,
+    tea: 0,
+    used: {},
     levels: sites.map(() => 1),
     job: 0,
     stage: 0,
@@ -65,6 +79,18 @@ export function start() {
     done: 0,
     history: ["卯时 · 柳溪渡迎来第一艘客船", "辰时 · 沈禾捎来修渠的口信"],
   };
+}
+export function restore(data) {
+  if (
+    !Array.isArray(data?.levels) ||
+    data.levels.length < 6 ||
+    !Array.isArray(data.history) ||
+    !Number.isFinite(data.hour)
+  )
+    return start();
+  const s = { ...start(), ...data };
+  s.levels = sites.map((_, i) => data.levels[i] ?? 1);
+  return s;
 }
 export function date(s) {
   return [
@@ -135,7 +161,27 @@ export function act(s, action, i) {
   let bill = {};
   let apply;
   const [title, , target, key, n] = jobs[s.job];
-  if (action === "build" && sites[i] && s.levels[i] < 4) {
+  if (action === "work" && districtAt(i)) {
+    const place = districtAt(i);
+    if (s.used[i] === s.day) return "今日已办理，明日再来";
+    const gain = output(s, i);
+    if (gain.mood && s.mood === 100) return "民心已满";
+    bill = place.cost || {};
+    apply = () => {
+      for (const [key, n] of Object.entries(gain)) {
+        if (key === "mood") mood(s, n);
+        else s[key] += n;
+      }
+      s.used[i] = s.day;
+    };
+    const [type] = Object.keys(gain);
+    msg =
+      place.action +
+      "，" +
+      units[type] +
+      " +" +
+      (type === "mood" ? Math.min(100 - s.mood, gain[type]) : gain[type]);
+  } else if (action === "build" && sites[i] && s.levels[i] < 4) {
     bill = cost(s, i);
     apply = () => s.levels[i]++;
     msg = sites[i] + " 修缮完工";

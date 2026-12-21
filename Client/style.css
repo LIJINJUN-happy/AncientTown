@@ -552,3 +552,116 @@ output {
     font-size: 13px;
   }
 }
+.pad {
+  position: fixed;
+  bottom: 102px;
+  left: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  grid-template-rows: repeat(3, 34px);
+  padding: 4px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    #a9492a 4px,
+    #ead9b5 5px,
+    #fff8e8 9px,
+    #f8edcf
+  );
+  touch-action: none;
+  user-select: none;
+}
+.pad button {
+  font: bold 23px Georgia;
+  touch-action: none;
+}
+.pad button:active {
+  color: #fff;
+  background: var(--green);
+}
+[data-pan="up"] {
+  grid-area: 1/2;
+}
+[data-pan="left"] {
+  grid-area: 2/1;
+}
+[data-pan="right"] {
+  grid-area: 2/3;
+}
+[data-pan="down"] {
+  grid-area: 3/2;
+}
+.following .pad {
+  display: none;
+}
+.atlas {
+  position: fixed;
+  left: 22px;
+  top: 183px;
+  padding: 12px 17px;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+.atlas svg {
+  color: var(--red);
+}
+.places {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.places button {
+  padding: 8px 1px;
+  font-size: 14px;
+  background: #efe2c5;
+  border: var(--border);
+}
+.places button:hover {
+  background: var(--green);
+  color: #fff;
+}
+.places .visited,
+.done {
+  color: #705532;
+}
+.places .visited:after {
+  content: "✓";
+  color: #357358;
+  font-size: 12px;
+}
+.places .visited {
+  gap: 2px;
+}
+@media (max-width: 370px) {
+  .places {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .pad {
+    left: 9px;
+    bottom: 148px;
+    grid-template-columns: repeat(3, 30px);
+    grid-template-rows: repeat(3, 30px);
+  }
+  .atlas {
+    top: 132px;
+    right: 9px;
+    left: auto;
+    font-size: 13px;
+    padding: 12px;
+    gap: 4px;
+  }
+}
+@media (max-height: 550px) {
+  .pad {
+    display: none;
+  }
+  .atlas {
+    top: 100px;
+    left: 238px;
+  }
+  .task {
+    top: 94px;
+  }
+}

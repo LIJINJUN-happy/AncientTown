@@ -39,7 +39,7 @@ export function surfaces(scene) {
     0,
     4,
     -0.38,
-    120,
+    300,
     6,
     painted(1536, 512, (c) => {
       const gradient = c.createLinearGradient(0, 0, 0, 512);
@@ -89,7 +89,7 @@ export function surfaces(scene) {
       }
     }),
     0,
-    6,
+    15,
   );
   function stone() {
     return painted(1024, 192, (c) => {
@@ -113,8 +113,51 @@ export function surfaces(scene) {
       }
     });
   }
-  for (const z of [0.04, 7.96, -4])
-    strip(0, z, 0.002, 48, z === -4 ? 1.3 : 1.6, stone(), 0, 6);
-  for (const z of [-8.5, 16.5])
-    strip(0, z, 0.006, 17, 2, stone(), Math.PI / 2, 2);
+  const pave = stone();
+  const path = stone();
+  for (const z of [0.04, 7.96, -4, -18, 18])
+    strip(0, z, 0.002, 84, z === -4 ? 1.3 : 1.6, pave, 0, 10);
+  for (const x of [-26, 0, 26])
+    for (const z of [-12, 20])
+      strip(x, z, 0.006, 25, 1.8, path, Math.PI / 2, 3);
+  // Small paths into the orchards and workshops.
+  const lane = stone();
+  for (const [x, z] of [
+    [-30, 20.9],
+    [-11, 20.9],
+    [16, 20.9],
+    [29, 15.1],
+    [-16, -20.9],
+    [18, -20.9],
+    [-34, -2],
+    [-23, -2],
+    [23, -2],
+    [35, -4.8],
+  ])
+    strip(x, z, 0.01, 6, 1.24, lane, Math.PI / 2, 1);
+  for (const [x, z, word, color] of [
+    [-23, -4.14, "藥", "#1d564c"],
+    [-34, -4.14, "米", "#aa5225"],
+    [23, -4.1, "鐵", "#243c4c"],
+    [-11, 25.32, "茶", "#355c3b"],
+    [16, 26.68, "錦", "#9c4046"],
+  ]) {
+    const map = painted(128, 240, (c) => {
+      c.fillStyle = color;
+      c.fillRect(0, 0, 128, 240);
+      c.strokeStyle = c.fillStyle = "#ffe1a1";
+      c.lineWidth = 4;
+      c.strokeRect(7, 7, 114, 226);
+      c.font = "bold 96px KaiTi,serif";
+      c.textAlign = "center";
+      c.fillText(word, 64, 151);
+      for (let y of [36, 204]) c.fillRect(37, y, 54, 4);
+    });
+    const sign = new T.Mesh(
+      new T.BoxGeometry(0.66, 1.27, 0.07),
+      new T.MeshStandardMaterial({ map }),
+    );
+    sign.position.set(x - 1.83, 1.65, z + 0.1);
+    scene.add(sign);
+  }
 }
