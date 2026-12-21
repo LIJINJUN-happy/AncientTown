@@ -34,6 +34,7 @@ export function landscape(scene) {
   box("#dad0af", 0, -0.025, -11, 2, 0.04, 22);
   box("#dad0af", 0, -0.025, 14, 2, 0.04, 13);
   box("#dad0af", 0, -0.025, -4, 44, 0.04, 1.3);
+  flush(scene);
   for (let i = 0; i < 3; i++)
     for (let j = 0; j < 2; j++) {
       let x = -12 + i * 2.23,
@@ -53,6 +54,9 @@ export function landscape(scene) {
           );
       }
     }
+  const crops = flush(scene);
+  // The two abutments survive the flood. Only the middle span is rebuilt.
+  const span = [];
   for (let i = -12; i <= 12; i++) {
     let z = 4 + i * 0.3,
       y = 1.05 * (1 - (i / 12) ** 2);
@@ -65,6 +69,7 @@ export function landscape(scene) {
         cone("#ffbb4d", s * 0.88, y + 0.53, z, 0.11, 0.13);
       }
     }
+    if (i === -6 || i === 5 || i === 12) span.push(flush(scene));
   }
   for (let x of [-26, -13, 13, 26]) {
     box("#875433", x, 0.16, 4, 1.6, 0.22, 7);
@@ -78,12 +83,13 @@ export function landscape(scene) {
     cone("#77432c", x, 0.14, 5, 0.095, 1.35, 0.095);
     lantern(x, 0.98, 5);
   }
-  for (let x of [-8, -2, 2, 8, 11]) {
+  for (let x of [-6.32, -2, 2, 8, 11]) {
     box("#833b24", x, 0.85, 0.73, 0.07, 1.76, 0.07);
     box("#833b24", x, 1.72, 0.73, 0.72, 0.07, 0.07);
     lantern(x + 0.28, 1.51, 0.73);
   }
   // Riverside tea and fruit stalls
+  flush(scene);
   for (const [x, z, color] of [
     [2.45, 0.43, "#ad4126"],
     [5.7, 0.45, "#327272"],
@@ -121,6 +127,7 @@ export function landscape(scene) {
         );
     }
   }
+  const stalls = flush(scene);
   for (const [x, z] of [
     [-7.4, 0.8],
     [-11, 0.85],
@@ -156,6 +163,7 @@ export function landscape(scene) {
     );
   for (const args of buildings) house(scene, ...args);
   outskirts(scene);
+  return { crops, bridge: span[1], stalls };
 }
 export function boat(scene) {
   box("#754123", 0, 0, 0, 2.6, 0.24, 0.86);

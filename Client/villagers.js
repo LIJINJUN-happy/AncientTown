@@ -465,8 +465,10 @@ function sculptHead(g, kind, skin, accent) {
   eyeMesh.geometry.translate(0, 0.02, 0);
   return eyeMesh;
 }
-function makeTemplate(kind, distant) {
-  const [coat, hem, belt, skin] = wardrobe[kind],
+function makeTemplate(kind, distant, player = false) {
+  const [coat, hem, belt, skin] = player
+      ? ["#cf4f2c", "#542c36", "#195458", "#ffbf8b"]
+      : wardrobe[kind],
     long = [1, 3, 5].includes(kind);
   const m = new T.Group(),
     g = new Sculpt(distant);
@@ -624,6 +626,56 @@ function makeTemplate(kind, distant) {
       ],
       [0.004, 0.006],
     );
+  if (player) {
+    // A bamboo pack, rolled travelling mat and red scarf distinguish Lin Chuan.
+    g.add(new T.BoxGeometry(0.42, 0.51, 0.21), "#875028", 0, 0.914, -0.21);
+    for (const s of sides) {
+      g.add(
+        new T.BoxGeometry(0.044, 0.55, 0.24),
+        "#e8b559",
+        s * 0.155,
+        0.91,
+        -0.21,
+      );
+      g.stroke(
+        "#67362a",
+        [
+          [s * 0.17, 1.12, -0.25],
+          [s * 0.14, 1.2, 0.045],
+          [s * 0.165, 0.86, 0.12],
+        ],
+        0.024,
+      );
+    }
+    g.add(
+      new T.CylinderGeometry(0.084, 0.084, 0.62, 16),
+      "#f4cc85",
+      0,
+      1.191,
+      -0.24,
+      Math.PI / 2,
+    );
+    for (const s of sides)
+      g.add(
+        new T.CylinderGeometry(0.088, 0.088, 0.047, 16),
+        "#436052",
+        s * 0.178,
+        1.191,
+        -0.24,
+        Math.PI / 2,
+      );
+    g.stroke(
+      "#b22c1d",
+      [
+        [0, 1.262, -0.15],
+        [-0.19, 1.18, -0.27],
+        [-0.375, 1.06, -0.35],
+        [-0.384, 0.875, -0.46],
+      ],
+      0.051,
+      0.48,
+    );
+  }
   if (kind === 5 || kind === 4) {
     g.stroke(
       "#805436",
@@ -740,6 +792,12 @@ function makeTemplate(kind, distant) {
   return m;
 }
 
+export function traveller() {
+  const m = makeTemplate(2, false, true);
+  m.scale.setScalar(0.58);
+  m.name = "林川";
+  return m;
+}
 export function resident(i) {
   const kind = i % wardrobe.length;
   if (!templates.has(kind)) {
@@ -766,9 +824,9 @@ export function detailLevel(m, i, distant) {
 }
 
 // Distance travelled drives the step cycle, including on the sloping bridge.
-export function walk(m, i, t) {
+export function walk(m, i, t, open = true) {
   const phase = t * 0.088 + i * 34.3;
-  const bridge = i < 6,
+  const bridge = open && (i < 6 || i === 6 || i === 8 || i === 10),
     a = Math.sin(phase);
   const route =
     i < 16
@@ -787,7 +845,7 @@ export function walk(m, i, t) {
           [-25, 0, 9],
           [25, 0, 9],
         ][(i - 16) % 12];
-  const z = bridge ? 4 + 8 * a : route[1] + 0.135 * Math.cos(i);
+  const z = bridge ? 4 + 5.65 * a : route[1] + 0.135 * Math.cos(i);
   const y = bridge ? Math.max(0, 1.05 * (1 - ((z - 4) / 3.6) ** 2)) : 0.005;
   const x = bridge ? 0.408 * Math.cos(i) : route[0] + a * route[2];
   const stride = (bridge ? z : x) * 9.3 + i;
@@ -797,6 +855,27 @@ export function walk(m, i, t) {
   m.rotation.y =
     (bridge ? 0 : Math.PI / 2) +
     Math.atan2(0.123 * Math.sin(phase), Math.cos(phase));
+  pose(m, i, t, stride, moving);
+}
+// A family crosses together when the stall opens, then walks the two banks.
+export function newcomers(m, i, t) {
+  const lane = i - 7;
+  const phase = t * 0.15 + lane * 0.084;
+  const z = 4 - 4.06 * Math.sin(phase);
+  const height = Math.max(0, 1.05 * (1 - ((z - 4) / 3.6) ** 2));
+  const stride = z * 9 + i,
+    speed = Math.min(1, Math.abs(Math.cos(phase)) * 3);
+  m.scale.setScalar(i === 8 ? 0.39 : 0.51);
+  m.position.set(
+    lane * 0.45,
+    height + 0.026 + 0.012 * speed * Math.sin(stride) ** 2,
+    z,
+  );
+  m.rotation.y = Math.atan2(0.125 * Math.sin(phase), -Math.cos(phase));
+  pose(m, i, t, stride, speed);
+}
+export function pose(m, i, t, stride = 0, moving = 0) {
+  const step = Math.sin(stride) * moving;
   const [head, body, leftArm, leftLeg, rightArm, rightLeg] = m.children;
   const blink = (t + i * 0.793) % (3.4 + (i % 5) * 0.37);
   head.children[0].scale.y =

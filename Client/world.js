@@ -5,9 +5,12 @@ import { surfaces } from "./surfaces.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { landscape, boat, spots } from "./land.js";
-import { resident, walk, detailLevel } from "./villagers.js";
+import { resident, walk, detailLevel, newcomers } from "./villagers.js";
 import { sites } from "./town.js";
-export function world(select, time, follow) {
+import { walking, portraits } from "./walking.js";
+import { revival } from "./revival.js";
+import { finished } from "./journey.js";
+export function world(select, time, follow, app) {
   const root = document.querySelector("#world"),
     scene = new T.Scene(),
     camera = new T.OrthographicCamera(-15, 15, 10, -10, 0.1, 160),
@@ -33,7 +36,7 @@ export function world(select, time, follow) {
   sun.shadow.normalBias = 0.035;
   sun.shadow.bias = -0.00025;
   scene.add(sun, sky);
-  landscape(scene);
+  const town = landscape(scene);
   const paint = inkPass(renderer),
     tint = grove(scene);
   surfaces(scene);
@@ -49,7 +52,7 @@ export function world(select, time, follow) {
     dummy = new T.Object3D();
   scene.add(waves);
   const boats = Array.from({ length: 4 }, () => boat(scene)),
-    people = Array.from({ length: 52 }, (_, i) => resident(i));
+    people = Array.from({ length: 55 }, (_, i) => resident(i));
   scene.add(...people);
   // Keep the chosen resident visible even behind a foreground roof.
   const portrait = new T.Scene(),
@@ -102,7 +105,7 @@ export function world(select, time, follow) {
   const canvas = renderer.domElement;
   let down;
   function pick(e) {
-    if (visiting !== -1) return -1;
+    if (visiting !== -1 || app.playing()) return -1;
     const scale = (innerHeight * camera.zoom) / (2 * camera.top);
     let best = -1,
       dist = Infinity;
@@ -132,12 +135,23 @@ export function world(select, time, follow) {
     if (!e.buttons) canvas.style.cursor = pick(e) >= 0 ? "pointer" : "grab";
   });
   canvas.addEventListener("pointerup", (e) => {
-    if (
-      down &&
-      down[2] !== -1 &&
-      Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6
-    )
-      follow(down[2]);
+    if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) {
+      if (app.playing() && !app.blocked()) {
+        const ray = new T.Raycaster();
+        ray.setFromCamera(
+          new T.Vector2(
+            (e.clientX / innerWidth) * 2 - 1,
+            1 - (e.clientY / innerHeight) * 2,
+          ),
+          camera,
+        );
+        const hit = ray.ray.intersectPlane(
+          new T.Plane(new T.Vector3(0, 1, 0), 0),
+          new T.Vector3(),
+        );
+        if (hit) walker.go(hit.x, hit.z);
+      } else if (down[2] !== -1) follow(down[2]);
+    }
     down = null;
   });
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -147,7 +161,15 @@ export function world(select, time, follow) {
   controls.maxZoom = 18;
   controls.enableDamping = true;
   controls.screenSpacePanning = false;
-  const move = navigation(camera, controls);
+  const walker = walking(scene, people, camera, controls, app);
+  const faces = portraits(renderer, [...people.slice(0, 6), walker.player]);
+  const develop = revival(scene, town, app.hero);
+  const move = navigation(
+    camera,
+    controls,
+    () => visiting === -1 && !app.blocked(),
+    walker.travel,
+  );
   scene.add(sun.target);
   function focus(i) {
     track(-1);
@@ -158,7 +180,7 @@ export function world(select, time, follow) {
     camera.updateProjectionMatrix();
     controls.update();
   }
-  focus();
+  walker.focus();
   function resize() {
     const a = innerWidth / innerHeight,
       h = Math.max(11.45, 15 / Math.max(0.61, a));
@@ -183,6 +205,7 @@ export function world(select, time, follow) {
     root.append(b);
     return b;
   });
+  let marketTime = null;
   let t = 0,
     last = performance.now();
   const p = new T.Vector3();
@@ -191,16 +214,19 @@ export function world(select, time, follow) {
     const hour = time(dt);
     last = now;
     t = hour.total;
+    controls.enabled = !app.dialog();
     controls.update();
     move(dt);
-    sun.target.position.set(controls.target.x, 0, controls.target.z);
-    sun.position.set(-16, 26, 11).add(sun.target.position);
     const light = Math.min(
       1,
       Math.max(0, Math.sin(((hour.clock - 6) * Math.PI) / 12) * 2),
     );
+    walker.update(now / 1000, light);
+    develop(t);
+    sun.target.position.set(controls.target.x, 0, controls.target.z);
+    sun.position.set(-16, 26, 11).add(sun.target.position);
     sun.intensity = 0.18 + light * 2;
-    sky.intensity = 1.1 + 0.75 * light;
+    sky.intensity = 1.32 + 0.53 * light;
     sky.color.set(0x759bea).lerp(new T.Color(0xfffaff), light);
     scene.fog.color.set(0x33496e).lerp(new T.Color(0xffefd8), light);
     scene.background.copy(scene.fog.color);
@@ -223,6 +249,7 @@ export function world(select, time, follow) {
         Math.abs(Math.abs(x) - 13) > 2 &&
         Math.abs(Math.abs(x) - 26) > 2;
     });
+    if (marketTime === null && finished(app.hero, "open")) marketTime = t;
     people.forEach((m, i) => {
       m.visible = i < hour.pop;
       if (m.visible) {
@@ -233,13 +260,20 @@ export function world(select, time, follow) {
             ? i !== visiting
             : (innerHeight * camera.zoom) / (2 * camera.top) < 75,
         );
-        walk(m, i, t);
+        if (i >= 6 && i <= 8 && marketTime !== null)
+          newcomers(m, i, t - marketTime);
+        else if (i >= 6) walk(m, i, t, finished(app.hero, "repair"));
       }
     });
     if (visiting >= hour.pop) follow(0);
     if (visiting !== -1) followStep();
     tint(light);
-    paint(scene, camera, visiting === -1 ? null : portrait);
+    paint(
+      scene,
+      camera,
+      visiting === -1 ? null : portrait,
+      app.playing() ? walker.foreground : null,
+    );
     labels.forEach((b, i) => {
       p.set(...spots[i]);
       p.y += 0.7;
@@ -252,6 +286,7 @@ export function world(select, time, follow) {
         "px)";
       const top = ((1 - p.y) * innerHeight) / 2;
       b.hidden =
+        app.playing() ||
         visiting !== -1 ||
         p.z < -1 ||
         p.z > 1 ||
@@ -261,6 +296,12 @@ export function world(select, time, follow) {
     });
   });
   return {
+    faces,
+    walker,
+    play() {
+      track(-1);
+      walker.focus();
+    },
     focus,
     track,
     detail() {

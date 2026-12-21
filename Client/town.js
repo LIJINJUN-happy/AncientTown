@@ -1,4 +1,5 @@
 import { districts, districtAt, output } from "./districts.js";
+import { createJourney, restoreJourney, finished } from "./journey.js";
 export const sites = [
   "稻香田",
   "临水坊",
@@ -61,6 +62,7 @@ export const units = {
 };
 export function start() {
   return {
+    hero: createJourney(),
     day: 0,
     hour: 9,
     pop: 28,
@@ -89,6 +91,7 @@ export function restore(data) {
   )
     return start();
   const s = { ...start(), ...data };
+  s.hero = restoreJourney(data.hero);
   s.levels = sites.map((_, i) => data.levels[i] ?? 1);
   return s;
 }
@@ -100,23 +103,39 @@ export function date(s) {
     "子丑寅卯辰巳午未申酉戌亥"[Math.floor((s.hour + 1) / 2) % 12],
   ];
 }
-export const cap = (s) => 28 + 6 * s.levels[5];
+export const cap = (s) =>
+  28 + 6 * s.levels[5] + (finished(s.hero, "open") ? 3 : 0);
 export function income(s) {
   const [field, shop, forest, tower, pier] = s.levels;
+  const market = finished(s.hero, "open") && s.hero.route;
   return {
-    cash: 5 * shop + 4 * pier + (s.done & 2 ? 4 : 0),
+    cash:
+      5 * shop +
+      4 * pier +
+      (s.done & 2 ? 4 : 0) +
+      (finished(s.hero, "repair") ? 3 : 0) +
+      (market === "trade" ? 9 : 0),
     wood: 3 * forest,
     rice:
       [25, 30, 44, 9][Math.floor(s.day / 7) % 4] +
       6 * (field - 1) +
+      (finished(s.hero, "water") ? 6 : 0) +
+      (market === "kitchen" ? 3 : 0) +
       (s.done & 1 ? 4 : 0) -
       s.pop,
     mood: tower - 1,
   };
 }
 export function cost(s, i) {
-  return { cash: s.levels[i] * 50, wood: s.levels[i] * 16 };
+  return {
+    cash: s.levels[i] * (s.hero.fame >= 35 ? 45 : 50),
+    wood: s.levels[i] * 16,
+  };
 }
+export const prices = (s) => ({
+  rice: s.hero.fame >= 100 ? 20 : 24,
+  feast: s.hero.fame >= 150 ? 9 : 15,
+});
 export function record(s, msg) {
   s.history.push(date(s)[3] + "时 · " + msg);
   s.history = s.history.slice(-40);
@@ -186,7 +205,7 @@ export function act(s, action, i) {
     apply = () => s.levels[i]++;
     msg = sites[i] + " 修缮完工";
   } else if (action === "buy") {
-    bill.cash = 24;
+    bill.cash = prices(s).rice;
     apply = () => (s.rice += 20);
     msg = "购入 20 石米";
   } else if (action === "sell") {
@@ -194,7 +213,7 @@ export function act(s, action, i) {
     apply = () => (s.cash += 16);
     msg = "售米得 16 文";
   } else if (action === "feast" && s.mood < 100) {
-    bill.rice = 15;
+    bill.rice = prices(s).feast;
     apply = () => mood(s, 8);
     msg = "摆下百家宴，民心回暖";
   } else if (action === "accept" && !s.stage) {
@@ -208,6 +227,9 @@ export function act(s, action, i) {
         s.pop = Math.min(cap(s), s.pop + 2);
       } else if (s.done & (1 << s.job)) s.cash += 40;
       s.done |= 1 << s.job;
+      s.hero.coins += 8;
+      s.hero.fame += 3;
+      msg += " · 私钱 +8 · 威望 +3";
       next(s);
     };
     msg = "办成「" + title + "」";

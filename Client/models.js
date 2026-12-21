@@ -166,6 +166,7 @@ export function house(
   angle = 0,
   tower = false,
 ) {
+  const footprint = { x, z, w, d, angle, floors };
   let y = 0.24;
   box("#928977", 0, 0.12, 0, w + 0.28, 0.24, d + 0.26);
   for (let f = 0; f < floors; f++) {
@@ -255,6 +256,7 @@ export function house(
       cone(gold, 0, y + i * 0.18, 0, 0.2 - i * 0.03, 0.09);
   }
   const m = flush(parent, x, 0, z);
+  m.userData.house = footprint;
   m.rotation.y = angle;
   return m;
 }

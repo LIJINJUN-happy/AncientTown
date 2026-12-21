@@ -14,6 +14,7 @@ export function inkPass(renderer) {
     eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
   const uniform = {
     portrait: { value: false },
+    walking: { value: false },
     faceMap: { value: foreground.texture },
     faceDepth: { value: foreground.depthTexture },
     colorMap: { value: target.texture },
@@ -29,7 +30,7 @@ export function inkPass(renderer) {
         fragmentShader: `
 varying vec2 v;
 uniform sampler2D colorMap,depthMap,faceMap,faceDepth;
-uniform bool portrait;
+uniform bool portrait,walking;
 uniform vec2 pixel;
 float noise(vec2 p){
 vec3 v3=fract(vec3(p.xyx)*.1031);
@@ -52,6 +53,17 @@ float center=z(v);
 float edge=abs(z(v+dx)+z(v-dx)-2.*center)+abs(z(v+dy)+z(v-dy)-2.*center);
 float line=smoothstep(.06,.65,edge)*(.53+grain*.23)*(1.-smoothstep(51.,69.,center));
 vec3 c=texture2D(colorMap,v).rgb;
+// A foreground shop sign or passing resident should never hide the player.
+if(walking){
+ float actor=texture2D(faceDepth,v).r*160.;
+ if(actor<159.9){
+   vec3 dye=texture2D(faceMap,v).rgb;
+   c=actor>center+.02?mix(c,dye,.76):dye;
+   float rim=abs(texture2D(faceDepth,v+dx).r+texture2D(faceDepth,v-dx).r-2.*actor/160.)+
+             abs(texture2D(faceDepth,v+dy).r+texture2D(faceDepth,v-dy).r-2.*actor/160.);
+   line=smoothstep(.0001,.0018,rim)*.49;
+ }
+}
 
 if(portrait){
  if(center>159.9){
@@ -78,7 +90,7 @@ gl_FragColor=vec4(c,1.);
       }),
     ),
   );
-  return (scene, camera, portrait) => {
+  return (scene, camera, portrait, walking) => {
     renderer.getDrawingBufferSize(size);
     if (size.x !== target.width || size.y !== target.height) {
       target.setSize(size.x, size.y);
@@ -87,11 +99,12 @@ gl_FragColor=vec4(c,1.);
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
     uniform.portrait.value = !!portrait;
-    if (portrait) {
+    uniform.walking.value = !!walking;
+    if (portrait || walking) {
       if (foreground.width !== size.x || foreground.height !== size.y)
         foreground.setSize(size.x, size.y);
       renderer.setRenderTarget(foreground);
-      renderer.render(portrait, camera);
+      renderer.render(portrait || walking, camera);
     }
     renderer.setRenderTarget(null);
     renderer.render(screen, eye);

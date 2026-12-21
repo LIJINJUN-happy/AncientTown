@@ -1,5 +1,7 @@
 import { districtAt, output } from "./districts.js";
 import { world } from "./world.js";
+import { adventure } from "./adventure.js";
+import { growth } from "./journey.js";
 import {
   start,
   restore,
@@ -14,6 +16,7 @@ import {
   cap,
   income,
   cost,
+  prices,
 } from "./town.js";
 import {
   createIcons,
@@ -39,8 +42,14 @@ import {
   HandHeart,
   ChevronRight,
   Mountain,
+  Backpack,
+  Footprints,
+  Map,
 } from "lucide";
 const icons = {
+  Backpack,
+  Footprints,
+  Map,
   Landmark,
   Users,
   Coins,
@@ -64,13 +73,18 @@ const icons = {
   ChevronRight,
   Mountain,
 };
-const key = "yunxi.save.v1",
+const second = new URLSearchParams(location.search).get("slot") === "2";
+const key = second ? "yunxi.save.v1.second" : "yunxi.save.v1",
   q = (x) => document.querySelector(x),
   panel = q("aside"),
   toast = q("output");
 let watching = -1;
+let playing = true,
+  dirty = false,
+  checkpoint = 0;
 let s = start(),
   speed = 1,
+  clockStarted = false,
   tab = "",
   idx = 0,
   timer,
@@ -86,6 +100,7 @@ try {
 function save() {
   try {
     localStorage.setItem(key, JSON.stringify(s));
+    dirty = false;
   } catch {
     storage = false;
   }
@@ -103,9 +118,11 @@ const tool = (cmd, label, symbol) =>
   `<button data-action='${cmd}' title='${label}' aria-label='${label}'>${icon(symbol)}</button>`;
 const signed = (x) => (x > 0 ? "+" + x : x);
 function render() {
+  document.body.classList.toggle("playing", playing);
+  q("#interact").hidden = true;
   const [year, season, day, period] = date(s);
   const night = s.hour < 6 || s.hour >= 18;
-  const [title, , where] = jobs[s.job];
+  const [, , where] = jobs[s.job];
   q("#hud").innerHTML =
     watching >= 0
       ? portraitHud()
@@ -126,7 +143,7 @@ function render() {
           )
           .join("")}</section>
 <div class='paper tools'>${tool("eye", "显示或隐藏地标", "Eye")}${tool("help", "玩法说明", "CircleHelp")}</div></header>
-<button class="paper atlas" data-action="atlas">${icon("Mountain")}舆图 · ${sites.length} 景</button><button class='paper task' data-action='job'>${icon("ScrollText")}<span><small>乡里委托 · 余 ${s.due - s.day} 日</small><b>${s.stage ? "前往" + sites[where] : title}</b></span>${icon("ChevronRight")}</button>
+${book.hud(playing)}
 <div class='paper zoom'>${tool("in", "放大", "Plus")}${tool("reset", "回到全景", "Crosshair")}${tool("out", "缩小", "Minus")}</div>
 <footer><div class='paper time'>${icon(night ? "Moon" : "Sun")}<b>${period}时</b>${tool("pause", speed ? "暂停" : "继续", speed ? "Pause" : "Play")}${[1, 2, 5].map((v) => btn("speed:" + v, v + "×", "", speed === v ? "active" : "")).join("")}</div>
 <nav class='paper'>${[
@@ -165,10 +182,11 @@ function renderPanel() {
     Object.entries(obj)
       .map(([k, n]) => n + " " + units[k])
       .join("、");
+  if (tab === "bag" || tab === "story") [heading, content] = book.section(tab);
   if (tab === "atlas") {
     heading = "云溪舆图";
     content =
-      "<p>点选地点直达。方向键或 WASD 移动，拖动旋转。</p>" +
+      "<p>点选地标切换到全景查看镇务，林川会在原处等你。按 Tab 回到人物。</p>" +
       ["西市", "东市", "北岭", "南岸", "镇中"]
         .map(
           (area) =>
@@ -193,7 +211,7 @@ function renderPanel() {
   }
   if (tab === "town") {
     heading = "镇务总览";
-    content = `<p>已安居 ${s.pop} 人，尚可容纳 ${cap(s) - s.pop} 人。选择一处地点查看修缮收益。</p><p>${stock}</p>${sites.map((a, i) => link(i, a + "　" + s.levels[i] + " 级")).join("")}`;
+    content = `<h3>${growth(s.hero)}</h3><p>${book.benefits(s.hero)}</p><p>已安居 ${s.pop} 人，尚可容纳 ${cap(s) - s.pop} 人。选择一处地点查看修缮收益。</p><p>${stock}</p>${sites.map((a, i) => link(i, a + "　" + s.levels[i] + " 级")).join("")}`;
   }
   if (tab === "folk") {
     heading = "乡民名册";
@@ -218,7 +236,7 @@ function renderPanel() {
   }
   if (tab === "market") {
     heading = "市集账房";
-    content = `<h3>仓储</h3><p>${stock}</p><h3>每日净收支</h3><p>铜钱 ${signed(inc.cash)}　木材 ${signed(inc.wood)}　粮食 ${signed(inc.rice)}</p><p>每日收粮 ${inc.rice + s.pop} 石，每人吃 1 石。冬季减产，宜趁秋收备粮。${s.rice + inc.rice < 0 ? "明日将缺粮！" : ""}</p>${btn("buy", "买米 20 石 · 付 24 文", "Wheat", "primary")}${btn("sell", "卖米 20 石 · 得 16 文", "Coins", "row")}${btn("feast", "百家宴 · 耗粮 15 石，民心 +8", "HandHeart", "row")}`;
+    content = `<h3>仓储</h3><p>${stock}</p><h3>每日净收支</h3><p>铜钱 ${signed(inc.cash)}　木材 ${signed(inc.wood)}　粮食 ${signed(inc.rice)}</p><p>每日收粮 ${inc.rice + s.pop} 石，每人吃 1 石。冬季减产，宜趁秋收备粮。${s.rice + inc.rice < 0 ? "明日将缺粮！" : ""}</p>${btn("buy", `买米 20 石 · 付 ${prices(s).rice} 文`, "Wheat", "primary")}${btn("sell", "卖米 20 石 · 得 16 文", "Coins", "row")}${btn("feast", `百家宴 · 耗粮 ${prices(s).feast} 石，民心 +8`, "HandHeart", "row")}`;
   }
   if (tab === "site") {
     heading = sites[idx];
@@ -234,7 +252,7 @@ function renderPanel() {
   }
   if (tab === "job") {
     heading = "乡里委托";
-    content = `<h3>${title} · 余 ${s.due - s.day} 日</h3><p>${story}</p><p>送至${sites[where]}　${units[k]} ${s[k]} / ${n}</p><p>回报 · ${s.job !== 2 && s.done & (1 << s.job) ? "铜钱 40 文" : reward}</p>${s.stage ? btn("site:" + where, "前往" + sites[where], "ChevronRight", "primary") : btn("accept", "接下委托", "ScrollText", "primary")}`;
+    content = `<h3>${title} · 余 ${s.due - s.day} 日</h3><p>${story}</p><p>送至${sites[where]}　${units[k]} ${s[k]} / ${n}</p><p>回报 · ${s.job !== 2 && s.done & (1 << s.job) ? "铜钱 40 文" : reward}</p><p>另得 8 文私钱、3 点威望。</p>${s.stage ? btn("site:" + where, "前往" + sites[where], "ChevronRight", "primary") : btn("accept", "接下委托", "ScrollText", "primary")}`;
   }
   if (tab === "log") {
     heading = "云溪镇志";
@@ -249,14 +267,18 @@ function renderPanel() {
   }
   if (tab === "help") {
     heading = "游镇指南";
-    content = `<h3>观景</h3><p>方向键或 WASD 移动，按住 Shift 加速。左下方向盘也能移动。舆图可直达各地。拖动旋转，滚轮或双指缩放，右键拖动平移。点选行人跟随，拖动可看侧脸。点击地标探访乡民，准星回到全景。</p><h3>理事</h3><p>接下委托，前往标记处交付物资。修缮稻田能增产，市集可以买卖余粮、设宴聚人心。</p><h3>时序</h3><p>常速下两分钟一日，七日一季。每天结算，缺粮损民心，低于 50 会有人离开。民心达到 80 且有空房时，每三日可迎新客。</p><p>${storage ? "进度自动保存在本浏览器，关闭后时间停止。" : "本地存储不可用，关闭后进度将丢失。"}</p>`;
+    content = `<h3>扮演林川</h3><p>WASD 或方向键移动，Shift 奔跑。也能点地面行走，点引路或人名自动走近，按 E 或点击下方提示交互。拖动旋转，滚轮缩放。</p><p>J 主线手记　B 行囊与人脉　M 舆图　Tab 切换全景　Esc 退出对话或面板。主线不限时，阅读时暂停结算。</p><h3>全景经营</h3><p>全景下方向键移动镜头，点击行人可近看。点地标采集、修缮或交付限时委托。主线材料随身携带，与镇库分开。</p><h3>时序</h3><p>接下首个任务或操作时间按钮后开始计时，常速两分钟一日，七日一季。缺粮损民心，低于 50 会有人离开。民心达到 80 且有空房时，每三日可迎新客。</p><p>${storage ? "进度自动保存在本浏览器，关闭后时间停止。" : "本地存储不可用，关闭后进度将丢失。"}</p>`;
   }
+  if (tab === "help")
+    content += `<h3>独立存档 · 第${second ? "二" : "一"}册</h3><p>可以用另一本存档体验另一条经营路线，两册分开保存。</p><a class="save-switch" href="${second ? "./" : "?slot=2"}">切换到第${second ? "一" : "二"}册</a>`;
   const scroll = panel.scrollTop;
   panel.innerHTML = `<div class='heading'><strong>${heading}</strong>${tool("close", "关闭", "X")}</div>${content}`;
   panel.scrollTop = scroll;
 }
 
 function visit(id) {
+  playing = false;
+  view.walker.stop();
   watching = id;
   view.track(id);
   show("");
@@ -272,8 +294,10 @@ function portraitHud() {
  <div class="paper cast">${btn("prev", "上一位")}${btn("detail", "全身 / 特写", "Eye", "primary")}${btn("next", "下一位")}${watching < 6 ? btn("site:" + watching, sites[watching], "Landmark") : ""}</div>`;
 }
 function show(name, i) {
+  if (name) view.walker.stop();
   if (name === "site") {
     watching = -1;
+    playing = false;
     idx = i;
     view.focus(i);
   }
@@ -283,24 +307,82 @@ function show(name, i) {
   render();
 }
 function tick(dt) {
-  elapsed += dt * speed;
-  advance(s, (dt * speed) / 5);
+  const run = book.active || tab || document.hidden ? 0 : speed;
+  elapsed += dt * run;
+  if (clockStarted || s.hero.quest !== "letter") advance(s, (dt * run) / 5);
+  checkpoint += dt;
+  if (dirty && checkpoint >= 1) {
+    save();
+    checkpoint = 0;
+  }
   const stamp = s.day + "-" + date(s)[3];
   if (revision !== stamp) {
     revision = stamp;
     save();
     render();
   }
-  return { clock: s.hour, total: elapsed, pop: s.pop };
+  return { clock: book.finale ? 20 : s.hour, total: elapsed, pop: s.pop };
 }
-const view = world((i) => show("site", i), tick, visit);
+function play() {
+  if (!playing) {
+    playing = true;
+    watching = -1;
+    view.play();
+  }
+  show("");
+}
+function overview() {
+  view.walker.stop();
+  playing = false;
+  watching = -1;
+  view.focus();
+  show("");
+}
+const book = adventure(s, {
+  view: () => view,
+  icon,
+  playing: () => playing,
+  blocked: () => !!tab || book.active,
+  refresh: render,
+  show,
+  notify,
+  save,
+  play,
+  toggle: () => (playing ? overview() : play()),
+});
+const view = world((i) => show("site", i), tick, visit, {
+  hero: s.hero,
+  playing: () => playing,
+  dialog: () => book.active,
+  blocked: () => !!tab || book.active,
+  quiet: () => document.body.classList.contains("quiet"),
+  dirty: () => (dirty = true),
+  status: book.status,
+  notify,
+});
+q("#arrival").remove();
 window.addEventListener("pagehide", save);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) save();
+});
 document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+  if (e.key === "Tab" && !book.active) e.preventDefault();
+  if (e.repeat) return;
+  if (book.active) {
+    if (e.key === "Escape") book.shut();
+    if (e.code === "KeyE") book.proceed();
+    return;
+  }
+  if (e.key === "Tab") return playing ? overview() : play();
+  if (e.code === "KeyE" && playing && !tab) return book.interact();
+  const shortcut = { KeyB: "bag", KeyM: "atlas", KeyJ: "story" }[e.code];
+  if (shortcut && watching === -1)
+    return show(shortcut === tab ? "" : shortcut);
   if (e.key === "Escape") {
-    if (watching !== -1) {
-      watching = -1;
-      view.focus();
-    }
+    if (watching !== -1) return overview();
+    if (!tab && !playing) return play();
+    view.walker.stop();
     show("");
   }
 });
@@ -308,6 +390,7 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const [cmd, arg] = el.dataset.action.split(":");
+  if (book.handle(cmd, arg)) return;
   if (cmd === "visit") return visit(Number(arg));
   if (cmd === "next" || cmd === "prev")
     return visit((watching + (cmd === "next" ? 1 : 5)) % 6);
@@ -320,15 +403,16 @@ document.addEventListener("click", (e) => {
   )
     return show(cmd, Number(arg));
   if (cmd === "eye") document.body.classList.toggle("quiet");
-  else if (cmd === "reset") {
-    watching = -1;
-    view.focus();
-    show("");
-  } else if (cmd === "in" || cmd === "out")
+  else if (cmd === "reset") return overview();
+  else if (cmd === "in" || cmd === "out")
     view.zoom(cmd === "in" ? 1.22 : 1 / 1.22);
-  else if (cmd === "speed") speed = Number(arg);
-  else if (cmd === "pause") speed = speed ? 0 : 1;
-  else {
+  else if (cmd === "speed") {
+    clockStarted = true;
+    speed = Number(arg);
+  } else if (cmd === "pause") {
+    clockStarted = true;
+    speed = speed ? 0 : 1;
+  } else {
     notify(act(s, cmd, idx));
     if (cmd === "deliver" && !s.stage) tab = "job";
   }

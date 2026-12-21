@@ -3,20 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>云溪镇 · 江南浮生记</title>
+    <title>云溪镇 · 初入云溪</title>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/story.css" />
   </head>
   <body>
     <main id="world"></main>
     <div id="hud"></div>
-    <div class="pad paper" role="group" aria-label="地图移动">
+    <div class="pad paper" role="group" aria-label="移动方向">
       <button data-pan="up" aria-label="向上移动">↑</button>
       <button data-pan="left" aria-label="向左移动">←</button>
       <button data-pan="right" aria-label="向右移动">→</button>
       <button data-pan="down" aria-label="向下移动">↓</button>
     </div>
     <aside hidden></aside>
+    <button type="button" id="interact" hidden></button>
+    <div id="conversation" hidden></div>
     <output hidden></output>
+    <div id="arrival">
+      <b>云 溪 镇</b><span>第一章　·　初入云溪</span><small>正在靠岸…</small>
+    </div>
     <script type="module" src="/main.js"></script>
   </body>
 </html>

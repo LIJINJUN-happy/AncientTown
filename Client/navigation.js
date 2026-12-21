@@ -34,19 +34,18 @@ export function pan(camera, controls, right, up, step) {
   t.z = z;
 }
 
-export function navigation(camera, controls) {
+export function navigation(camera, controls, enabled, travel) {
   const held = new Map();
   let fast = false;
   function move(directions, dt) {
     const motion = (a, b) =>
       Number(directions.has(a)) - Number(directions.has(b));
-    pan(
-      camera,
-      controls,
-      motion("right", "left"),
-      motion("up", "down"),
-      (dt * (fast ? 32 : 14)) / camera.zoom,
-    );
+    const right = motion("right", "left"),
+      up = motion("up", "down");
+    if (!controls.enablePan)
+      travel(right, up, dt, fast, controls.getAzimuthalAngle());
+    else
+      pan(camera, controls, right, up, (dt * (fast ? 32 : 14)) / camera.zoom);
   }
   function press(key, dir) {
     if (held.has(key)) return;
@@ -60,7 +59,7 @@ export function navigation(camera, controls) {
       e.metaKey ||
       e.altKey ||
       e.isComposing ||
-      !controls.enablePan ||
+      !enabled() ||
       e.target.isContentEditable ||
       e.target.matches?.("textarea,input,select")
     )
@@ -85,15 +84,15 @@ export function navigation(camera, controls) {
     b.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       b.setPointerCapture(e.pointerId);
-      press(e.pointerId, b.dataset.pan);
+      if (enabled()) press(e.pointerId, b.dataset.pan);
     });
     b.addEventListener("lostpointercapture", (e) => held.delete(e.pointerId));
     b.addEventListener("click", (e) => {
-      if (!e.detail && controls.enablePan) move(new Set([b.dataset.pan]), 0.12);
+      if (!e.detail && enabled()) move(new Set([b.dataset.pan]), 0.12);
     });
   }
   return (dt) => {
-    if (!controls.enablePan) return reset();
+    if (!enabled()) return reset();
     move(new Set(held.values()), Math.min(dt, 0.12));
   };
 }
