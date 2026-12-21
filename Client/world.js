@@ -1,0 +1,269 @@
+import { inkPass } from "./ink.js";
+import { grove } from "./garden.js";
+import { surfaces } from "./surfaces.js";
+import * as T from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { landscape, boat, spots } from "./land.js";
+import { resident, walk, detailLevel } from "./villagers.js";
+import { sites } from "./town.js";
+export function world(select, time, follow) {
+  const root = document.querySelector("#world"),
+    scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-15, 15, 10, -10, 0.1, 160),
+    renderer = new T.WebGLRenderer({ antialias: true });
+  root.append(renderer.domElement);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  scene.background = new T.Color(0xffedd1);
+  scene.fog = new T.Fog(0xffefd8, 56, 76);
+  const sun = new T.DirectionalLight(0xffe2b6, 2.2),
+    sky = new T.HemisphereLight(0xfffaff, 0xc4b4aa, 1.86);
+  sun.position.set(-16, 26, 11);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {
+    left: -22,
+    right: 22,
+    top: 22,
+    bottom: -22,
+    far: 75,
+  });
+  sun.shadow.normalBias = 0.035;
+  sun.shadow.bias = -0.00025;
+  scene.add(sun, sky);
+  landscape(scene);
+  const paint = inkPass(renderer),
+    tint = grove(scene);
+  surfaces(scene);
+  const waves = new T.InstancedMesh(
+      new T.BoxGeometry(1, 0.01, 0.032),
+      new T.MeshBasicMaterial({
+        color: 0xc3f9df,
+        transparent: true,
+        opacity: 0.64,
+      }),
+      180,
+    ),
+    dummy = new T.Object3D();
+  scene.add(waves);
+  const boats = [boat(scene), boat(scene)],
+    people = Array.from({ length: 52 }, (_, i) => resident(i));
+  scene.add(...people);
+  // Keep the chosen resident visible even behind a foreground roof.
+  const portrait = new T.Scene(),
+    keyLight = new T.DirectionalLight(0xffe4c3, 2.15);
+  portrait.add(new T.HemisphereLight(0xfff9fd, 0xffdac7, 1.72), keyLight);
+  let visiting = -1,
+    heading = 0,
+    frameZoom = 1;
+  const offset = new T.Vector3(),
+    axis = new T.Vector3(0, 1, 0);
+  function track(i) {
+    const switching = visiting !== -1;
+    if (switching) scene.add(people[visiting]);
+    visiting = i;
+    const close = i !== -1;
+    canvas.style.cursor = "grab";
+    controls.enablePan = !close;
+    controls.zoomToCursor = !close;
+    controls.maxPolarAngle = close ? 1.61 : 1.26;
+    controls.minZoom = close ? frameZoom * 0.62 : 0.55;
+    controls.maxZoom = close ? frameZoom * 3.55 : 18;
+    if (!close) return;
+    const person = people[i];
+    portrait.add(person);
+    heading = person.rotation.y;
+    controls.target.copy(person.position);
+    controls.target.y += 0.52;
+    camera.position
+      .set(0, 5, 51)
+      .applyAxisAngle(axis, heading + 0.32)
+      .add(controls.target);
+    if (!switching) camera.zoom = frameZoom;
+    camera.updateProjectionMatrix();
+    controls.update();
+  }
+  function followStep() {
+    const m = people[visiting];
+    offset
+      .copy(camera.position)
+      .sub(controls.target)
+      .applyAxisAngle(axis, m.rotation.y - heading);
+    heading = m.rotation.y;
+    controls.target.copy(m.position);
+    controls.target.y +=
+      0.525 + 0.235 * T.MathUtils.smoothstep(camera.zoom / frameZoom, 1, 2.12);
+    camera.position.copy(controls.target).add(offset);
+    keyLight.position.set(-0.65, 1, 1).applyAxisAngle(axis, heading);
+    controls.update();
+  }
+  const canvas = renderer.domElement;
+  let down;
+  function pick(e) {
+    if (visiting !== -1) return -1;
+    const scale = (innerHeight * camera.zoom) / (2 * camera.top);
+    let best = -1,
+      dist = Infinity;
+    people.forEach((m, i) => {
+      if (!m.visible) return;
+      p.copy(m.position);
+      p.y += 0.515;
+      p.project(camera);
+      const x = ((p.x + 1) * innerWidth) / 2 - e.clientX,
+        y = ((1 - p.y) * innerHeight) / 2 - e.clientY;
+      const d = Math.hypot(
+        x / Math.max(13, scale * 0.22),
+        y / Math.max(15, scale * 0.49),
+      );
+      if (d <= 1 && d < dist) {
+        best = i;
+        dist = d;
+      }
+    });
+    return best;
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    down =
+      e.isPrimary && e.button === 0 ? [e.clientX, e.clientY, pick(e)] : null;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!e.buttons) canvas.style.cursor = pick(e) >= 0 ? "pointer" : "grab";
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (
+      down &&
+      down[2] !== -1 &&
+      Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6
+    )
+      follow(down[2]);
+    down = null;
+  });
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.maxPolarAngle = 1.26;
+  controls.minPolarAngle = 0.24;
+  controls.minZoom = 0.55;
+  controls.maxZoom = 18;
+  controls.enableDamping = true;
+  controls.screenSpacePanning = false;
+  controls.maxTargetRadius = 16;
+  function focus(i) {
+    track(-1);
+    const [x, , z] = spots[i] || [0, 0, 0];
+    controls.target.set(x, i === 3 ? 4 : 3.65, z);
+    camera.position.set(x + 20, 33, z + 38);
+    camera.zoom = spots[i] ? 1.7 : 1;
+    camera.updateProjectionMatrix();
+    controls.update();
+  }
+  focus();
+  function resize() {
+    const a = innerWidth / innerHeight,
+      h = Math.max(11.45, 15 / Math.max(0.61, a));
+    const ratio = camera.zoom / frameZoom;
+    frameZoom = h * 1.39 * Math.min(1, a * 2.05);
+    if (visiting !== -1) {
+      controls.minZoom = frameZoom * 0.62;
+      controls.maxZoom = frameZoom * 3.55;
+      camera.zoom = frameZoom * ratio;
+    }
+    Object.assign(camera, { left: -a * h, right: a * h, top: h, bottom: -h });
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  const labels = sites.map((name, i) => {
+    let b = document.createElement("button");
+    b.className = "place";
+    b.textContent = name;
+    b.addEventListener("click", () => select(i));
+    root.append(b);
+    return b;
+  });
+  let t = 0,
+    last = performance.now();
+  const p = new T.Vector3();
+  renderer.setAnimationLoop((now) => {
+    const hour = time(Math.min(0.25, (now - last) / 1000));
+    last = now;
+    t = hour.total;
+    controls.update();
+    const light = Math.min(
+      1,
+      Math.max(0, Math.sin(((hour.clock - 6) * Math.PI) / 12) * 2),
+    );
+    sun.intensity = 0.18 + light * 2;
+    sky.intensity = 1.1 + 0.75 * light;
+    sky.color.set(0x759bea).lerp(new T.Color(0xfffaff), light);
+    scene.fog.color.set(0x33496e).lerp(new T.Color(0xffefd8), light);
+    scene.background.copy(scene.fog.color);
+    for (let i = 0; i < 180; i++) {
+      dummy.position.set(
+        ((i * 13.71 + t * 0.32) % 54) - 27,
+        -0.364,
+        1.15 + ((i * 3.71) % 5.64),
+      );
+      dummy.scale.x = 0.29 + 0.24 * Math.sin(t * 2 + i);
+      dummy.updateMatrix();
+      waves.setMatrixAt(i, dummy.matrix);
+    }
+    waves.instanceMatrix.needsUpdate = true;
+    boats.forEach((m, i) => {
+      let x = ((t * 0.65 + 16 + i * 23) % 46) - 23;
+      m.position.set(x, -0.22 + 0.03 * Math.sin(t * 3), 3.5 + i * 0.58);
+      m.visible = Math.abs(x) > 2 && Math.abs(Math.abs(x) - 13) > 2;
+    });
+    people.forEach((m, i) => {
+      m.visible = i < hour.pop;
+      if (m.visible) {
+        detailLevel(
+          m,
+          i,
+          visiting !== -1
+            ? i !== visiting
+            : (innerHeight * camera.zoom) / (2 * camera.top) < 75,
+        );
+        walk(m, i, t);
+      }
+    });
+    if (visiting >= hour.pop) follow(0);
+    if (visiting !== -1) followStep();
+    tint(light);
+    paint(scene, camera, visiting === -1 ? null : portrait);
+    labels.forEach((b, i) => {
+      p.set(...spots[i]);
+      p.y += 0.7;
+      p.project(camera);
+      b.style.transform =
+        "translate(-50%,-100%) translate(" +
+        Math.round(((p.x + 1) * innerWidth) / 2) +
+        "px," +
+        Math.round(((1 - p.y) * innerHeight) / 2) +
+        "px)";
+      const top = ((1 - p.y) * innerHeight) / 2;
+      b.hidden =
+        visiting !== -1 ||
+        Math.abs(p.x) > 1 - 84 / innerWidth ||
+        top < (innerWidth <= 760 ? 160 : 118) ||
+        top > innerHeight - (innerWidth <= 760 ? 138 : 90);
+    });
+  });
+  return {
+    focus,
+    track,
+    detail() {
+      camera.zoom =
+        camera.zoom > frameZoom * 1.6 ? frameZoom : frameZoom * 2.25;
+      camera.updateProjectionMatrix();
+    },
+    zoom(f) {
+      camera.zoom = T.MathUtils.clamp(
+        camera.zoom * f,
+        controls.minZoom,
+        controls.maxZoom,
+      );
+      camera.updateProjectionMatrix();
+    },
+  };
+}

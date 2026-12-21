@@ -1,0 +1,19 @@
+{
+  "name": "client",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "type": "module",
+  "dependencies": {
+    "lucide": "^1.94.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "vite": "^7.3.8"
+  },
+  "private": true
+}

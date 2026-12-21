@@ -1,0 +1,297 @@
+import { world } from "./world.js";
+import {
+  start,
+  date,
+  advance,
+  act,
+  sites,
+  folk,
+  jobs,
+  effects,
+  units,
+  cap,
+  income,
+  cost,
+} from "./town.js";
+import {
+  createIcons,
+  Landmark,
+  Users,
+  Coins,
+  Wheat,
+  Trees,
+  Heart,
+  BookOpen,
+  ScrollText,
+  Store,
+  Sun,
+  Moon,
+  Crosshair,
+  Plus,
+  Minus,
+  Pause,
+  Play,
+  X,
+  Eye,
+  CircleHelp,
+  HandHeart,
+  ChevronRight,
+  Mountain,
+} from "lucide";
+const icons = {
+  Landmark,
+  Users,
+  Coins,
+  Wheat,
+  Trees,
+  Heart,
+  BookOpen,
+  ScrollText,
+  Store,
+  Sun,
+  Moon,
+  Crosshair,
+  Plus,
+  Minus,
+  Pause,
+  Play,
+  X,
+  Eye,
+  CircleHelp,
+  HandHeart,
+  ChevronRight,
+  Mountain,
+};
+const key = "yunxi.save.v1",
+  q = (x) => document.querySelector(x),
+  panel = q("aside"),
+  toast = q("output");
+let watching = -1;
+let s = start(),
+  speed = 1,
+  tab = "",
+  idx = 0,
+  timer,
+  elapsed = 0,
+  revision = "",
+  storage = true;
+try {
+  const data = JSON.parse(localStorage.getItem(key));
+  if (
+    data &&
+    data.levels?.length === 6 &&
+    Array.isArray(data.history) &&
+    Number.isFinite(data.hour)
+  )
+    s = data;
+} catch {
+  storage = false;
+}
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(s));
+  } catch {
+    storage = false;
+  }
+}
+function notify(msg) {
+  clearTimeout(timer);
+  toast.textContent = msg;
+  toast.hidden = false;
+  timer = setTimeout(() => (toast.hidden = true), 2600);
+}
+const icon = (name) => `<i data-lucide='${name}'></i>`;
+const btn = (cmd, label, symbol = "", cls = "") =>
+  `<button class='${cls}' data-action='${cmd}'>${symbol ? icon(symbol) : ""}${label}</button>`;
+const tool = (cmd, label, symbol) =>
+  `<button data-action='${cmd}' title='${label}' aria-label='${label}'>${icon(symbol)}</button>`;
+const signed = (x) => (x > 0 ? "+" + x : x);
+function render() {
+  const [year, season, day, period] = date(s);
+  const night = s.hour < 6 || s.hour >= 18;
+  const [title, , where] = jobs[s.job];
+  q("#hud").innerHTML =
+    watching >= 0
+      ? portraitHud()
+      : `<header><button class='paper brand' data-action='town'><span class='seal'>${icon("Mountain")}</span><span><b>云溪镇</b><small>${year} 年 · ${season}月初${"一二三四五六七"[day - 1]}</small></span></button>
+<section class='paper stats'>${[
+          ["Users", "人口", s.pop],
+          ["Coins", "铜钱", s.cash],
+          ["Wheat", "粮食", s.rice],
+          ["Trees", "木材", s.wood],
+          ["Heart", "民心", s.mood + "%"],
+        ]
+          .map(([symbol, name, v], i) =>
+            btn(
+              i ? "market" : "folk",
+              `<span><small>${name}</small>${v}</span>`,
+              symbol,
+            ),
+          )
+          .join("")}</section>
+<div class='paper tools'>${tool("eye", "显示或隐藏地标", "Eye")}${tool("help", "玩法说明", "CircleHelp")}</div></header>
+<button class='paper task' data-action='job'>${icon("ScrollText")}<span><small>乡里委托 · 余 ${s.due - s.day} 日</small><b>${s.stage ? "前往" + sites[where] : title}</b></span>${icon("ChevronRight")}</button>
+<div class='paper zoom'>${tool("in", "放大", "Plus")}${tool("reset", "回到全景", "Crosshair")}${tool("out", "缩小", "Minus")}</div>
+<footer><div class='paper time'>${icon(night ? "Moon" : "Sun")}<b>${period}时</b>${tool("pause", speed ? "暂停" : "继续", speed ? "Pause" : "Play")}${[1, 2, 5].map((v) => btn("speed:" + v, v + "×", "", speed === v ? "active" : "")).join("")}</div>
+<nav class='paper'>${[
+          ["town", "镇务", "Landmark"],
+          ["folk", "百姓", "Users"],
+          ["market", "市集", "Store"],
+          ["job", "委托", "ScrollText"],
+          ["log", "镇志", "BookOpen"],
+        ]
+          .map(([cmd, label, symbol]) =>
+            btn(cmd, label, symbol, tab === cmd ? "active" : ""),
+          )
+          .join("")}</nav>
+<button data-action='log' class='news paper'>${icon("BookOpen")}<span>${s.history.at(-1).replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</span></button></footer>`;
+  renderPanel();
+  createIcons({ icons });
+  document
+    .querySelectorAll(".place")
+    .forEach((el, i) =>
+      el.classList.toggle("target", !!s.stage && i === where),
+    );
+}
+function renderPanel() {
+  panel.hidden = !tab;
+  if (!tab) return;
+  let content = "",
+    heading = "";
+  const [title, story, where, k, n, reward] = jobs[s.job],
+    inc = income(s);
+  const link = (i, text) =>
+    btn("site:" + i, text + icon("ChevronRight"), "", "row");
+  if (tab === "town") {
+    heading = "镇务总览";
+    content = `<p>已安居 ${s.pop} 人，尚可容纳 ${cap(s) - s.pop} 人。选择一处地点查看修缮收益。</p>${sites.map((a, i) => link(i, a + "　" + s.levels[i] + " 级")).join("")}`;
+  }
+  if (tab === "folk") {
+    heading = "乡民名册";
+    content =
+      "<p>镇上共有 " +
+      s.pop +
+      " 人。点选主事近看人物，也可直接点击街上的行人。</p>" +
+      folk
+        .map(
+          ([a, b, c], i) =>
+            btn(
+              "visit:" + i,
+              a + " · " + b + "　近看" + icon("ChevronRight"),
+              "",
+              "row",
+            ) +
+            "<p>" +
+            c +
+            "</p>",
+        )
+        .join("");
+  }
+  if (tab === "market") {
+    heading = "市集账房";
+    content = `<h3>每日净收支</h3><p>铜钱 ${signed(inc.cash)}　木材 ${signed(inc.wood)}　粮食 ${signed(inc.rice)}</p><p>每日收粮 ${inc.rice + s.pop} 石，每人吃 1 石。冬季减产，宜趁秋收备粮。${s.rice + inc.rice < 0 ? "明日将缺粮！" : ""}</p>${btn("buy", "买米 20 石 · 付 24 文", "Wheat", "primary")}${btn("sell", "卖米 20 石 · 得 16 文", "Coins", "row")}${btn("feast", "百家宴 · 耗粮 15 石，民心 +8", "HandHeart", "row")}`;
+  }
+  if (tab === "site") {
+    heading = sites[idx];
+    const bill = cost(s, idx);
+    content = `<h3>${folk[idx][0]} · ${folk[idx][1]}</h3><p>${folk[idx][2]}</p>${s.stage && where === idx ? btn("deliver", "交付 " + n + " " + units[k] + " · " + title, "ScrollText", "primary") : ""}<h3>当前 ${s.levels[idx]} 级</h3>${s.levels[idx] < 4 ? `<p>升一级，${effects[idx]}。</p>${btn("build", `修缮 · ${bill.cash} 文钱、${bill.wood} 木材`, "Landmark", "primary")}` : "已修至最高级"}${btn("town", "查看其他地点", "", "row")}`;
+  }
+  if (tab === "job") {
+    heading = "乡里委托";
+    content = `<h3>${title} · 余 ${s.due - s.day} 日</h3><p>${story}</p><p>送至${sites[where]}　${units[k]} ${s[k]} / ${n}</p><p>回报 · ${s.job !== 2 && s.done & (1 << s.job) ? "铜钱 40 文" : reward}</p>${s.stage ? btn("site:" + where, "前往" + sites[where], "ChevronRight", "primary") : btn("accept", "接下委托", "ScrollText", "primary")}`;
+  }
+  if (tab === "log") {
+    heading = "云溪镇志";
+    content = s.history
+      .slice()
+      .reverse()
+      .map(
+        (x) =>
+          "<p>" + x.replaceAll("&", "&amp;").replaceAll("<", "&lt;") + "</p>",
+      )
+      .join("");
+  }
+  if (tab === "help") {
+    heading = "游镇指南";
+    content = `<h3>观景</h3><p>拖动旋转，滚轮或双指缩放，右键拖动平移。点选行人跟随，拖动可看侧脸。点击地标探访乡民，准星回到全景。</p><h3>理事</h3><p>接下委托，前往标记处交付物资。修缮稻田能增产，市集可以买卖余粮、设宴聚人心。</p><h3>时序</h3><p>常速下两分钟一日，七日一季。每天结算，缺粮损民心，低于 50 会有人离开。民心达到 80 且有空房时，每三日可迎新客。</p><p>${storage ? "进度自动保存在本浏览器，关闭后时间停止。" : "本地存储不可用，关闭后进度将丢失。"}</p>`;
+  }
+  const scroll = panel.scrollTop;
+  panel.innerHTML = `<div class='heading'><strong>${heading}</strong>${tool("close", "关闭", "X")}</div>${content}`;
+  panel.scrollTop = scroll;
+}
+
+function visit(id) {
+  watching = id;
+  view.track(id);
+  show("");
+}
+function portraitHud() {
+  const [name, job] =
+    watching < folk.length
+      ? folk[watching]
+      : ["乡民 " + (watching + 1), folk[watching % folk.length][1]];
+  return `<div class="paper identity"><span class="seal">${job}</span><b>${name}</b>${tool("pause", speed ? "暂停" : "继续", speed ? "Pause" : "Play")}</div>
+ <button class="paper back" data-action="reset">${icon("X")}回到全景</button>
+ <div class="paper zoom">${tool("in", "放大", "Plus")}${tool("detail", "全身或特写", "Crosshair")}${tool("out", "缩小", "Minus")}</div>
+ <div class="paper cast">${btn("prev", "上一位")}${btn("detail", "全身 / 特写", "Eye", "primary")}${btn("next", "下一位")}${watching < 6 ? btn("site:" + watching, sites[watching], "Landmark") : ""}</div>`;
+}
+function show(name, i) {
+  if (name === "site") {
+    watching = -1;
+    idx = i;
+    view.focus(i);
+  }
+  tab = name;
+  panel.scrollTop = 0;
+  render();
+}
+function tick(dt) {
+  elapsed += dt * speed;
+  advance(s, (dt * speed) / 5);
+  const stamp = s.day + "-" + date(s)[3];
+  if (revision !== stamp) {
+    revision = stamp;
+    save();
+    render();
+  }
+  return { clock: s.hour, total: elapsed, pop: s.pop };
+}
+const view = world((i) => show("site", i), tick, visit);
+window.addEventListener("pagehide", save);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (watching !== -1) {
+      watching = -1;
+      view.focus();
+    }
+    show("");
+  }
+});
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const [cmd, arg] = el.dataset.action.split(":");
+  if (cmd === "visit") return visit(Number(arg));
+  if (cmd === "next" || cmd === "prev")
+    return visit((watching + (cmd === "next" ? 1 : 5)) % 6);
+  if (cmd === "detail") return view.detail();
+  if (cmd === "close") return show("");
+  if (["town", "market", "log", "folk", "help", "job", "site"].includes(cmd))
+    return show(cmd, Number(arg));
+  if (cmd === "eye") document.body.classList.toggle("quiet");
+  else if (cmd === "reset") {
+    watching = -1;
+    view.focus();
+    show("");
+  } else if (cmd === "in" || cmd === "out")
+    view.zoom(cmd === "in" ? 1.22 : 1 / 1.22);
+  else if (cmd === "speed") speed = Number(arg);
+  else if (cmd === "pause") speed = speed ? 0 : 1;
+  else {
+    notify(act(s, cmd, idx));
+    if (cmd === "deliver" && !s.stage) tab = "job";
+  }
+  save();
+  render();
+});
+render();
