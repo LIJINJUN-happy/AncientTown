@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#c6d6cf" />
+    <title>青岚镇 · 石木山居 | 云溪镇</title>
+    <link rel="stylesheet" href="/town.css" />
+  </head>
+  <body data-town="qinglan" data-weather="mist">
+    <div id="scene" aria-label="青岚镇三维场景"></div>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div id="hotspots" aria-label="青岚镇风物地标"></div>
+
+    <header class="town-top">
+      <a class="back-link" data-link="index.html" href="./index.html">← 回云溪</a>
+      <div class="nav-other">
+        <span class="slot-pill" data-slot-label></span>
+        <a class="next-link" data-link="linjiang.html" href="./linjiang.html">临江镇 →</a>
+      </div>
+    </header>
+
+    <section class="town-brand" aria-label="镇名">
+      <span class="seal" data-bind="seal">岚</span>
+      <div>
+        <small>云溪之外 · 换页远行</small>
+        <h1 data-bind="name">青岚镇</h1>
+        <p data-bind="subtitle">苍梧山下的石木山居</p>
+      </div>
+    </section>
+
+    <aside class="town-panel" aria-label="青岚镇风物导览">
+      <p class="tagline" data-bind="tagline"></p>
+      <p class="intro" data-bind="intro"></p>
+      <div class="traits" id="traits"></div>
+      <h2>风物导览 <small>点选，镜头会移过去</small></h2>
+      <div id="spot-list"></div>
+    </aside>
+
+    <div class="town-tools">
+      <div class="weather-switch" id="weather-switch" role="group" aria-label="天色"></div>
+      <button id="reset-view" type="button">回望全镇</button>
+    </div>
+
+    <p class="town-foot">拖动旋转 · 滚轮缩放 · 右键平移 · 点击路牌看风物</p>
+
+    <section id="spot-card" class="spot-card" role="dialog" aria-labelledby="spot-title" hidden>
+      <button id="close-card" type="button" aria-label="合上风物志">×</button>
+      <small class="spot-kicker" id="spot-kicker">青岚镇 · 风物志</small>
+      <h2 id="spot-title"></h2>
+      <p class="spot-speaker" id="spot-speaker"></p>
+      <p id="spot-text"></p>
+      <div class="card-nav">
+        <button id="prev-page" type="button">‹ 上页</button>
+        <span id="page-count"></span>
+        <button id="next-page" type="button">下页 ›</button>
+      </div>
+    </section>
+
+    <div id="loading">
+      <span class="loading-seal" data-bind="seal">岚</span>
+      <b data-bind="loading">入山 · 青岚镇</b>
+      <small>正在翻开这一页</small>
+    </div>
+    <script type="module" src="/town-page.js"></script>
+  </body>
+</html>

@@ -103,7 +103,7 @@ function sceneColliders() {
 
 const map = {
   id: "yunxi",
-  version: 2,
+  version: 3,
   source:
     "Client/land.js landscape + Client/garden.js grove + Client/roads.js colliders",
   bounds: limits,
@@ -173,16 +173,17 @@ const special = [
   [-39, -30],
   [39, 31],
   [0, -34.2],
+  [0, 35.95],
+  [-9.3, -42],
+  [0, -48.35],
+  [0, -40.5],
+  [-61.5, 0],
+  [61.8, -20],
+  [61.9, 0],
+  [0, -57.8],
+  [0, 51.8],
   [-75, -16],
-  [-96, -17.9],
-  [-98.3, -37.2],
-  [76.2, 16],
-  [95.8, 17.9],
-  [84, 26.2],
   [98, 36],
-  [98, 24.2],
-  [79.4, 36],
-  [116.6, 36],
 ];
 for (const [x, z] of special)
   probes.push({ x: round(x), z: round(z) });

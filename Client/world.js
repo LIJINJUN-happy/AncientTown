@@ -48,27 +48,22 @@ export function world(select, time, follow, app) {
         transparent: true,
         opacity: 0.64,
       }),
-      480,
+      240,
     ),
     dummy = new T.Object3D();
   scene.add(waves);
-  const boats = Array.from({ length: 9 }, () => boat(scene)),
+  const boats = Array.from({ length: 5 }, () => boat(scene)),
     people = Array.from({ length: 55 }, (_, i) => resident(i));
   scene.add(...people);
-  // 新镇里的固定镇民：沿用通用居民模型，只作人气与地标说明，不进入主线的可交互名册。
+  // 云溪新街与县衙广场的固定镇民：沿用通用居民模型，只作人气布景，不进入可交互名册。
   const townsfolk = [
-    [-79.6, -16.2, 0, 0.8],
-    [-91.0, -15.9, 4, -1.9],
-    [-86.2, -24.6, 2, 0.2],
-    [83.9, 16.1, 1, 1.5],
-    [90.5, 15.7, 5, -1.1],
-    [96.0, 15.4, 3, -0.7],
-    [101.0, 15.3, 0, 1.7],
-    [86.1, 21.6, 2, 0.3],
     [-3.2, -33.2, 2, 1.2],
     [8.5, 34.7, 4, -1.4],
-    [81.8, 24.6, 0, 0.7],
-    [-92.6, -37.5, 5, -0.3],
+    [-18.5, 34.7, 0, 0.7],
+    [29.5, 34.85, 1, -1.8],
+    [15.6, 34.7, 5, 0.4],
+    [-36.5, 34.9, 3, 1.9],
+    [4.1, -34.6, 4, -0.8],
   ].map(([x, z, kind, angle]) => {
     const m = resident(kind);
     m.position.set(x, 0.022, z);
@@ -268,9 +263,9 @@ export function world(select, time, follow, app) {
     sky.color.set(0x759bea).lerp(new T.Color(0xfffaff), light);
     scene.fog.color.set(0x33496e).lerp(new T.Color(0xffefd8), light);
     scene.background.copy(scene.fog.color);
-    for (let i = 0; i < 480; i++) {
+    for (let i = 0; i < 240; i++) {
       dummy.position.set(
-        ((i * 13.71 + t * 0.32) % 238) - 119,
+        ((i * 13.71 + t * 0.32) % 124) - 62,
         -0.364,
         1.15 + ((i * 3.71) % 5.64),
       );
@@ -280,7 +275,7 @@ export function world(select, time, follow, app) {
     }
     waves.instanceMatrix.needsUpdate = true;
     boats.forEach((m, i) => {
-      let x = ((t * 0.65 + 37 + i * 27) % 238) - 119;
+      let x = ((t * 0.65 + 37 + i * 27) % 124) - 62;
       m.position.set(x, -0.22 + 0.03 * Math.sin(t * 3), 3.5 + i * 0.58);
       m.visible =
         Math.abs(x) > 2 &&

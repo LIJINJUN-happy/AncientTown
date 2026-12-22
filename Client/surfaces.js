@@ -1,7 +1,9 @@
 import * as T from "three";
 import { painted } from "./garden.js";
 import { rand as r, paint } from "./models.js";
-export function surfaces(scene) {
+// 屋顶瓦片 UV 使用这张墨瓦纹理。邻镇独立页面没有 surfaces() 的街道，但仍需要这层瓦纹，
+// 否则 models.roof 的瓦面会显示成纯白。
+export function applyRoofTiles() {
   paint.map = painted(512, 512, (c) => {
     c.fillStyle = "#fff";
     c.fillRect(0, 0, 512, 512);
@@ -21,6 +23,10 @@ export function surfaces(scene) {
     c.fillStyle = "#fff";
     c.fillRect(0, 504, 32, 8);
   });
+  paint.needsUpdate = true;
+}
+export function surfaces(scene) {
+  applyRoofTiles();
   function strip(x, z, y, w, d, map, rotation = 0, repeat = 1) {
     map.wrapS = T.RepeatWrapping;
     map.repeat.x = repeat;

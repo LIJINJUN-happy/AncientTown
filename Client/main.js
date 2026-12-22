@@ -6,6 +6,7 @@ import { adventure } from "./adventure.js";
 import { growth } from "./journey.js";
 import { places } from "./story.js";
 import { exploreGroups, explorePlaces } from "./worldmap.js";
+import { otherTowns, withSlot } from "./othertowns.js";
 import {
   start,
   restore,
@@ -220,7 +221,14 @@ function renderPanel() {
             "</div>",
         )
         .join("") +
-      "<h3>三镇山川</h3><p>云溪之外还有青岚镇、临江镇，以及苍梧山、落星湖与江湖渡。点选地名即可前往；路远时会乘舟远行。</p>" +
+      "<h3>翻页远行 · 邻镇</h3><p>青岚与临江各自是一张独立的页面与场景，不和云溪拼在同一张地图里。点开下面的镇名即加载新页面；也可用页面左上角直接回云溪或换去另一镇。</p><div class='town-gateways'>" +
+      otherTowns
+        .map(
+          (t) =>
+            `<a class="town-link" href="${withSlot("./" + t.file, second ? 2 : 1)}"><span class="town-seal">${t.seal}</span><span><b>${t.name}</b><small>${t.subtitle}</small></span><i>${t.highlights[0]} · 换页前往 →</i></a>`,
+        )
+        .join("") +
+      "</div>" +
       exploreGroups
         .map(
           (group) =>

@@ -1,0 +1,340 @@
+import * as T from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { otherTowns, otherTownById, withSlot } from "./othertowns.js";
+import { qinglanLandscape, linjiangLandscape } from "./townpages.js";
+import { traveller, pose } from "./villagers.js";
+import { applyRoofTiles } from "./surfaces.js";
+
+const townId = document.body.dataset.town;
+const town = otherTownById[townId];
+if (!town) throw new Error("unknown town page: " + townId);
+const $ = (s) => document.querySelector(s),
+  $$ = (s) => [...document.querySelectorAll(s)];
+const params = new URLSearchParams(location.search);
+const slot = params.get("slot") === "2" ? 2 : 1;
+
+// ── 文案、导航与存档槽位 ─────────────────────────────────────────────────────
+for (const a of $$("[data-link]"))
+  a.setAttribute("href", withSlot("./" + a.dataset.link, slot));
+$(".slot-pill").textContent =
+  slot === 2 ? "第二册 · 同册旅途" : "第一册 · 同册旅途";
+for (const el of $$('[data-bind="seal"]')) el.textContent = town.seal;
+$('[data-bind="name"]').textContent = town.name;
+$('[data-bind="subtitle"]').textContent = town.subtitle;
+$('[data-bind="tagline"]').textContent = town.tagline;
+$('[data-bind="intro"]').textContent = town.intro;
+$('[data-bind="loading"]').textContent =
+  townId === "qinglan" ? "入山 · 青岚镇" : "渡湖 · 临江镇";
+$(".next-link").textContent =
+  otherTowns.find((t) => t.id !== townId).name + " →";
+$("#traits").innerHTML = town.highlights
+  .map((v) => `<span>${v}</span>`)
+  .join("");
+document.title = `${town.name} · ${town.subtitle} | 云溪镇`;
+
+// ── 渲染器、镜头与各自的光 ────────────────────────────────────────────────────
+const host = $("#scene");
+const renderer = new T.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFShadowMap;
+host.append(renderer.domElement);
+
+const scene = new T.Scene();
+applyRoofTiles();
+if (townId === "qinglan") qinglanLandscape(scene);
+else linjiangLandscape(scene);
+
+const hemi = new T.HemisphereLight(0xffffff, 0xb5b0a0, 1.2);
+const sun = new T.DirectionalLight(0xffffff, 2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.00025;
+sun.shadow.normalBias = 0.035;
+Object.assign(sun.shadow.camera, {
+  left: -45,
+  right: 45,
+  top: 45,
+  bottom: -45,
+  near: 0.5,
+  far: 200,
+});
+scene.add(hemi, sun, sun.target);
+
+const looks = {
+  qinglan: {
+    mist: {
+      bg: 0xc5d7d2,
+      near: 24,
+      far: 98,
+      sunColor: 0xffead2,
+      sunIntensity: 1.45,
+      sky: 0xe8f1ed,
+      ground: 0x98aa9c,
+      hemiIntensity: 1.1,
+      exposure: 1.0,
+    },
+    clear: {
+      bg: 0xe4edda,
+      near: 46,
+      far: 140,
+      sunColor: 0xffe4b8,
+      sunIntensity: 2.2,
+      sky: 0xfffaf0,
+      ground: 0xb9b6a1,
+      hemiIntensity: 1.32,
+      exposure: 1.03,
+    },
+  },
+  linjiang: {
+    day: {
+      bg: 0xf2dfbc,
+      near: 48,
+      far: 150,
+      sunColor: 0xffe6c2,
+      sunIntensity: 2.15,
+      sky: 0xfffaf0,
+      ground: 0xb9af98,
+      hemiIntensity: 1.28,
+      exposure: 1.02,
+    },
+    night: {
+      bg: 0x16283a,
+      near: 26,
+      far: 118,
+      sunColor: 0xffb56f,
+      sunIntensity: 0.58,
+      sky: 0x6b8ca9,
+      ground: 0x1b2832,
+      hemiIntensity: 0.66,
+      exposure: 0.92,
+    },
+  },
+};
+const cameraSpec = town.camera;
+const camera = new T.PerspectiveCamera(
+  cameraSpec.fov,
+  innerWidth / innerHeight,
+  0.1,
+  600,
+);
+const homeTarget = new T.Vector3(...cameraSpec.target);
+const homePosition = new T.Vector3(...cameraSpec.position);
+camera.position.copy(homePosition);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(homeTarget);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.rotateSpeed = 0.55;
+controls.zoomSpeed = 0.8;
+controls.panSpeed = 0.75;
+controls.minDistance = cameraSpec.minDistance;
+controls.maxDistance = cameraSpec.maxDistance;
+controls.minPolarAngle = 0.38;
+controls.maxPolarAngle = 1.38;
+controls.update();
+
+let weatherId = town.weather[0].id;
+function applyWeather(id) {
+  const w = looks[townId][id];
+  if (!w) return;
+  weatherId = id;
+  document.body.dataset.weather = id;
+  const bg = new T.Color(w.bg);
+  scene.background = bg;
+  scene.fog = new T.Fog(bg, w.near, w.far);
+  sun.color.setHex(w.sunColor);
+  sun.intensity = w.sunIntensity;
+  hemi.color.setHex(w.sky);
+  hemi.groundColor.setHex(w.ground);
+  hemi.intensity = w.hemiIntensity;
+  renderer.toneMappingExposure = w.exposure;
+  sun.target.position.set(homeTarget.x, 0, homeTarget.z);
+  sun.position.set(homeTarget.x - 30, 58, homeTarget.z + 34);
+  sun.target.updateMatrixWorld();
+  for (const b of $$(".weather-switch button"))
+    b.setAttribute("aria-pressed", String(b.dataset.weather === id));
+}
+const weatherBox = $("#weather-switch");
+weatherBox.innerHTML = town.weather
+  .map(
+    (w) =>
+      `<button type="button" data-weather="${w.id}" aria-pressed="false">${w.label}</button>`,
+  )
+  .join("");
+weatherBox.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-weather]");
+  if (button) applyWeather(button.dataset.weather);
+});
+applyWeather(weatherId);
+
+// ── 主角也来这一页看看（沿用同册存档里的衣着；不写回坐标） ───────────────────
+let hero = null;
+try {
+  const key = slot === 2 ? "yunxi.save.v1.second" : "yunxi.save.v1";
+  const saved = JSON.parse(localStorage.getItem(key) || "null");
+  hero = traveller(saved?.hero?.outfit);
+  hero.position.set(town.visitor[0], 0.022, town.visitor[1]);
+  hero.rotation.y = town.visitor[2];
+  scene.add(hero);
+} catch {
+  hero = null;
+}
+
+// ── 风物路牌、导览清单与卡片 ────────────────────────────────────────────────────
+const hotspotHost = $("#hotspots");
+const listHost = $("#spot-list");
+const card = $("#spot-card");
+let activeSpot = null,
+  page = 0,
+  focusGoal = null;
+
+const markers = town.spots.map((spot, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "hotspot";
+  b.dataset.spot = spot.id;
+  b.textContent = spot.name;
+  b.setAttribute("aria-label", "查看" + spot.name);
+  b.addEventListener("click", () => openSpot(spot.id));
+  hotspotHost.append(b);
+
+  const li = document.createElement("button");
+  li.type = "button";
+  li.className = "spot-button";
+  li.dataset.spot = spot.id;
+  li.innerHTML = `<span>${spot.name}</span><small>${String(i + 1).padStart(2, "0")}</small>`;
+  li.addEventListener("click", () => openSpot(spot.id));
+  listHost.append(li);
+  return { spot, marker: b, row: li };
+});
+
+function drawCard() {
+  if (!activeSpot) return;
+  const [who, line] = activeSpot.pages[page].split("｜");
+  $("#spot-kicker").textContent = town.name + " · 风物志";
+  $("#spot-title").textContent = activeSpot.name;
+  $("#spot-speaker").textContent = who || "";
+  $("#spot-text").textContent = line || "";
+  $("#page-count").textContent = `${page + 1} / ${activeSpot.pages.length}`;
+  $("#prev-page").disabled = page === 0;
+  $("#next-page").disabled = page === activeSpot.pages.length - 1;
+}
+function openSpot(id) {
+  const hit = town.spots.find((s) => s.id === id);
+  if (!hit) return;
+  activeSpot = hit;
+  page = 0;
+  card.hidden = false;
+  drawCard();
+  for (const m of markers) {
+    const on = m.spot.id === id;
+    m.marker.setAttribute("aria-current", String(on));
+    m.row.setAttribute("aria-current", String(on));
+  }
+  focusGoal = new T.Vector3(hit.x, 1.25, hit.z);
+}
+function closeSpot() {
+  activeSpot = null;
+  card.hidden = true;
+  for (const m of markers) {
+    m.marker.setAttribute("aria-current", "false");
+    m.row.setAttribute("aria-current", "false");
+  }
+}
+$("#close-card").addEventListener("click", closeSpot);
+$("#prev-page").addEventListener("click", () => {
+  if (!activeSpot || page === 0) return;
+  page--;
+  drawCard();
+});
+$("#next-page").addEventListener("click", () => {
+  if (!activeSpot || page === activeSpot.pages.length - 1) return;
+  page++;
+  drawCard();
+});
+addEventListener("keydown", (e) => {
+  if (!activeSpot) return;
+  if (e.key === "Escape") return closeSpot();
+  if (e.key === "ArrowLeft" && page > 0) {
+    page--;
+    drawCard();
+  } else if (e.key === "ArrowRight" && page < activeSpot.pages.length - 1) {
+    page++;
+    drawCard();
+  }
+});
+
+// 镜头拖拽时停下自动移焦，让玩家接管。
+controls.addEventListener("start", () => (focusGoal = null));
+
+// 回望全镇。天气保留玩家当前选的，不强制切回默认。
+$("#reset-view").addEventListener("click", () => {
+  focusGoal = null;
+  closeSpot();
+  camera.position.copy(homePosition);
+  controls.target.copy(homeTarget);
+  controls.update();
+});
+
+// ── 投影路牌与镜头约束 ───────────────────────────────────────────────────────
+const projected = new T.Vector3(),
+  delta = new T.Vector3();
+function clampTarget() {
+  const t = controls.target,
+    [x0, x1] = cameraSpec.targetX,
+    [z0, z1] = cameraSpec.targetZ;
+  const nx = Math.max(x0, Math.min(x1, t.x)),
+    nz = Math.max(z0, Math.min(z1, t.z));
+  if (nx === t.x && nz === t.z) return;
+  camera.position.x += nx - t.x;
+  camera.position.z += nz - t.z;
+  t.x = nx;
+  t.z = nz;
+}
+function updateMarkers() {
+  for (const { spot, marker } of markers) {
+    projected.set(spot.x, spot.height, spot.z).project(camera);
+    const x = (projected.x * 0.5 + 0.5) * innerWidth,
+      y = (-projected.y * 0.5 + 0.5) * innerHeight;
+    const on =
+      projected.z > -1 &&
+      projected.z < 1 &&
+      x > -40 &&
+      x < innerWidth + 40 &&
+      y > -30 &&
+      y < innerHeight + 30;
+    marker.hidden = !on;
+    if (on)
+      marker.style.transform = `translate(-50%, -100%) translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+}
+
+function animate(now) {
+  controls.update();
+  if (focusGoal) {
+    delta.copy(focusGoal).sub(controls.target).multiplyScalar(0.09);
+    if (delta.lengthSq() < 0.0009) {
+      delta.copy(focusGoal).sub(controls.target);
+      focusGoal = null;
+    }
+    controls.target.add(delta);
+    camera.position.add(delta);
+    controls.update();
+  }
+  clampTarget();
+  if (hero) pose(hero, 6, now / 1000);
+  renderer.render(scene, camera);
+  updateMarkers();
+  if (!document.body.classList.contains("ready"))
+    requestAnimationFrame(() => document.body.classList.add("ready"));
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});

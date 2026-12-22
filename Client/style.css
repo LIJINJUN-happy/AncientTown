@@ -665,3 +665,64 @@ output {
     top: 94px;
   }
 }
+
+/* 舆图上的“翻页远行”：邻镇是独立页面，不用站内引路按钮。 */
+.town-gateways {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+.town-link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1px 11px;
+  padding: 11px 13px;
+  color: inherit;
+  text-decoration: none;
+  background: #efe2c5;
+  border: 1px solid #b89a6a;
+  border-radius: 12px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.town-link:hover {
+  background: #1b554e;
+  border-color: #1b554e;
+  color: #fff0c9;
+  transform: translateY(-1px);
+}
+.town-link .town-seal {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #28584d;
+  color: #fff1c9;
+  font: 700 20px/1 var(--brush);
+}
+.town-link:hover .town-seal {
+  background: #fff0c9;
+  color: #1b554e;
+}
+.town-link b {
+  font: 700 19px/1.25 var(--brush);
+}
+.town-link small {
+  font-size: 12px;
+  opacity: 0.78;
+}
+.town-link i {
+  grid-column: 2;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--ochre);
+}
+.town-link:hover small,
+.town-link:hover i {
+  color: #fff0c9;
+}

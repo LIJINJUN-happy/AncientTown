@@ -52,7 +52,7 @@ func placeHero(t *testing.T, svc *Service, playerID string, slot uint32, x, z, a
 	}
 	if doc == nil {
 		doc = &movement.Presence{
-			ID: id, PlayerID: playerID, Slot: slot, MapID: "yunxi", MapVersion: 2,
+			ID: id, PlayerID: playerID, Slot: slot, MapID: "yunxi", MapVersion: 3,
 			X: x, Z: z, Angle: angle, Epoch: 1, Revision: 1, OwnerID: "actor-test",
 		}
 		if err := presence.CreatePresence(doc); err != nil {

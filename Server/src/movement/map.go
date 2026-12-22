@@ -62,8 +62,8 @@ type Dock struct {
 	ZMax float64 `json:"z_max"`
 }
 
-// Water 是一片椭圆形不可行走水域（当前为落星湖）。
-// 与 Client/worldmap.js 的 lake 一致：湖心 X/Z，半轴 RX/RZ。
+// Water 是一片椭圆形不可行走水域：湖心 X/Z，半轴 RX/RZ。
+// 通用规则保留；当前云溪地图 waters 为空，落星湖只存在于临江镇独立页面。
 type Water struct {
 	X  float64 `json:"x"`
 	Z  float64 `json:"z"`
