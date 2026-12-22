@@ -47,7 +47,8 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
       for (const p of npc.pages) assert.ok(p.includes("｜"), npc.id);
     }
   }
-  assert.equal(otherTowns[0].spots.length, 5);
+  assert.equal(otherTowns[0].spots.length, 7);
+  assert.equal(otherTowns[0].npcs.length, 11);
   assert.equal(otherTowns[1].spots.length, 11);
   assert.equal(otherTowns[1].npcs.length, 14);
 
@@ -58,6 +59,15 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
   assert.equal(q.filter((s) => s === "qinglan-stone").length, 3);
   assert.equal(q.filter((s) => s === "linjiang-water").length, 0);
   checkScene(qinglan);
+  const qfeatures = {};
+  qinglan.traverse((obj) => {
+    const feature = obj.userData.feature;
+    if (feature) qfeatures[feature] = (qfeatures[feature] || 0) + 1;
+  });
+  assert.equal(qfeatures["qinglan-quarry-yard"], 1);
+  assert.equal(qfeatures["qinglan-quarry-hoist"], 1);
+  assert.equal(qfeatures["qinglan-mine-wall"], 1);
+  assert.equal(qfeatures["qinglan-mine-track"], 1);
 
   const linjiang = new Scene();
   linjiangLandscape(linjiang);

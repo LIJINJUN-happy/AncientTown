@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { otherTowns, otherTownById, withSlot } from "./othertowns.js";
 import { qinglanLandscape, linjiangLandscape } from "./townpages.js";
 import { linjiangActivities } from "./linjiang-life.js";
+import { qinglanActivities } from "./qinglan-life.js";
 import { traveller, resident, pose } from "./villagers.js";
 import { applyRoofTiles } from "./surfaces.js";
 
@@ -45,8 +46,10 @@ host.append(renderer.domElement);
 const scene = new T.Scene();
 applyRoofTiles();
 let life = null;
-if (townId === "qinglan") qinglanLandscape(scene);
-else {
+if (townId === "qinglan") {
+  qinglanLandscape(scene);
+  life = qinglanActivities(scene, town.npcs || []);
+} else {
   linjiangLandscape(scene);
   life = linjiangActivities(scene, town.npcs || []);
 }
@@ -188,7 +191,7 @@ try {
 }
 
 // 镇上的人：每人有名字、站位与几句可听的话；与风物路牌共用卡片。
-// 有 activity 的渔事/田事人物由 linjiangActivities 接管；其余镇民仍是原地站立。
+// 有 activity 的矿事/渔事/田事人物由各镇的 life 模块接管；其余镇民仍是原地站立。
 const npcs = (town.npcs || [])
   .filter((npc) => !(life && npc.activity))
   .map((npc, i) => {
