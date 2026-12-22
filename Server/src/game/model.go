@@ -25,7 +25,7 @@ type State struct {
 	History []string    `json:"history"`
 }
 
-// Hero 是林川的个人状态。Task 道具不直接存，由 Quest/Found/Notes 推导。
+// Hero 是诗落凝的个人状态。Task 道具不直接存，由 Quest/Found/Notes 推导。
 type Hero struct {
 	Quest  string         `json:"quest"`
 	X      float64        `json:"x"`
@@ -43,7 +43,7 @@ type Hero struct {
 	Outfit map[string]int `json:"outfit"` // 部位 → 当前穿着的衣着 ID（0 为空）
 }
 
-// Bag 是林川的随身行囊，与镇库分开记录。
+// Bag 是诗落凝的随身行囊，与镇库分开记录。
 type Bag struct {
 	Silver   int            `json:"silver"`
 	Merit    int            `json:"merit"`

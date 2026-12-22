@@ -489,7 +489,7 @@ function sculptHead(g, kind, skin, accent) {
   return eyeMesh;
 }
 
-// 林川的专用脸部：工匠之女，柳叶眉、杏眼、花钿、珍珠耳坠与归雁簪。
+// 诗落凝的专用脸部：工匠之女，柳叶眉、杏眼、花钿、珍珠耳坠与归雁簪。
 // 只在 traveller() 中使用；其余六位主事与行人仍走上面的通用脸模。
 function sculptHeroHead(g, skin, accent, look = {}) {
   const hair = "#271d27",
@@ -1251,7 +1251,7 @@ function makeTemplate(kind, distant, player = false, look = null) {
 }
 
 export function traveller(outfit) {
-  // kind=1 的及踝长衣与裙摆绣梅为林川提供女子轮廓；脸与发饰另走专属的 sculptHeroHead。
+  // kind=1 的及踝长衣与裙摆绣梅为诗落凝提供女子轮廓；脸与发饰另走专属的 sculptHeroHead。
   // 衣着只换配色、头饰与战甲/管事袍叠层；脸模本身保持不变。
   const worn = outfit || freshOutfit();
   const robe = outfits.get(+worn.robe),
@@ -1269,7 +1269,7 @@ export function traveller(outfit) {
   };
   const m = makeTemplate(1, false, true, look);
   m.scale.setScalar(0.58);
-  m.name = "林川";
+  m.name = "诗落凝";
   return m;
 }
 export function resident(i) {

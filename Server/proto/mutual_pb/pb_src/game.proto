@@ -36,7 +36,7 @@ message GameBag {
   repeated string ledger = 10;       // 随身账簿；状态快照恒为空，用 C2SGameLog(kind=ledger) 分页
 }
 
-// 林川个人状态（与客户端 hero 一致，route 用空串表示客户端的 null）。
+// 诗落凝个人状态（与客户端 hero 一致，route 用空串表示客户端的 null）。
 message GameHero {
   string quest = 1;                  // 当前主线节点 ID；第一章完成为 "end"
   double x = 2;

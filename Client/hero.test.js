@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { traveller, resident, pose } from "./villagers.js";
 
-test("林川拥有独立细化的女子形象，通用 NPC 模型保持原样", () => {
+test("诗落凝拥有独立细化的女子形象，通用 NPC 模型保持原样", () => {
   const hero = traveller();
-  assert.equal(hero.name, "林川");
+  assert.equal(hero.name, "诗落凝");
   assert.equal(hero.children.length, 6);
 
   const woman = resident(1);
@@ -33,7 +33,7 @@ test("林川拥有独立细化的女子形象，通用 NPC 模型保持原样", 
   }
 });
 
-test("换装只换衣色、头饰与甲胄叠层，保留林川的专属脸模与身体结构", () => {
+test("换装只换衣色、头饰与甲胄叠层，保留诗落凝的专属脸模与身体结构", () => {
   const plain = traveller({ robe: 60001, head: 60011, feet: 60021 });
   const spring = traveller({ robe: 60002, head: 60012, feet: 60021 });
   const war = traveller({ robe: 60005, head: 60013, feet: 60023 });

@@ -203,7 +203,7 @@ func (x *GameBag) GetLedger() []string {
 	return nil
 }
 
-// 林川个人状态（与客户端 hero 一致，route 用空串表示客户端的 null）。
+// 诗落凝个人状态（与客户端 hero 一致，route 用空串表示客户端的 null）。
 type GameHero struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Quest         string                 `protobuf:"bytes,1,opt,name=quest,proto3" json:"quest,omitempty"` // 当前主线节点 ID；第一章完成为 "end"

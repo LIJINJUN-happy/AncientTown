@@ -39,7 +39,7 @@ const rows = [
     slot: "robe",
     icon: "robe",
     grade: 0,
-    desc: "林川回镇时穿的旧衣。青布洗得发白，针脚却密实。",
+    desc: "诗落凝回镇时穿的旧衣。青布洗得发白，针脚却密实。",
     stats: stat(0, 1, 5, 0),
     source: source("initial"),
     look: { coat: "#3e6d76", hem: "#29454d", belt: "#8a4733" },

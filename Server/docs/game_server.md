@@ -105,7 +105,7 @@ go test ./src/game -run TestGoldenParityWithClient -v
 
 同一份 fixture 的 `story` 字段保存 `Client/story.js` 的 18 节文案（`pages/goal/action/reward`、选项、家书、谜题与章节名），
 `TestStoryTextParityWithClient` 将其与 `Server/src/game/journey.go` 的 `Steps/Letters/Recipes/Canals` 逐字段比较，
-并锁定主角设定：林川是工匠之女，全篇由“女子不能成事”的质疑走向众人信服，结尾受举为云溪第一位女管事。
+并锁定主角设定：诗落凝是工匠之女，全篇由“女子不能成事”的质疑走向众人信服，结尾受举为云溪第一位女管事。
 改动任一端的主线文字后都要重跑 `node test/game/parity_client.mjs` 与 `go test ./src/game`。
 
 同一份 fixture 的 `wardrobe/base/outfits/sets` 字段保存全部衣着定义与套装，`TestWardrobeDefinitionsParityWithClient`
@@ -198,7 +198,7 @@ quantity, index, note_id, slot`。**只提交动作，不上传资源/库存/奖
 | `eat` | — | `journey.eat` | 开市后、面摊旁、每游戏日一次、2 文私钱；`meal` 记录游戏日 |
 | `use` | `item_id` | `economy.use` | 普通物品即时效果：采集加成、民心、情谊、轻身、扩容、捐赠；任务物品/工具不可使用 |
 | `trade` | `shop`, `side`(`buy/sell`), `item_id`, `quantity` | `economy.trade` | 距离+商铺库存+价格+格位+私钱/持有量校验；卖价为标价一半向下取整；`general.all=true` 只影响收购 |
-| `gather` | `place` | `economy.gather` | 采集点 key（`herbs/mine/grove/lake/peach/tea/rice`）；距离、每日一次、工具/竹篮/`extra`/衣着 `gather` 加成；入林川行囊不动镇库 |
+| `gather` | `place` | `economy.gather` | 采集点 key（`herbs/mine/grove/lake/peach/tea/rice`）；距离、每日一次、工具/竹篮/`extra`/衣着 `gather` 加成；入诗落凝行囊不动镇库 |
 | `claim` | — | `economy.claim` | 领取 `waiting` 待领队列 |
 | `exchange` | `index`, `quantity` | `economy.exchange` | 钱庄 `offers[index]`；`n∈[1,999]`、需在钱庄旁、物品需格位 |
 | `work` | `index` (6..17) | `town.act("work", i)` | 新增地点每日一次，按等级产出，扣对应库存；`mood` 已满会被拒 |

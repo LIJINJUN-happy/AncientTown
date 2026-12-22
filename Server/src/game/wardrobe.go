@@ -46,7 +46,7 @@ var InitialOutfitIDs = []int{60001, 60011, 60021}
 // Outfits 的首批衣着与 Client/inventory/wardrobe.js 的 rows 一一对应。
 var Outfits = []Outfit{
 	{ID: 60001, Name: "青布衫", Slot: "robe", Icon: "robe", Grade: 0,
-		Desc:    "林川回镇时穿的旧衣。青布洗得发白，针脚却密实。",
+		Desc:    "诗落凝回镇时穿的旧衣。青布洗得发白，针脚却密实。",
 		Defense: 1, HP: 5, SourceKind: "initial"},
 	{ID: 60002, Name: "绣梅春衫", Slot: "robe", Icon: "springRobe", Grade: 2,
 		Desc:    "锦绣坊新裁的春衫，衣摆绣一枝白梅；走动时，袖口藏着微风。",

@@ -69,12 +69,12 @@ func TestStoryTextParityWithClient(t *testing.T) {
 		all.WriteString("\n")
 	}
 	text := all.String()
-	for _, want := range []string{"我是工匠的女儿", "女子做木匠，云溪没有这个先例", "第一位女管事", "女子亦可任事、入仕", "这先例，是你亲手开的"} {
+	for _, want := range []string{"我是工匠的女儿", "女子做木匠，云溪没有这个先例", "第一位女管事", "女子亦可任事、入仕", "这先例，是你亲手开的", "诗落凝", "凝儿七岁"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("new narrative phrase missing from story: %q", want)
 		}
 	}
-	for _, old := range []string{"木匠之子", "林师傅的孩子", "小林师傅", "我还欠他一碗面呢。你带上", "等川儿回来还他", "茶也给他留着"} {
+	for _, old := range []string{"木匠之子", "诗师傅的孩子", "小诗师傅", "我还欠他一碗面呢。你带上", "等凝儿回来还他", "茶也给他留着", "林川", "林师傅", "川儿"} {
 		if strings.Contains(text, old) {
 			t.Fatalf("old narrative wording still present: %q", old)
 		}

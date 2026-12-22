@@ -96,7 +96,7 @@ var Shops = map[string]*Shop{
 // sourceOrder 保持与客户端 catalog.js sources 对象的键顺序一致。
 var sourceOrder = []string{"herbs", "mine", "grove", "lake", "peach", "tea", "rice"}
 
-// Source 是个人采集点，每天限一次，收入林川行囊而不是镇库。
+// Source 是个人采集点，每天限一次，收入诗落凝行囊而不是镇库。
 type Source struct {
 	Key   string
 	Name  string

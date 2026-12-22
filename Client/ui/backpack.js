@@ -46,7 +46,7 @@ export function backpack(s, ui) {
     b = p.bag,
     box = document.createElement("dialog");
   box.id = "pack";
-  box.setAttribute("aria-label", "林川的随身行囊");
+  box.setAttribute("aria-label", "诗落凝的随身行囊");
   document.body.append(box);
   let tab, shop, selected, page, byGrade, qty, message, click, chosen;
   const balance = (k) => (k === "coins" ? p.coins : b[k]);
@@ -252,7 +252,7 @@ export function backpack(s, ui) {
   function counter() {
     if (tab === "采集") {
       const drops = yieldAt(p, shop);
-      return `<section class="counter"><h2>${locations[shop].name}</h2><p>每天可采集一次，收入林川的行囊。</p><div>${drops.map(([id, n]) => `<span>${picture(items.get(id))}${label(id)} × ${n}</span>`).join("")}</div>${button("gather", b.harvest[shop] === s.day ? "今日已采 · 明日再来" : "采集入囊", "solid", b.harvest[shop] === s.day)}</section>`;
+      return `<section class="counter"><h2>${locations[shop].name}</h2><p>每天可采集一次，收入诗落凝的行囊。</p><div>${drops.map(([id, n]) => `<span>${picture(items.get(id))}${label(id)} × ${n}</span>`).join("")}</div>${button("gather", b.harvest[shop] === s.day ? "今日已采 · 明日再来" : "采集入囊", "solid", b.harvest[shop] === s.day)}</section>`;
     }
     return `<div class="offers">${offers.map(([src, a, dst, n], i) => button("exchange:" + i, `${label(src)} × ${a}　兑　${label(dst)} × ${n}`, "line", balance(src) < a)).join("")}</div>`;
   }
@@ -286,7 +286,7 @@ export function backpack(s, ui) {
     else body = grid();
     const pending = Object.entries(b.waiting);
     box.innerHTML = `<div class="rim">
- <div class="bag-head"><img src="${ui.avatar()}" alt=""><div><strong>${shop ? locations[shop].name : tab === "衣橱" ? "林川的衣橱" : "随身行囊"}</strong><small>林川 · ${rank(p)}　威望 ${p.fame}　战力 ${powerOf(p)}</small></div>
+ <div class="bag-head"><img src="${ui.avatar()}" alt=""><div><strong>${shop ? locations[shop].name : tab === "衣橱" ? "诗落凝的衣橱" : "随身行囊"}</strong><small>诗落凝 · ${rank(p)}　威望 ${p.fame}　战力 ${powerOf(p)}</small></div>
  <div class="purse">${money.map(([key, name, icon, unit]) => `<span>${picture({ icon })}${name} <b>${balance(key)}</b>${unit}</span>`).join("")}</div>${button("close", "×", "quit")}</div>
  <div class="bag-tabs">${shop ? button("back", "‹ 行囊") : ""}${tabs.map((k) => button("tab:" + k, k, k === tab ? "chosen" : "")).join("")}<small>${slots(b)} / ${b.capacity} 格</small></div>
  <div class="bag-body">${body}</div>

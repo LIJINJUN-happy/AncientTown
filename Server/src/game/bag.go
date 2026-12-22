@@ -144,7 +144,7 @@ func (h *Hero) Claim() (int, string) {
 	return n, logBag(h, "补领物品 ×"+itoa(n))
 }
 
-// Nearby 报告林川是否站在某个店铺/采集点的交互半径内（客户端 reach=1.32）。
+// Nearby 报告诗落凝是否站在某个店铺/采集点的交互半径内（客户端 reach=1.32）。
 func Nearby(h *Hero, key string) bool {
 	x, z, ok := LocationAt(key)
 	if !ok {
@@ -184,7 +184,7 @@ func YieldAt(h *Hero, key string) []Drop {
 	return out
 }
 
-// Gather 执行个人采集：每日每点一次，收入林川行囊，不动镇库。
+// Gather 执行个人采集：每日每点一次，收入诗落凝行囊，不动镇库。
 func (s *State) Gather(key string) (string, error) {
 	src, ok := Sources[key]
 	if !ok || !Nearby(&s.Hero, key) {

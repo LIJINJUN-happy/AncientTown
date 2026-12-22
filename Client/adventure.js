@@ -52,7 +52,7 @@ const smallTalk = [
     "这回我想把镇志写在街上。桥上一块匾，铺前一副联——还要添上一句：女子亦可任事。",
   ],
   [
-    "林师傅说，船头的灯不能灭。要给迟归的人留个方向。",
+    "诗师傅说，船头的灯不能灭。要给迟归的人留个方向。",
     "现在两岸的灯都亮了，夜里撑船，我连星宿也不用看了。我撑了半辈子船，到今日才晓得：肯为旁人点灯的人，不分男女。",
   ],
   [
@@ -87,7 +87,7 @@ export function adventure(s, ui) {
   function hud(playing) {
     const task = objective(p);
     return `<section id="storyHud">
-    <button class="profile paper" data-action="bag" title="行囊 B">${avatar(6)}<span><b>林川</b><small>${rank(p)} · 威望 ${p.fame}</small></span>${ui.icon("Backpack")}</button>
+    <button class="profile paper" data-action="bag" title="行囊 B">${avatar(6)}<span><b>诗落凝</b><small>${rank(p)} · 威望 ${p.fame}</small></span>${ui.icon("Backpack")}</button>
     <div class="quest paper">
       ${command("story", `<span><small>初入云溪　·　${task ? names[task.chapter] : "终"}</small><b>${task?.title ?? "万家灯火"}</b></span>${ui.icon("ChevronRight")}`, "summary")}
       <div>${task ? task.goal + (task.id === "timber" ? " " + p.found.length + "/3" : "") : "第一章已完成 · " + growth(p)}</div>
@@ -130,7 +130,7 @@ export function adventure(s, ui) {
     if (tab === "friends")
       return [
         "情谊与礼遇",
-        `<div class="person">${avatar(6)}<span><b>林川 · ${rank(p)}</b><small>个人威望 ${p.fame}　私钱 ${p.coins} 文　战力 ${powerOf(p)}</small></span></div>
+        `<div class="person">${avatar(6)}<span><b>诗落凝 · ${rank(p)}</b><small>个人威望 ${p.fame}　私钱 ${p.coins} 文　战力 ${powerOf(p)}</small></span></div>
       <p>镇库与私钱分开记。办成乡里委托可得 8 文私钱、3 点威望。</p>
       <h3>威望礼遇</h3>${[
         [35, "热心乡邻 · 修缮工钱九折"],
@@ -149,7 +149,7 @@ export function adventure(s, ui) {
       return [
         "初入云溪",
         `<small>第一章　·　${steps.filter((t) => finished(p, t.id)).length} / ${steps.length}　·　主线不限时</small>
-      ${task ? `<h3>${task.title}</h3><p>${task.goal}</p>${task.at.map((id) => command("approach:" + id, "前往" + places[id][0] + "　" + Math.ceil(distance(p, id)) + " 步", "primary")).join("")}<small>本节所得　${task.reward}</small>` : "<h3>第一章完 · 归雁桥灯长明</h3><p>林川受举为云溪第一位女管事，开了女子任事的先例。明早来吃面，给你留了个靠桥的座儿。</p>"}
+      ${task ? `<h3>${task.title}</h3><p>${task.goal}</p>${task.at.map((id) => command("approach:" + id, "前往" + places[id][0] + "　" + Math.ceil(distance(p, id)) + " 步", "primary")).join("")}<small>本节所得　${task.reward}</small>` : "<h3>第一章完 · 归雁桥灯长明</h3><p>诗落凝受举为云溪第一位女管事，开了女子任事的先例。明早来吃面，给你留了个靠桥的座儿。</p>"}
       <h3>两岸近况 · ${growth(p)}</h3><p>${benefits(p)}</p>
       <h3>章回</h3>${chapters
         .map((name, i) => {
@@ -279,7 +279,7 @@ export function adventure(s, ui) {
     if (id === "home" && finished(p, "house"))
       return begin({
         title: "杏花小院",
-        pages: ["林川｜灯油还够一晚。歇到明早辰时，镇上也会结算一天的收支。"],
+        pages: ["诗落凝｜灯油还够一晚。歇到明早辰时，镇上也会结算一天的收支。"],
         action: "安寝至明早",
         effect: () => {
           advance(s, 24 - s.hour + 7);
@@ -306,12 +306,12 @@ export function adventure(s, ui) {
     if (n !== undefined) {
       const greeting =
         p.fame >= 150
-          ? "林管事，"
+          ? "诗管事，"
           : p.fame >= 100
-            ? "林师傅，"
+            ? "诗师傅，"
             : p.fame >= 35
-              ? "林姑娘，"
-              : "林家丫头，";
+              ? "诗姑娘，"
+              : "诗家丫头，";
       begin({
         title: rank(p) + " · 闲话",
         pages: [
@@ -350,9 +350,9 @@ export function adventure(s, ui) {
       scene = {
         title: "第一章完 · 初入云溪",
         pages: [
-          "万家灯火｜桥通了，田里有了水，临水坊又飘出面香。三口之家在此落户，云溪人记住了林川的名字。",
-          "苏砚｜从今夜起，林川便是云溪镇第一位女管事。她开的不只是一座桥、一片田、一间铺子，更是女子任事、入仕的先例。",
-          "林川｜他们说女子修不了桥、引不了水、撑不起一间铺子。如今桥灯亮着，田里的水也亮着。明日仍可走访乡邻、寻找旧信、经营小镇——这镇上的事，我接住了。",
+          "万家灯火｜桥通了，田里有了水，临水坊又飘出面香。三口之家在此落户，云溪人记住了诗落凝的名字。",
+          "苏砚｜从今夜起，诗落凝便是云溪镇第一位女管事。她开的不只是一座桥、一片田、一间铺子，更是女子任事、入仕的先例。",
+          "诗落凝｜他们说女子修不了桥、引不了水、撑不起一间铺子。如今桥灯亮着，田里的水也亮着。明日仍可走访乡邻、寻找旧信、经营小镇——这镇上的事，我接住了。",
         ],
         action: "留在云溪",
       };
