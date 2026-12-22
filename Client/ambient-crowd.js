@@ -57,7 +57,6 @@ export function crowdWanderers(
   const states = new Map();
   let deck = [];
   let initialized = false;
-  let lastWanted = 0;
 
   function nextAnchor() {
     if (!deck.length) deck = shuffle(CROWD_ANCHORS, random);
@@ -88,6 +87,8 @@ export function crowdWanderers(
       arriving: false,
       path: null,
       exit: null,
+      curfewHour: 21 + random() * 0.8,
+      wakeHour: 5 + random() * 0.75,
     };
     states.set(i, state);
     return state;
@@ -237,27 +238,35 @@ export function crowdWanderers(
     return false;
   }
 
-  function update(dt, time, population = lastWanted || people.length) {
+  function canBeOut(state, hour, wanted) {
+    if (state.seed >= wanted) return false;
+    const h = ((hour % 24) + 24) % 24;
+    if (h < 5 || h < state.wakeHour) return false;
+    return h < state.curfewHour;
+  }
+
+  function update(dt, time, population = people.length, hour = 12) {
     const wanted = Math.max(6, Math.min(people.length, Math.round(population)));
     if (!initialized) {
       initialized = true;
-      lastWanted = wanted;
       for (let i = 6; i < people.length; i++) {
         if (i < wanted) {
           const state = ensure(i);
-          state.rendered = true;
-          people[i].visible = true;
-          render(people[i], state, time);
+          state.rendered = canBeOut(state, hour, wanted);
+          people[i].visible = state.rendered;
+          if (state.rendered) render(people[i], state, time);
         } else people[i].visible = false;
       }
-    } else if (wanted !== lastWanted) {
-      if (wanted > lastWanted)
-        for (let i = lastWanted; i < wanted; i++) startArrival(i);
-      else for (let i = wanted; i < lastWanted; i++) startLeaving(i);
-      lastWanted = wanted;
     }
 
     const step = Math.max(0, Math.min(0.1, dt));
+    for (let i = 6; i < wanted; i++) ensure(i);
+    for (const [i, state] of states) {
+      const allowed = canBeOut(state, hour, wanted);
+      if (state.rendered) {
+        if (!allowed && !state.leaving) startLeaving(i);
+      } else if (allowed && !state.leaving) startArrival(i);
+    }
     for (const [i, state] of states) {
       const model = people[i];
       if (!state.rendered) {
@@ -297,8 +306,14 @@ export function crowdWanderers(
   return { update, states };
 }
 
-/** 七个散居镇外的固定镇民也改为在各自原地附近随机散步，不再永远站着。 */
-export function localWanderers(townsfolk, pass, random = Math.random) {
+/** 七个散居镇外的固定镇民也改为在各自原地附近随机散步，21:00 后走回屋门。 */
+export function localWanderers(
+  townsfolk,
+  pass,
+  random = Math.random,
+  routing = {},
+) {
+  const { routeFrom = null, doors = [] } = routing;
   const states = townsfolk.map(({ m, kind }) => {
     const roamer = createRoamer({
       homeX: m.position.x,
@@ -313,14 +328,193 @@ export function localWanderers(townsfolk, pass, random = Math.random) {
       random,
       pass,
     });
-    return { m, kind, roamer };
+    return {
+      m,
+      kind,
+      roamer,
+      rendered: false,
+      leaving: false,
+      arriving: false,
+      path: null,
+      exit: null,
+      curfewHour: 21 + random() * 0.8,
+      wakeHour: 5 + random() * 0.75,
+    };
   });
-  function update(dt, time) {
-    for (const { m, kind, roamer } of states) {
-      stepRoamer(roamer, dt, pass, random);
-      m.position.set(roamer.x, ground(roamer.x, roamer.z) + 0.021, roamer.z);
-      m.rotation.y = roamer.heading;
-      pose(m, kind, time, roamer.stride, roamer.moving);
+  let initialized = false;
+
+  function allowed(state, hour) {
+    const h = ((hour % 24) + 24) % 24;
+    if (h < 5 || h < state.wakeHour) return false;
+    return h < state.curfewHour;
+  }
+
+  function pathToDoor(r) {
+    const nearest = [...doors]
+      .map((door) => ({
+        door,
+        distance: Math.hypot(door.x - r.x, door.z - r.z),
+      }))
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, 8);
+    for (const { door } of nearest) {
+      if (routeFrom) {
+        const path = routeFrom(r.x, r.z, door.x, door.z, 0.28);
+        if (path) return { door, path };
+      } else if (clearWalkPath(pass, r.x, r.z, door.x, door.z, { pad: 0.14 }))
+        return { door, path: [[door.x, door.z]] };
+    }
+    return null;
+  }
+
+  function pathHome(r) {
+    const nearest = [...doors]
+      .map((door) => ({
+        door,
+        distance: Math.hypot(door.x - r.homeX, door.z - r.homeZ),
+      }))
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, 10);
+    const options = [];
+    for (const { door } of nearest) {
+      let path = null;
+      if (routeFrom) path = routeFrom(door.x, door.z, r.homeX, r.homeZ, 0.45);
+      else if (
+        clearWalkPath(pass, door.x, door.z, r.homeX, r.homeZ, { pad: r.pad })
+      )
+        path = [[r.homeX, r.homeZ]];
+      if (path) options.push({ door, path });
+      if (options.length >= 3) break;
+    }
+    if (!options.length) return null;
+    return options[Math.floor(random() * options.length)];
+  }
+
+  function startLeaving(state) {
+    if (!state.rendered || state.leaving) return;
+    const route = pathToDoor(state.roamer);
+    if (!route) {
+      state.rendered = false;
+      state.m.visible = false;
+      return;
+    }
+    state.leaving = true;
+    state.arriving = false;
+    state.path = route.path;
+    state.exit = route.door;
+    state.roamer.mode = "rest";
+    state.roamer.target = null;
+    state.roamer.timer = 0;
+  }
+
+  function startArrival(state) {
+    if (state.rendered) return;
+    const r = state.roamer;
+    const route = pathHome(r);
+    state.rendered = true;
+    state.m.visible = true;
+    if (!route) return;
+    state.arriving = true;
+    state.leaving = false;
+    state.path = route.path;
+    state.exit = null;
+    r.x = route.door.x;
+    r.z = route.door.z;
+    r.heading = Math.atan2(
+      (route.path[0]?.[0] ?? r.homeX) - r.x,
+      (route.path[0]?.[1] ?? r.homeZ) - r.z,
+    );
+    r.mode = "rest";
+    r.target = null;
+    r.timer = 0;
+    r.moving = 0;
+    r.stride = random() * Math.PI * 2;
+  }
+
+  function follow(state, dt) {
+    const r = state.roamer,
+      path = state.path;
+    while (path.length) {
+      const [tx, tz] = path[0],
+        dx = tx - r.x,
+        dz = tz - r.z,
+        left = Math.hypot(dx, dz);
+      if (left < 0.075) {
+        r.x = tx;
+        r.z = tz;
+        path.shift();
+        continue;
+      }
+      const stepLength = Math.min(left, r.speed * dt);
+      const nx = r.x + (dx / left) * stepLength,
+        nz = r.z + (dz / left) * stepLength;
+      if (!pass(nx, nz, 0.025)) {
+        state.path = null;
+        return;
+      }
+      r.x = nx;
+      r.z = nz;
+      r.heading = turnToward(
+        r.heading,
+        Math.atan2(dx, dz),
+        1 - Math.exp(-dt * 7),
+      );
+      r.stride += stepLength * 10;
+      r.moving += (1 - r.moving) * Math.min(1, dt * 5);
+      return;
+    }
+  }
+
+  function place(state, time) {
+    const r = state.roamer;
+    state.m.position.set(r.x, ground(r.x, r.z) + 0.021, r.z);
+    state.m.rotation.y = r.heading;
+    pose(state.m, state.kind, time, r.stride, r.moving);
+  }
+
+  function update(dt, time, hour = 12) {
+    const step = Math.max(0, Math.min(0.1, dt));
+    if (!initialized) {
+      initialized = true;
+      for (const state of states) {
+        state.rendered = allowed(state, hour);
+        state.m.visible = state.rendered;
+        if (state.rendered) place(state, time);
+      }
+    }
+    for (const state of states) {
+      const can = allowed(state, hour);
+      if (state.rendered) {
+        if (!can && !state.leaving) startLeaving(state);
+      } else if (can && !state.leaving) startArrival(state);
+    }
+    for (const state of states) {
+      if (!state.rendered) {
+        state.m.visible = false;
+        continue;
+      }
+      state.m.visible = true;
+      const r = state.roamer;
+      if (state.leaving) {
+        follow(state, step);
+        if (state.path === null || state.path.length === 0) {
+          state.rendered = false;
+          state.leaving = false;
+          state.path = null;
+          state.m.visible = false;
+          continue;
+        }
+      } else if (state.arriving) {
+        follow(state, step);
+        if (state.path === null || state.path.length === 0) {
+          state.arriving = false;
+          r.mode = "rest";
+          r.target = null;
+          r.timer = between(random, 0.15, 0.8);
+          r.moving = 0;
+        }
+      } else stepRoamer(r, step, pass, random);
+      place(state, time);
     }
   }
   return { update, states };

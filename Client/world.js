@@ -16,6 +16,7 @@ import { seasonLook } from "./seasons.js";
 import { seasonWeather } from "./season-weather.js";
 import { wildlife } from "./wildlife.js";
 import { nightWildlife } from "./night-wildlife.js";
+import { nightWatch } from "./night-watch.js";
 import { villageLife } from "./village-life.js";
 import { houseDoorways } from "./doorways.js";
 import { boatPose } from "./river-boats.js";
@@ -205,7 +206,8 @@ export function world(select, time, follow, app) {
   const routing = { routeFrom: walker.routeFrom, doors };
   const village = villageLife(scene, walker.pass, Math.random, routing);
   const crowd = crowdWanderers(people, walker.pass, Math.random, routing);
-  const locals = localWanderers(townsfolk, walker.pass);
+  const locals = localWanderers(townsfolk, walker.pass, Math.random, routing);
+  const nightShift = nightWatch(scene, walker.pass, Math.random, routing);
   const move = navigation(
     camera,
     controls,
@@ -348,7 +350,7 @@ export function world(select, time, follow, app) {
       m.rotation.y = pose.yaw;
     });
     for (let i = 0; i < 6; i++) people[i].visible = i < hour.pop;
-    crowd.update(dt, ambientTime, hour.pop);
+    crowd.update(dt, ambientTime, hour.pop, hour.clock);
     people.forEach((m, i) => {
       if (!m.visible) return;
       detailLevel(
@@ -359,7 +361,7 @@ export function world(select, time, follow, app) {
           : (innerHeight * camera.zoom) / (2 * camera.top) < 75,
       );
     });
-    locals.update(dt, ambientTime);
+    locals.update(dt, ambientTime, hour.clock);
     if (visiting >= hour.pop) follow(0);
     if (visiting !== -1) followStep();
     foliage.update(light, look);
@@ -373,7 +375,8 @@ export function world(select, time, follow, app) {
     );
     animals.update(dt, ambientTime, look, camera, app.hero, hour.clock);
     nocturnal.update(dt, hour.clock, look, ambientTime, camera);
-    village.update(dt, ambientTime);
+    village.update(dt, ambientTime, hour.clock);
+    nightShift.update(dt, ambientTime, hour.clock);
     paint(scene, camera, visiting === -1 ? null : portrait);
     labels.forEach((b, i) => {
       p.set(...labelSpots[i]);

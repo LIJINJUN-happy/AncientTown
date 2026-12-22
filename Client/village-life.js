@@ -472,6 +472,17 @@ export function villageLife(
   animalActors.forEach((entry) => {
     entry.root.visible = false;
   });
+  for (const entry of strollers) {
+    entry.curfewHour = 21 + random() * 0.8;
+    entry.wakeHour = 5 + random() * 0.75;
+    entry.rendered = true;
+    entry.leaving = false;
+    entry.arriving = false;
+    entry.path = null;
+    entry.exit = null;
+  }
+  let strollersInitialized = false;
+  let wasAnimalNight = false;
   const animalByParam = { cow: 0, sheep: 1, donkey: 2, horse: 3 };
   const query =
     typeof location !== "undefined"
@@ -743,6 +754,89 @@ export function villageLife(
     return true;
   }
 
+  function localHour(hour) {
+    return ((hour % 24) + 24) % 24;
+  }
+
+  function strollerAllowed(entry, hour) {
+    const h = localHour(hour);
+    if (h < 5 || h < entry.wakeHour) return false;
+    return h < entry.curfewHour;
+  }
+
+  function startStrollerLeaving(entry) {
+    if (!entry.rendered || entry.leaving) return;
+    const route = routeOutFor(entry.actor);
+    if (!route) {
+      entry.rendered = false;
+      entry.root.visible = false;
+      return;
+    }
+    entry.leaving = true;
+    entry.arriving = false;
+    entry.path = route.path;
+    entry.exit = route.door;
+    entry.actor.mode = "rest";
+    entry.actor.target = null;
+    entry.actor.timer = 0;
+  }
+
+  function startStrollerArrival(entry) {
+    if (entry.rendered) return;
+    const r = entry.actor;
+    const route = routeHomeFor(r);
+    entry.rendered = true;
+    entry.root.visible = true;
+    if (!route) return;
+    entry.arriving = true;
+    entry.leaving = false;
+    entry.path = route.path;
+    entry.exit = null;
+    r.x = route.door.x;
+    r.z = route.door.z;
+    r.heading = Math.atan2(
+      (route.path[0]?.[0] ?? r.homeX) - r.x,
+      (route.path[0]?.[1] ?? r.homeZ) - r.z,
+    );
+    r.mode = "rest";
+    r.target = null;
+    r.timer = 0;
+    r.moving = 0;
+    r.stride = random() * TAU;
+  }
+
+  function updateStroller(entry, dt, time) {
+    if (!entry.rendered) {
+      entry.root.visible = false;
+      return;
+    }
+    entry.root.visible = true;
+    const r = entry.actor;
+    if (entry.leaving) {
+      const result = advanceAlongPath(entry, dt);
+      if (result === "done" || result === "blocked") {
+        entry.rendered = false;
+        entry.leaving = false;
+        entry.path = null;
+        entry.exit = null;
+        r.moving = 0;
+        entry.root.visible = false;
+        return;
+      }
+    } else if (entry.arriving) {
+      const result = advanceAlongPath(entry, dt);
+      if (result === "done" || result === "blocked") {
+        entry.arriving = false;
+        r.mode = "rest";
+        r.timer = between(random, 0.15, 0.8);
+        r.target = null;
+        r.moving = 0;
+      }
+    } else stepRoamer(r, dt, pass, random);
+    placeGroup(entry.root, r);
+    animateActor(entry, time);
+  }
+
   function finishAnimal(index) {
     const entry = animalActors[index];
     entry.root.visible = false;
@@ -820,13 +914,32 @@ export function villageLife(
     }
   }
 
-  function update(dt, time) {
+  function update(dt, time, hour = 12) {
     const step = Math.max(0, Math.min(0.1, dt));
-    for (const entry of strollers) {
-      stepRoamer(entry.actor, step, pass, random);
-      placeGroup(entry.root, entry.actor);
-      animateActor(entry, time);
+    const h = localHour(hour);
+    const animalDaytime = h >= 5 && h < 21;
+    if (animalDaytime) {
+      if (wasAnimalNight) {
+        wasAnimalNight = false;
+        quietLeft = Math.min(quietLeft, between(random, 0.2, 3));
+      }
+    } else wasAnimalNight = true;
+    if (!strollersInitialized) {
+      strollersInitialized = true;
+      for (const entry of strollers) {
+        entry.rendered = strollerAllowed(entry, h);
+        entry.root.visible = entry.rendered;
+        if (entry.rendered) placeGroup(entry.root, entry.actor);
+      }
+    } else {
+      for (const entry of strollers) {
+        const allowed = strollerAllowed(entry, h);
+        if (entry.rendered) {
+          if (!allowed && !entry.leaving) startStrollerLeaving(entry);
+        } else if (allowed && !entry.leaving) startStrollerArrival(entry);
+      }
     }
+    for (const entry of strollers) updateStroller(entry, step, time);
     if (activeAnimal >= 0) {
       const entry = animalActors[activeAnimal];
       const r = entry.actor;
@@ -865,7 +978,7 @@ export function villageLife(
         activeLeft -= step;
         if (activeLeft <= 0) beginExit(activeAnimal);
       }
-    } else {
+    } else if (animalDaytime) {
       quietLeft -= step;
       if (quietLeft <= 0) {
         let next;

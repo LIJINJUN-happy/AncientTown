@@ -100,7 +100,7 @@ test("带牲畜的四组只在偶现时段轮流上街，同一时间最多一�
     }
   }
   const fraction = activeFrames / frames;
-  assert.ok(fraction > 0.15 && fraction < 0.55, `active fraction ${fraction}`);
+  assert.ok(fraction > 0.1 && fraction < 0.55, `active fraction ${fraction}`);
   assert.ok(appeared.size >= 3, "四类带动物街坊都应有机会出现");
 });
 
