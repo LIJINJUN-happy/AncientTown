@@ -1,0 +1,357 @@
+/* 可进入房屋的独立室内页：盖住外景和 HUD，但保留已有的行囊/商铺 dialog。 */
+body.inside #world,
+body.inside #hud,
+body.inside > .pad,
+body.inside #interact,
+body.inside > aside,
+body.inside #conversation,
+body.inside > output,
+body.inside #season-preview,
+body.inside #arrival {
+  display: none !important;
+}
+.house-interior {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: #e9dcc1;
+  color: #273f39;
+}
+.house-interior[hidden] {
+  display: none !important;
+}
+.interior-stage,
+.interior-stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.interior-stage canvas {
+  cursor: grab;
+}
+.interior-stage canvas:active {
+  cursor: grabbing;
+}
+.interior-head {
+  position: absolute;
+  z-index: 3;
+  left: 24px;
+  right: 24px;
+  top: 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+.interior-head > * {
+  pointer-events: auto;
+}
+.interior-back {
+  padding: 10px 17px;
+  font-weight: 700;
+  gap: 7px;
+}
+.interior-back kbd,
+.interior-actions kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 1px solid #b69864;
+  border-radius: 5px;
+  background: #fff9e9aa;
+  color: #5e4f35;
+  font:
+    700 12px "Microsoft YaHei",
+    sans-serif;
+}
+.interior-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 22px 9px 13px;
+  border-radius: 14px 8px 15px 9px;
+  border: 1px solid #ab8556aa;
+  background: linear-gradient(115deg, #fff9e9, #f6e7c5);
+  box-shadow:
+    inset 0 0 0 3px #fff3da,
+    0 6px 18px #39291338;
+}
+.interior-title .seal {
+  width: 46px;
+  height: 46px;
+  font-size: 29px;
+  font-family: STKaiti, KaiTi, serif;
+  font-weight: 700;
+}
+.interior-title span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.13;
+}
+.interior-title small,
+.interior-badge small,
+.interior-foot small,
+.interior-kicker {
+  color: #7b684c;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.interior-title strong {
+  font-size: 26px;
+  letter-spacing: 5px;
+}
+.interior-badge {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  max-width: 260px;
+  padding: 10px 16px;
+  text-align: right;
+}
+.interior-badge small {
+  width: 100%;
+  text-align: right;
+}
+.interior-badge b {
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+.interior-badge span {
+  font-size: 13px;
+  color: #6d5a3f;
+}
+.interior-hint {
+  position: absolute;
+  z-index: 2;
+  left: 27px;
+  bottom: 118px;
+  padding: 7px 12px;
+  border: 1px solid #b89a6c88;
+  border-radius: 8px;
+  background: #fff5dfcc;
+  color: #766448;
+  font-size: 12px;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+.interior-tag {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -100%);
+  padding: 5px 12px 6px;
+  border: 1px solid #c8a86c;
+  border-radius: 9px 9px 9px 2px;
+  background: #fffaecf2;
+  color: #3c584c;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px #2b201033;
+}
+.interior-tag::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%) rotate(45deg);
+  border-right: 1px solid #c8a86c;
+  border-bottom: 1px solid #c8a86c;
+  background: #fffaec;
+}
+.interior-tag:hover {
+  background: #fff7df;
+}
+.interior-foot {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 18px;
+  width: min(920px, calc(100vw - 30px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px 16px 11px 19px;
+}
+.interior-foot > div:first-child {
+  min-width: 0;
+}
+.interior-foot p {
+  margin: 3px 0 0;
+  white-space: nowrap;
+}
+.interior-foot p b {
+  margin-right: 8px;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+.interior-foot p span {
+  color: #6d5a3f;
+  font-size: 13px;
+}
+.interior-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+  flex: none;
+}
+.interior-actions button,
+.interior-talk-options button {
+  padding: 8px 12px;
+  border: 1px solid #b08a5690;
+  border-radius: 8px;
+  background: #fff8e7a6;
+  color: #395a4e;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  gap: 6px;
+}
+.interior-actions button.primary,
+.interior-talk-options button.primary {
+  border-color: #28574e;
+  background: #285b51;
+  color: #fff5da;
+}
+.interior-actions button:hover,
+.interior-talk-options button:hover {
+  background: #e8d4a5;
+  color: #83462c;
+}
+.interior-actions button.primary:hover,
+.interior-talk-options button.primary:hover {
+  background: #33766b;
+  color: #fff7df;
+}
+.interior-talk {
+  position: absolute;
+  z-index: 5;
+  right: 26px;
+  bottom: 138px;
+  width: min(395px, calc(100vw - 36px));
+  padding: 18px 22px 17px;
+  border-color: #b58c54;
+  background: linear-gradient(115deg, #fffaee, #f5e5c3), var(--paper);
+  box-shadow:
+    inset 0 0 0 3px #fff4da,
+    0 12px 28px #271b1244;
+}
+.interior-talk[hidden] {
+  display: none;
+}
+.interior-x {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #897251;
+  font-size: 22px;
+  line-height: 1;
+}
+.interior-talk h2 {
+  margin: 0 0 5px;
+  font-size: 25px;
+  letter-spacing: 3px;
+  color: #2d5049;
+}
+.interior-kicker {
+  display: block;
+  margin-bottom: 2px;
+}
+.interior-line {
+  min-height: 3.3em;
+  margin: 0 0 12px;
+  color: #423f30;
+  line-height: 1.72;
+  font-size: 15px;
+}
+.interior-talk-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.interior-talk-options button {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.house-interior button:focus-visible {
+  outline: 3px solid #d9963c;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .interior-head {
+    left: 12px;
+    right: 12px;
+    top: 12px;
+    gap: 7px;
+  }
+  .interior-back {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .interior-title {
+    padding: 6px 10px 7px 7px;
+    gap: 7px;
+  }
+  .interior-title .seal {
+    width: 36px;
+    height: 36px;
+    font-size: 23px;
+  }
+  .interior-title strong {
+    font-size: 20px;
+    letter-spacing: 3px;
+  }
+  .interior-title small {
+    font-size: 10px;
+  }
+  .interior-badge {
+    display: none;
+  }
+  .interior-hint {
+    display: none;
+  }
+  .interior-foot {
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 9px 11px;
+  }
+  .interior-foot > div:first-child {
+    width: 100%;
+  }
+  .interior-foot p span {
+    font-size: 12px;
+  }
+  .interior-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .interior-actions button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .interior-talk {
+    right: 10px;
+    left: 10px;
+    bottom: 188px;
+    width: auto;
+    padding: 15px 16px 13px;
+  }
+  .interior-line {
+    font-size: 14px;
+  }
+}

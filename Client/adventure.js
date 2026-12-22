@@ -247,9 +247,11 @@ export function adventure(s, ui) {
     ui.play();
     if (explorePlaces[id] && distance(p, id) > 22 && ui.travelTo)
       return ui.travelTo(id);
-    const arrive = locations[id]
-      ? () => ui.show("bag", { key: id, sellId, tab })
-      : null;
+    const arrive = !locations[id]
+      ? null
+      : id === "pharmacy" && ui.enterInterior
+        ? () => ui.enterInterior(id, { shop: true, sellId, tab })
+        : () => ui.show("bag", { key: id, sellId, tab });
     if (distance(p, id) <= reach) return arrive ? arrive() : interact(id);
     const [, x, z] = places[id];
     ui.view().walker.go(x, z, id, arrive);
@@ -258,7 +260,10 @@ export function adventure(s, ui) {
     if (!id || !ui.playing() || distance(p, id) > reach) return;
     const spot = explorePlaces[id];
     if (spot) return begin({ title: spot.name, pages: spot.pages });
-    if (locations[id]) return ui.show("bag", { key: id });
+    if (locations[id]) {
+      if (id === "pharmacy" && ui.enterInterior) return ui.enterInterior(id);
+      return ui.show("bag", { key: id });
+    }
     const task = objective(p);
     if (task?.at.includes(id))
       return begin({

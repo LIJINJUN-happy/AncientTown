@@ -1,5 +1,7 @@
 import { backpack } from "./ui/backpack.js";
 import "./ui/backpack.css";
+import { createInteriorPage, hasInterior } from "./interior.js";
+import "./interior.css";
 import { districtAt, output } from "./districts.js";
 import { world } from "./world.js";
 import { adventure } from "./adventure.js";
@@ -99,6 +101,7 @@ const key = second ? "yunxi.save.v1.second" : "yunxi.save.v1",
   panel = q("aside"),
   toast = q("output");
 let watching = -1;
+let insideId = null;
 let playing = true,
   dirty = false,
   checkpoint = 0;
@@ -361,7 +364,7 @@ function show(name, i) {
 function tick(dt) {
   const run = seasonPreview
     ? 0
-    : book.active || tab || document.hidden
+    : insideId || book.active || tab || document.hidden
       ? 0
       : speed;
   elapsed += dt * (seasonPreview ? 1 : run);
@@ -428,6 +431,7 @@ const book = adventure(s, {
   play,
   toggle: () => (playing ? overview() : play()),
   travelTo,
+  enterInterior,
 });
 const pack = backpack(s, {
   show,
@@ -439,15 +443,53 @@ const pack = backpack(s, {
 const view = world((i) => show("site", i), tick, visit, {
   hero: s.hero,
   playing: () => playing,
-  dialog: () => book.active || tab === "bag",
-  blocked: () => !!tab || book.active,
+  dialog: () => book.active || tab === "bag" || !!insideId,
+  blocked: () => !!tab || book.active || !!insideId,
   quiet: () => document.body.classList.contains("quiet"),
   dirty: () => (dirty = true),
   status: book.status,
   notify,
   approach: (id) => book.approach(id),
   levels: () => s.levels,
+  inside: () => !!insideId,
 });
+const pharmacySite = sites.indexOf("回春药铺");
+const interior = createInteriorPage({
+  onExit: leaveInterior,
+  onShop: openPharmacyShop,
+  onConsult: consultPharmacy,
+});
+function enterInterior(id, options = {}) {
+  if (insideId || !hasInterior(id)) return false;
+  view.walker.stop();
+  show("");
+  if (!interior.enter(id)) return false;
+  insideId = id;
+  if (options.shop)
+    show("bag", { key: id, sellId: options.sellId, tab: options.tab });
+  return true;
+}
+function leaveInterior() {
+  if (!insideId) return;
+  interior.exit();
+  insideId = null;
+  if (tab === "bag") show("");
+  view.walker.stop();
+  render();
+  save();
+  notify("回到西市街口 · 回春药铺门前");
+}
+function openPharmacyShop() {
+  if (insideId) show("bag", { key: "pharmacy" });
+}
+function consultPharmacy() {
+  if (!insideId) return "药铺里还没开诊。";
+  const message = act(s, "work", pharmacySite);
+  dirty = true;
+  save();
+  render();
+  return message;
+}
 q("#arrival").remove();
 if (seasonPreview) {
   const tag = document.createElement("div");
@@ -467,6 +509,11 @@ document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
   if (tab === "bag") {
     if (e.code === "KeyB" && !e.repeat) show("");
+    return;
+  }
+  if (insideId) {
+    if (e.key === "Tab") e.preventDefault();
+    if (!e.repeat) interior.keydown(e);
     return;
   }
   if (e.key === "Tab" && !book.active) e.preventDefault();
@@ -522,3 +569,14 @@ document.addEventListener("click", (e) => {
   render();
 });
 render();
+const requestedInterior = query.get("interior");
+if (hasInterior(requestedInterior)) {
+  const at = places[requestedInterior];
+  if (at && Math.hypot(s.hero.x - at[1], s.hero.z - at[2]) > 1.25) {
+    s.hero.x = at[1];
+    s.hero.z = at[2];
+    s.hero.angle = 0;
+    dirty = true;
+  }
+  enterInterior(requestedInterior);
+}

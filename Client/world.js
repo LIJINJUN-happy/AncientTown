@@ -319,6 +319,10 @@ export function world(select, time, follow, app) {
     rain: new T.Color(0x8e9ba4),
   };
   renderer.setAnimationLoop((now) => {
+    if (app.inside?.()) {
+      last = now;
+      return;
+    }
     const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
     const hour = time(dt);
     last = now;
