@@ -2,6 +2,14 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { pose, resident } from "./villagers.js";
 import { inkPass } from "./ink.js";
+import { indoorActor } from "./interior-actors.js";
+import {
+  buildGeneralStoreInterior,
+  buildGrainShopInterior,
+  buildSilkShopInterior,
+  buildSmithyInterior,
+  buildTeahouseInterior,
+} from "./interior-shops.js";
 
 // 可进入的室内场景。第一间是西市回春药铺：顾棠在收银台后候客。
 // 室内只是主游戏页面里的独立小场景（切走外景并暂停室外时钟），不新增页面加载、
@@ -12,11 +20,115 @@ export const INTERIORS = Object.freeze({
     name: "回春药铺",
     seal: "药",
     area: "西市",
+    subtitle: "坐堂问诊",
     keeper: "顾棠",
     role: "掌柜",
+    badgeTitle: "今日掌柜",
+    badgeNote: "在收银台候客",
     greeting:
       "客官里边请。外头风冷，先暖暖手。看诊、抓药都在这张柜台前，您今日哪里不舒坦？",
     exitLabel: "回到西市街口",
+    shopLabel: "抓药 · 看看药柜",
+    workLabel: "请顾棠看诊",
+    workSite: "回春药铺",
+    footKicker: "回春药铺 · 收银台",
+    footNote: "掌柜正在柜后等候接客",
+    accent: "#2d5a4e",
+  }),
+  smith: Object.freeze({
+    id: "smith",
+    name: "铁匠铺",
+    seal: "铁",
+    area: "东市",
+    subtitle: "炉火正旺",
+    keeper: "铁山",
+    role: "铁匠",
+    badgeTitle: "当炉铁匠",
+    badgeNote: "在砧前掌锤",
+    greeting:
+      "客官里边请。炉火正旺，我正给这把锄头收口。打农具，还是挑件趁手的铁器？",
+    exitLabel: "回到东市街口",
+    shopLabel: "挑件铁器 · 看看货架",
+    workLabel: "请铁山打件农具",
+    workSite: "铁匠铺",
+    footKicker: "铁匠铺 · 炉前",
+    footNote: "铁山在砧前掌锤，徒弟阿炭在添炭拉风箱",
+    accent: "#a3532c",
+  }),
+  grainShop: Object.freeze({
+    id: "grainShop",
+    name: "丰年米铺",
+    seal: "米",
+    area: "西市",
+    subtitle: "新米满仓",
+    keeper: "田丰",
+    role: "掌柜",
+    badgeTitle: "今日掌柜",
+    badgeNote: "在米柜后量米",
+    greeting:
+      "客官来量米？今年新晒的稻谷，粒粒干爽。开仓的新米也在柜上，您先瞧瞧。",
+    exitLabel: "回到西市街口",
+    shopLabel: "看看新米 · 看看米铺",
+    workLabel: "开仓购新米",
+    workSite: "丰年米铺",
+    footKicker: "丰年米铺 · 米柜",
+    footNote: "田丰在米柜后量米，伙计小穗在仓边翻晒",
+    accent: "#98722b",
+  }),
+  teahouse: Object.freeze({
+    id: "teahouse",
+    name: "听雨茶楼",
+    seal: "茶",
+    area: "南岸",
+    subtitle: "听雨品茗",
+    keeper: "叶清",
+    role: "掌柜",
+    badgeTitle: "今日掌柜",
+    badgeNote: "在茶柜后温壶",
+    greeting: "客官楼上坐。新到的雨前茶刚滚，正好听檐前雨声。您想喝哪一壶？",
+    exitLabel: "回到南岸茶楼门口",
+    shopLabel: "看看茶单 · 买茶",
+    workLabel: "请叶清烹茶待客",
+    workSite: "听雨茶楼",
+    footKicker: "听雨茶楼 · 茶柜",
+    footNote: "叶清在茶柜后温壶，茶博士阿茗正在堂里斟茶",
+    accent: "#2e665c",
+  }),
+  silkShop: Object.freeze({
+    id: "silkShop",
+    name: "锦绣坊",
+    seal: "绣",
+    area: "南岸",
+    subtitle: "绫罗新裁",
+    keeper: "柳绣",
+    role: "掌柜",
+    badgeTitle: "今日掌柜",
+    badgeNote: "在绣架前理线",
+    greeting: "客官来得巧，新染的春衫刚上架。想挑料子，还是看绣样？",
+    exitLabel: "回到南岸锦绣坊门口",
+    shopLabel: "看看绫罗绸缎",
+    workLabel: "交一批织锦",
+    workSite: "锦绣坊",
+    footKicker: "锦绣坊 · 绣架",
+    footNote: "柳绣在绣架前理线，学徒阿绢正往货架送绸",
+    accent: "#9f4a56",
+  }),
+  general: Object.freeze({
+    id: "general",
+    name: "云溪杂货铺",
+    seal: "货",
+    area: "柳溪渡口",
+    subtitle: "柴米油盐",
+    keeper: "周有余",
+    role: "掌柜",
+    badgeTitle: "今日掌柜",
+    badgeNote: "在柜台后理货",
+    greeting: "客官随便看。针头线脑、灯油纸笔，过日子的物件咱这儿都齐备。",
+    exitLabel: "回到柳溪渡口",
+    shopLabel: "看看杂货 · 挑些日用",
+    footKicker: "云溪杂货铺 · 柜台",
+    footNote: "周有余在柜台后理账，伙计阿福在货架前补货",
+    accent: "#4b6a80",
   }),
 });
 
@@ -24,6 +136,15 @@ export const INTERIORS = Object.freeze({
 export function hasInterior(id) {
   return Object.hasOwn(INTERIORS, id);
 }
+
+export const INTERIOR_BUILDERS = Object.freeze({
+  pharmacy: buildPharmacyInterior,
+  smith: buildSmithyInterior,
+  grainShop: buildGrainShopInterior,
+  teahouse: buildTeahouseInterior,
+  silkShop: buildSilkShopInterior,
+  general: buildGeneralStoreInterior,
+});
 
 const FONT = 'KaiTi, STKaiti, "Noto Serif SC", "Microsoft YaHei", serif';
 
@@ -139,6 +260,27 @@ const mat = (color, extra = {}) =>
     ...extra,
   });
 
+const unitBox = new T.BoxGeometry(1, 1, 1);
+
+function addBox(parent, material, w, h, d, x, y, z, options = {}) {
+  const mesh = new T.Mesh(unitBox, material);
+  mesh.position.set(x, y, z);
+  mesh.scale.set(w, h, d);
+  mesh.castShadow = options.shadow ?? true;
+  mesh.receiveShadow = options.receive ?? true;
+  if (options.name) mesh.name = options.name;
+  parent.add(mesh);
+  return mesh;
+}
+
+function addPlane(parent, material, w, h, x, y, z, rotation = 0) {
+  const mesh = new T.Mesh(new T.PlaneGeometry(w, h), material);
+  mesh.position.set(x, y, z);
+  mesh.rotation.z = rotation;
+  parent.add(mesh);
+  return mesh;
+}
+
 /**
  * 生成回春药铺的完整室内场景（不含 WebGL 渲染器，Node 测试可直接构建）。
  * 场景对象名 / userData 供测试和排查使用："顾棠"(keeper)、"收银台"(counter)、
@@ -205,26 +347,6 @@ export function buildPharmacyInterior() {
   room.name = "回春药铺 · 室内";
   room.userData.interior = "pharmacy";
   scene.add(room);
-
-  const unitBox = new T.BoxGeometry(1, 1, 1);
-  function addBox(parent, material, w, h, d, x, y, z, options = {}) {
-    const mesh = new T.Mesh(unitBox, material);
-    mesh.position.set(x, y, z);
-    mesh.scale.set(w, h, d);
-    mesh.castShadow = options.shadow ?? true;
-    mesh.receiveShadow = options.receive ?? true;
-    if (options.name) mesh.name = options.name;
-    parent.add(mesh);
-    return mesh;
-  }
-
-  function addPlane(parent, material, w, h, x, y, z, rotation = 0) {
-    const mesh = new T.Mesh(new T.PlaneGeometry(w, h), material);
-    mesh.position.set(x, y, z);
-    mesh.rotation.z = rotation;
-    parent.add(mesh);
-    return mesh;
-  }
 
   // 房间地板、墙裙与主墙。
   addBox(room, palette.floorDark, 15.5, 0.17, 10.8, 0, -0.085, -0.1, {
@@ -712,6 +834,30 @@ export function buildPharmacyInterior() {
   keeper.scale.setScalar(0.94);
   scene.add(keeper);
   const headBaseY = keeper.children[0].position.y;
+  // 药童阿苓：在百子柜、药罐架与前厅之间慢慢巡一圈，到点做点手头活。
+  const apprenticeModel = resident(8);
+  apprenticeModel.name = "阿苓";
+  apprenticeModel.userData.role = "药童";
+  apprenticeModel.scale.setScalar(0.82);
+  scene.add(apprenticeModel);
+  const apprentice = indoorActor({
+    model: apprenticeModel,
+    name: "阿苓",
+    role: "药童",
+    seed: 11,
+    start: 2,
+    speed: 0.48,
+    firstDelay: 2.2,
+    nodes: [
+      { x: -5.55, z: 1.0, face: -Math.PI / 2, work: "arrange", dwell: 3.2 },
+      { x: -5.0, z: 3.0, face: 0.7, work: "sweep", dwell: 3.8 },
+      { x: -1.6, z: 3.25, face: Math.PI, work: "sort", dwell: 3.6 },
+      { x: 3.3, z: 3.2, face: Math.PI, work: "arrange", dwell: 3.2 },
+      { x: 5.75, z: 2.6, face: 2.5, work: "write", dwell: 2.7 },
+      { x: 5.75, z: -1.4, face: Math.PI, work: "polish", dwell: 3.2 },
+      { x: -2.0, z: -3.3, face: Math.PI, work: "sort", dwell: 3.8 },
+    ],
+  });
 
   // 给柜台上的小物件补一道落影，让它们不漂在台面上。
   const floorLine = addBox(
@@ -727,7 +873,11 @@ export function buildPharmacyInterior() {
   );
   floorLine.name = "门槛压条";
 
+  let lastTime;
   function update(time, talking = false) {
+    const dt =
+      lastTime === undefined ? 0 : Math.max(0, Math.min(0.1, time - lastTime));
+    lastTime = time;
     pose(keeper, 5, time, 0, 0);
     // 候客时轻轻呼吸；说话时点头更明显。
     keeper.rotation.y = 0.12 + Math.sin(time * 0.55) * 0.022;
@@ -736,9 +886,19 @@ export function buildPharmacyInterior() {
       ? Math.sin(time * 4.6) * 0.028
       : Math.sin(time * 1.1) * 0.014;
     head.position.y = headBaseY + Math.sin(time * 1.55) * 0.006;
+    apprentice.update(dt, time, talking);
   }
 
-  return { scene, camera, keeper, update };
+  return {
+    scene,
+    camera,
+    keeper,
+    actors: [
+      { name: "顾棠", role: "掌柜", primary: true, model: keeper },
+      apprentice,
+    ],
+    update,
+  };
 }
 
 function spherePart(parent, geometry, material, x, y, z, scale, segments = 1) {
@@ -753,6 +913,7 @@ function spherePart(parent, geometry, material, x, y, z, scale, segments = 1) {
 
 /**
  * 浏览器里的室内页面：独立的 canvas、镜头、灯光与 UI。
+ * 缓存各间室内场景，切换时只换当前场景/Controls/人物标签，不刷新页面。
  * handlers: { onExit(), onShop(), onConsult()→提示文字 }
  */
 export function createInteriorPage(handlers) {
@@ -761,66 +922,85 @@ export function createInteriorPage(handlers) {
   root.id = "house-interior";
   root.className = "house-interior";
   root.hidden = true;
-  root.setAttribute("aria-label", "回春药铺内景");
   root.innerHTML = [
     '<div class="interior-stage"></div>',
     '<div class="interior-head">',
-    '  <button type="button" class="interior-back paper" data-inside="leave"><kbd>Esc</kbd> 回到西市街口</button>',
-    '  <div class="interior-title"><span class="seal">药</span><span><small>西市 · 坐堂问诊</small><strong>回春药铺</strong></span></div>',
-    '  <div class="interior-badge paper"><small>今日掌柜</small><b>顾棠</b><span>在收银台候客</span></div>',
+    '  <button type="button" class="interior-back paper" data-inside="leave"><kbd>Esc</kbd> <span class="interior-exit-label"></span></button>',
+    '  <div class="interior-title"><span class="seal interior-seal"></span><span><small class="interior-subtitle"></small><strong class="interior-name"></strong></span></div>',
+    '  <div class="interior-badge paper"><small class="interior-badge-title"></small><b class="interior-badge-name"></b><span class="interior-badge-note"></span></div>',
     "</div>",
     '<div class="interior-hint">拖动看看 · 滚轮缩放</div>',
-    '<button type="button" class="interior-tag" data-inside="talk" hidden>顾棠 · 掌柜</button>',
+    '<div class="interior-tags"></div>',
     '<article class="interior-talk paper" hidden aria-live="polite">',
     '  <button type="button" class="interior-x" data-inside="close-talk" aria-label="收起对话">×</button>',
-    '  <small class="interior-kicker">回春药铺 · 掌柜</small>',
-    "  <h2>顾棠</h2>",
+    '  <small class="interior-kicker"></small>',
+    '  <h2 class="interior-speaker"></h2>',
     '  <p class="interior-line"></p>',
     '  <div class="interior-talk-options">',
-    '    <button type="button" class="primary" data-inside="consult">请顾棠看诊</button>',
-    '    <button type="button" data-inside="shop">抓药 · 看看药柜</button>',
+    '    <button type="button" class="primary" data-inside="consult"></button>',
+    '    <button type="button" data-inside="shop"></button>',
     '    <button type="button" data-inside="close-talk">只是路过</button>',
     "  </div>",
     "</article>",
     '<footer class="interior-foot paper">',
-    "  <div><small>回春药铺 · 收银台</small><p><b>顾棠</b><span>掌柜正在柜后等候接客</span></p></div>",
+    '  <div><small class="interior-foot-kicker"></small><p><b class="interior-foot-name"></b><span class="interior-foot-note"></span></p></div>',
     '  <div class="interior-actions">',
-    '    <button type="button" class="primary" data-inside="talk"><kbd>E</kbd> 与顾棠说话</button>',
-    '    <button type="button" data-inside="shop">药柜抓药</button>',
-    '    <button type="button" data-inside="leave">离开药铺</button>',
+    '    <button type="button" class="primary" data-inside="talk"><kbd>E</kbd> <span class="interior-talk-label"></span></button>',
+    '    <button type="button" data-inside="shop" class="interior-shop-label"></button>',
+    '    <button type="button" data-inside="leave">离开店铺</button>',
     "  </div>",
     "</footer>",
   ].join("");
   document.body.append(root);
 
   const stage = root.querySelector(".interior-stage");
+  const tagContainer = root.querySelector(".interior-tags");
   const talk = root.querySelector(".interior-talk");
   const line = root.querySelector(".interior-line");
-  const tag = root.querySelector(".interior-tag");
-  const greeting = INTERIORS.pharmacy.greeting;
+  const speaker = root.querySelector(".interior-speaker");
+  const kicker = root.querySelector(".interior-kicker");
+  const consultButton = root.querySelector('[data-inside="consult"]');
+  const shopButtons = [...root.querySelectorAll('[data-inside="shop"]')];
+
   let activeId = null;
-  let built = false;
-  let renderer,
-    camera,
-    scene,
-    keeper,
-    updateScene,
-    paint,
-    controls,
-    resizeObserver;
+  let activeEntry = null;
+  let renderer = null;
+  let paint = null;
+  let resizeObserver = null;
+  const entries = new Map();
   const corner = new T.Vector3();
 
-  function build() {
-    if (built) return;
-    built = true;
+  function ensureRenderer() {
+    if (renderer) return;
     renderer = new T.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
     stage.append(renderer.domElement);
-    ({ scene, camera, keeper, update: updateScene } = buildPharmacyInterior());
     paint = inkPass(renderer);
-    controls = new OrbitControls(camera, renderer.domElement);
+    resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(stage);
+    renderer.setAnimationLoop((now) => {
+      if (!activeEntry) return;
+      activeEntry.update(now / 1000, !talk.hidden);
+      activeEntry.controls.update();
+      activeEntry.camera.updateMatrixWorld();
+      paint(activeEntry.scene, activeEntry.camera, null);
+      for (const tag of activeEntry.tags) {
+        corner.set(
+          tag.actor.model.position.x,
+          tag.y,
+          tag.actor.model.position.z,
+        );
+        corner.project(activeEntry.camera);
+        tag.element.style.left = `${((corner.x + 1) * innerWidth) / 2}px`;
+        tag.element.style.top = `${((1 - corner.y) * innerHeight) / 2}px`;
+      }
+    });
+  }
+
+  function makeControls(camera) {
+    const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 1.75, -0.3);
     controls.enablePan = false;
     controls.enableDamping = true;
@@ -832,71 +1012,119 @@ export function createInteriorPage(handlers) {
     controls.minAzimuthAngle = -0.65;
     controls.maxAzimuthAngle = 0.65;
     controls.update();
-    resize();
-    renderer.setAnimationLoop((now) => {
-      if (!activeId) return;
-      updateScene(now / 1000, !talk.hidden);
-      controls.update();
-      camera.updateMatrixWorld();
-      paint(scene, camera, null);
-      corner.set(
-        keeper.position.x,
-        keeper.position.y + 1.72,
-        keeper.position.z,
-      );
-      corner.project(camera);
-      tag.style.left = `${((corner.x + 1) * innerWidth) / 2}px`;
-      tag.style.top = `${((1 - corner.y) * innerHeight) / 2}px`;
+    return controls;
+  }
+
+  function makeTags(actors) {
+    return actors.map((actor) => {
+      const element = document.createElement(actor.primary ? "button" : "span");
+      element.className = "interior-tag" + (actor.primary ? "" : " minor");
+      element.textContent = `${actor.name} · ${actor.role}`;
+      if (actor.primary) {
+        element.type = "button";
+        element.dataset.inside = "talk";
+      }
+      const box = new T.Box3().setFromObject(actor.model);
+      return { actor, element, y: box.max.y + 0.06 };
     });
-    resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(stage);
+  }
+
+  function getEntry(id) {
+    if (entries.has(id)) return entries.get(id);
+    const builder = INTERIOR_BUILDERS[id];
+    if (!builder) return null;
+    const built = builder();
+    const entry = {
+      ...built,
+      controls: makeControls(built.camera),
+      tags: makeTags(built.actors),
+    };
+    entries.set(id, entry);
+    return entry;
   }
 
   function resize() {
-    if (!renderer) return;
+    if (!renderer || !activeEntry) return;
     const w = Math.max(1, stage.clientWidth || innerWidth);
     const h = Math.max(1, stage.clientHeight || innerHeight);
     const aspect = w / h;
     const halfHeight = Math.max(5.8, 8.7 / aspect);
-    camera.left = -halfHeight * aspect;
-    camera.right = halfHeight * aspect;
-    camera.top = halfHeight;
-    camera.bottom = -halfHeight;
-    camera.updateProjectionMatrix();
+    activeEntry.camera.left = -halfHeight * aspect;
+    activeEntry.camera.right = halfHeight * aspect;
+    activeEntry.camera.top = halfHeight;
+    activeEntry.camera.bottom = -halfHeight;
+    activeEntry.camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+  }
+
+  function applyRoom(room) {
+    root.dataset.interior = room.id;
+    root.setAttribute("aria-label", `${room.name}内景`);
+    root.style.setProperty("--interior-accent", room.accent ?? "#2d5a4e");
+    root.querySelector(".interior-exit-label").textContent = room.exitLabel;
+    root.querySelector(".interior-seal").textContent = room.seal;
+    root.querySelector(".interior-subtitle").textContent =
+      `${room.area} · ${room.subtitle}`;
+    root.querySelector(".interior-name").textContent = room.name;
+    root.querySelector(".interior-badge-title").textContent = room.badgeTitle;
+    root.querySelector(".interior-badge-name").textContent = room.keeper;
+    root.querySelector(".interior-badge-note").textContent = room.badgeNote;
+    root.querySelector(".interior-talk-label").textContent =
+      `与${room.keeper}说话`;
+    for (const button of shopButtons) button.textContent = room.shopLabel;
+    consultButton.hidden = !room.workLabel;
+    consultButton.textContent = room.workLabel ?? "";
+    root.querySelector(".interior-foot-kicker").textContent = room.footKicker;
+    root.querySelector(".interior-foot-name").textContent = room.keeper;
+    root.querySelector(".interior-foot-note").textContent = room.footNote;
+    kicker.textContent = `${room.name} · ${room.role}`;
+    speaker.textContent = room.keeper;
   }
 
   function openTalk() {
     if (!activeId) return;
-    line.textContent = "“" + greeting + "”";
+    const room = INTERIORS[activeId];
+    kicker.textContent = `${room.name} · ${room.role}`;
+    speaker.textContent = room.keeper;
+    line.textContent = "“" + room.greeting + "”";
     talk.hidden = false;
   }
+
   function closeTalk() {
     talk.hidden = true;
   }
+
   function enter(id, options = {}) {
     if (!Object.hasOwn(INTERIORS, id)) return false;
-    build();
+    ensureRenderer();
+    const entry = getEntry(id);
+    if (!entry) return false;
+    activeEntry = entry;
     activeId = id;
     root.hidden = false;
-    tag.hidden = false;
     document.body.classList.add("inside");
-    controls.target.set(0, 1.75, -0.3);
-    camera.position.set(8.2, 9.2, 13.4);
-    camera.zoom = 1;
-    controls.update();
+    applyRoom(INTERIORS[id]);
+    tagContainer.replaceChildren(...entry.tags.map((tag) => tag.element));
+    entry.controls.target.set(0, 1.75, -0.3);
+    entry.camera.position.set(8.2, 9.2, 13.4);
+    entry.camera.zoom = 1;
+    entry.controls.update();
+    entry.camera.updateMatrixWorld();
     resize();
     if (options.talk !== false) openTalk();
     else closeTalk();
     return true;
   }
+
   function exit() {
+    activeEntry = null;
     activeId = null;
     root.hidden = true;
-    tag.hidden = true;
+    tagContainer.replaceChildren();
     closeTalk();
     document.body.classList.remove("inside");
   }
+
   function keydown(e) {
     if (e.code === "KeyE") {
       if (talk.hidden) openTalk();
@@ -912,7 +1140,7 @@ export function createInteriorPage(handlers) {
 
   root.addEventListener("click", (event) => {
     const button = event.target.closest("[data-inside]");
-    if (!button) return;
+    if (!button || !activeId) return;
     event.preventDefault();
     event.stopPropagation();
     const action = button.dataset.inside;
@@ -924,7 +1152,7 @@ export function createInteriorPage(handlers) {
       handlers.onShop?.();
     } else if (action === "consult") {
       const message = handlers.onConsult?.();
-      if (message) line.textContent = "顾棠｜“" + message + "”";
+      if (message) line.textContent = "“" + message + "”";
     }
   });
 

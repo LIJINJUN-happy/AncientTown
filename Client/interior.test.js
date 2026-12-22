@@ -5,7 +5,8 @@ import { buildPharmacyInterior, hasInterior, INTERIORS } from "./interior.js";
 
 test("回春药铺室内配置：掌柜顾棠、西市药铺与返回门口", () => {
   assert.equal(hasInterior("pharmacy"), true);
-  assert.equal(hasInterior("general"), false);
+  assert.equal(hasInterior("general"), true);
+  assert.equal(hasInterior("bank"), false);
   assert.equal(hasInterior("toString"), false);
   const pharmacy = INTERIORS.pharmacy;
   assert.equal(pharmacy.name, "回春药铺");

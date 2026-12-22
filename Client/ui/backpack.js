@@ -306,7 +306,6 @@ export function backpack(s, ui) {
     if (cmd === "friends" || cmd === "story") return ui.show(cmd);
     if (cmd === "go" || cmd === "sellAt") {
       const id = cmd === "sellAt" ? chosen?.id : null;
-      if (nearby(p, arg)) return open({ key: arg, sellId: id });
       ui.show("");
       ui.approach(arg, id, tab === "衣橱" ? "衣橱" : undefined);
       return;

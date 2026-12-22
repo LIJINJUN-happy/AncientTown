@@ -82,6 +82,7 @@ export function adventure(s, ui) {
     tiles = null,
     error = "",
     lastStatus = "";
+  const canEnter = (id) => !!ui.enterInterior && !!ui.hasInterior?.(id);
   const avatar = (n) =>
     `<img class="avatar" src="${ui.view().faces[n]}" alt="">`;
   function hud(playing) {
@@ -249,7 +250,7 @@ export function adventure(s, ui) {
       return ui.travelTo(id);
     const arrive = !locations[id]
       ? null
-      : id === "pharmacy" && ui.enterInterior
+      : canEnter(id)
         ? () => ui.enterInterior(id, { shop: true, sellId, tab })
         : () => ui.show("bag", { key: id, sellId, tab });
     if (distance(p, id) <= reach) return arrive ? arrive() : interact(id);
@@ -261,7 +262,7 @@ export function adventure(s, ui) {
     const spot = explorePlaces[id];
     if (spot) return begin({ title: spot.name, pages: spot.pages });
     if (locations[id]) {
-      if (id === "pharmacy" && ui.enterInterior) return ui.enterInterior(id);
+      if (canEnter(id)) return ui.enterInterior(id);
       return ui.show("bag", { key: id });
     }
     const task = objective(p);

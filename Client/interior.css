@@ -139,6 +139,11 @@ body.inside #arrival {
   letter-spacing: 1px;
   pointer-events: none;
 }
+.interior-tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .interior-tag {
   position: absolute;
   z-index: 4;
@@ -152,6 +157,24 @@ body.inside #arrival {
   font-size: 13px;
   white-space: nowrap;
   box-shadow: 0 3px 10px #2b201033;
+  pointer-events: auto;
+}
+.interior-tag.minor {
+  padding: 4px 9px 5px;
+  border-color: #c8a86c99;
+  border-radius: 8px;
+  background: #fff8e7d9;
+  color: #536257;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 2px 7px #2b20102b;
+}
+.interior-tag.minor::after {
+  left: 35%;
+  width: 9px;
+  height: 9px;
+  background: #fff8e7d9;
 }
 .interior-tag::after {
   content: "";
@@ -218,8 +241,8 @@ body.inside #arrival {
 }
 .interior-actions button.primary,
 .interior-talk-options button.primary {
-  border-color: #28574e;
-  background: #285b51;
+  border-color: var(--interior-accent, #28574e);
+  background: var(--interior-accent, #285b51);
   color: #fff5da;
 }
 .interior-actions button:hover,
@@ -284,6 +307,9 @@ body.inside #arrival {
 .interior-talk-options button {
   padding: 7px 10px;
   font-size: 13px;
+}
+.interior-talk-options button[hidden] {
+  display: none;
 }
 .house-interior button:focus-visible {
   outline: 3px solid #d9963c;

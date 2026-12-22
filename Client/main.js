@@ -1,6 +1,6 @@
 import { backpack } from "./ui/backpack.js";
 import "./ui/backpack.css";
-import { createInteriorPage, hasInterior } from "./interior.js";
+import { createInteriorPage, hasInterior, INTERIORS } from "./interior.js";
 import "./interior.css";
 import { districtAt, output } from "./districts.js";
 import { world } from "./world.js";
@@ -432,6 +432,7 @@ const book = adventure(s, {
   toggle: () => (playing ? overview() : play()),
   travelTo,
   enterInterior,
+  hasInterior,
 });
 const pack = backpack(s, {
   show,
@@ -453,11 +454,15 @@ const view = world((i) => show("site", i), tick, visit, {
   levels: () => s.levels,
   inside: () => !!insideId,
 });
-const pharmacySite = sites.indexOf("回春药铺");
+const interiorWorkSites = Object.fromEntries(
+  Object.values(INTERIORS)
+    .filter((room) => room.workSite)
+    .map((room) => [room.id, sites.indexOf(room.workSite)]),
+);
 const interior = createInteriorPage({
   onExit: leaveInterior,
-  onShop: openPharmacyShop,
-  onConsult: consultPharmacy,
+  onShop: openInteriorShop,
+  onConsult: consultInterior,
 });
 function enterInterior(id, options = {}) {
   if (insideId || !hasInterior(id)) return false;
@@ -471,20 +476,23 @@ function enterInterior(id, options = {}) {
 }
 function leaveInterior() {
   if (!insideId) return;
+  const room = INTERIORS[insideId];
   interior.exit();
   insideId = null;
   if (tab === "bag") show("");
   view.walker.stop();
   render();
   save();
-  notify("回到西市街口 · 回春药铺门前");
+  notify(`走出${room.name}，${room.exitLabel}`);
 }
-function openPharmacyShop() {
-  if (insideId) show("bag", { key: "pharmacy" });
+function openInteriorShop() {
+  if (insideId) show("bag", { key: insideId });
 }
-function consultPharmacy() {
-  if (!insideId) return "药铺里还没开诊。";
-  const message = act(s, "work", pharmacySite);
+function consultInterior() {
+  if (!insideId) return "店铺里还没开张。";
+  const site = interiorWorkSites[insideId];
+  if (site === undefined || site < 0) return "今日先看看货架吧。";
+  const message = act(s, "work", site);
   dirty = true;
   save();
   render();
