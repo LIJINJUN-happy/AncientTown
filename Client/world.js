@@ -20,6 +20,9 @@ import { nightWatch } from "./night-watch.js";
 import { villageLife } from "./village-life.js";
 import { houseDoorways } from "./doorways.js";
 import { boatPose } from "./river-boats.js";
+import { rainAt } from "./rain-schedule.js";
+import { rainWeather } from "./rain-weather.js";
+import { createUmbrellas, selectUmbrellaModels } from "./umbrella.js";
 export function world(select, time, follow, app) {
   const root = document.querySelector("#world"),
     scene = new T.Scene(),
@@ -208,6 +211,23 @@ export function world(select, time, follow, app) {
   const crowd = crowdWanderers(people, walker.pass, Math.random, routing);
   const locals = localWanderers(townsfolk, walker.pass, Math.random, routing);
   const nightShift = nightWatch(scene, walker.pass, Math.random, routing);
+  const rainView = rainWeather(scene);
+  const rainOverride = (() => {
+    if (typeof location === "undefined") return null;
+    const r = new URLSearchParams(location.search).get("rain");
+    return ["drizzle", "light", "heavy"].includes(r) ? r : null;
+  })();
+  // 撑伞名单：主角、所有普通镇民、新街镇民、新漫游者（老人/孩子）与夜间行人；
+  // 牵牛伯/小禾/老赵和骑手所在的 herder / rider 组刻意不在名单里，动物也没有伞。
+  const umbrellas = createUmbrellas(
+    selectUmbrellaModels({
+      hero: walker.player,
+      people,
+      locals: locals.states,
+      village: village.actors,
+      nightShift: nightShift.actors,
+    }),
+  );
   const move = navigation(
     camera,
     controls,
@@ -292,6 +312,7 @@ export function world(select, time, follow, app) {
     sunWarm: new T.Color(0xffd09a),
     sunCold: new T.Color(0xdfeaff),
     sun: new T.Color(),
+    rain: new T.Color(0x8e9ba4),
   };
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
@@ -300,6 +321,7 @@ export function world(select, time, follow, app) {
     t = hour.total;
     ambientTime += dt;
     const look = seasonLook(hour.day, hour.hour);
+    const rainState = rainAt(look, rainOverride);
     controls.enabled = !app.dialog();
     controls.update();
     move(dt);
@@ -324,13 +346,17 @@ export function world(select, time, follow, app) {
       .lerp(air.autumnNight, look.autumn * 0.34)
       .lerp(air.winterNight, look.snow * 0.7);
     scene.fog.color.copy(air.night).lerp(air.day, light);
+    if (rainState.amount > 0)
+      scene.fog.color.lerp(air.rain, rainState.amount * 0.34);
     air.sun
       .copy(air.sunBase)
       .lerp(air.sunWarm, look.autumn * 0.55)
       .lerp(air.sunCold, look.snow * 0.55);
     sun.color.copy(air.sun);
-    sun.intensity = 0.18 + light * (2 - look.snow * 0.22);
-    sky.intensity = 1.32 + 0.53 * light + look.snow * 0.12;
+    sun.intensity =
+      (0.18 + light * (2 - look.snow * 0.22)) * (1 - rainState.amount * 0.32);
+    sky.intensity =
+      (1.32 + 0.53 * light + look.snow * 0.12) * (1 - rainState.amount * 0.2);
     sky.color.set(0x759bea).lerp(new T.Color(0xfffaff), light);
     scene.background.copy(scene.fog.color);
     for (let i = 0; i < 240; i++) {
@@ -365,18 +391,36 @@ export function world(select, time, follow, app) {
     if (visiting >= hour.pop) follow(0);
     if (visiting !== -1) followStep();
     foliage.update(light, look);
+    const quality = innerWidth < 760 ? 0.5 : innerWidth < 1100 ? 0.78 : 1;
+    const sceneryLook =
+      rainState.amount > 0
+        ? {
+            ...look,
+            petals: look.petals * (1 - rainState.amount),
+            leaves: look.leaves * (1 - rainState.amount * 0.65),
+          }
+        : look;
     weatherView.update(
-      look,
+      sceneryLook,
       dt,
       ambientTime,
       controls.target,
       camera,
-      innerWidth < 760 ? 0.5 : innerWidth < 1100 ? 0.78 : 1,
+      quality,
+    );
+    rainView.update(
+      rainState,
+      dt,
+      ambientTime,
+      controls.target,
+      camera,
+      quality,
     );
     animals.update(dt, ambientTime, look, camera, app.hero, hour.clock);
-    nocturnal.update(dt, hour.clock, look, ambientTime, camera);
+    nocturnal.update(dt, hour.clock, look, ambientTime, camera, rainState);
     village.update(dt, ambientTime, hour.clock);
     nightShift.update(dt, ambientTime, hour.clock);
+    umbrellas.update(rainState.amount);
     paint(scene, camera, visiting === -1 ? null : portrait);
     labels.forEach((b, i) => {
       p.set(...labelSpots[i]);

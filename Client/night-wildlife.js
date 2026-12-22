@@ -662,16 +662,20 @@ export function nightWildlife(scene, camera, random = Math.random) {
     owlEvent = null;
   }
 
-  function update(dt, hour, look, time, cam = camera) {
+  function update(dt, hour, look, time, cam = camera, rain = null) {
     const safeDt = Math.max(0, Math.min(0.1, dt));
     if (!isNightHour(hour)) {
       hideAll();
       return;
     }
     cam.updateMatrixWorld();
+    if (fireflyEvent && (rain?.amount ?? 0) > 0.06) {
+      fireflyEvent.points.visible = false;
+      fireflyEvent = null;
+    }
     if (requested) {
       const kind = requested;
-      if (launch(kind, look, cam, true)) requested = null;
+      if (launch(kind, look, cam, true, rain)) requested = null;
     }
     const busy = {
       fireflies: !!fireflyEvent,
@@ -679,7 +683,7 @@ export function nightWildlife(scene, camera, random = Math.random) {
       owl: !!owlEvent,
     };
     for (const kind of schedule.update(safeDt, hour, busy))
-      launch(kind, look, cam, false);
+      launch(kind, look, cam, false, rain);
     if (fireflyEvent) {
       fireflyEvent.elapsed += safeDt;
       updateFireflies(fireflyEvent.elapsed, time);
@@ -706,9 +710,13 @@ export function nightWildlife(scene, camera, random = Math.random) {
     }
   }
 
-  function launch(kind, look, cam, debug) {
+  function launch(kind, look, cam, debug, rain = null) {
     if (kind === "fireflies") {
-      if (!debug && typeof look?.snow === "number" && look.snow > 0.55)
+      if (
+        !debug &&
+        ((typeof look?.snow === "number" && look.snow > 0.55) ||
+          (rain?.amount ?? 0) > 0.02)
+      )
         return null;
       return launchFireflies(cam);
     }

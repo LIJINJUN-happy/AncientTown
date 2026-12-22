@@ -127,3 +127,27 @@ test("夜间场景会在夜里偶现三种访客，白天全部隐藏", () => {
   });
   for (const obj of scene.children) assert.equal(obj.visible, false);
 });
+
+test("雨天不出现萤火虫，正在亮的光点会立即隐去", () => {
+  const camera = new T.OrthographicCamera(-120, 120, 100, -100, 0.1, 500);
+  camera.position.set(0, 120, 80);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+  const rainy = nightWildlife(new T.Scene(), camera, seeded(7));
+  for (let i = 0; i < 3000; i++) {
+    rainy.update(0.1, 22, { snow: 0, canopy: 1 }, i * 0.1, camera, {
+      amount: 0.42,
+    });
+    assert.equal(rainy.getActive().fireflies, false);
+  }
+
+  const view = nightWildlife(new T.Scene(), camera, seeded(7));
+  let active = false;
+  for (let i = 0; i < 3000 && !active; i++) {
+    view.update(0.1, 22, { snow: 0, canopy: 1 }, i * 0.1, camera);
+    active = view.getActive().fireflies;
+  }
+  assert.equal(active, true);
+  view.update(0.1, 22, { snow: 0, canopy: 1 }, 300, camera, { amount: 0.42 });
+  assert.equal(view.getActive().fireflies, false);
+});
