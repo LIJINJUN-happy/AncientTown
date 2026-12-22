@@ -544,7 +544,7 @@ function buildLinjiangWaterTown(scene) {
 }
 
 // ── 青岚镇：石木山居、望楼、晒秋与苍梧山 ─────────────────────────────────────
-const qlPeaks = [
+export const qlPeaks = [
   [-111, -68, 9, 23],
   [-95, -68, 8, 26],
   [-79, -67, 9, 21],
@@ -561,7 +561,7 @@ const qlPeaks = [
   [-89, -56, 7, 20],
   [-72, -55, 6, 16],
 ];
-const qlPines = [
+export const qlPines = [
   [-103, -39, 5.8],
   [-92, -41, 5.2],
   [-107, -33, 5.6],
@@ -1241,7 +1241,7 @@ export function qinglanLandscape(scene) {
 }
 
 // ── 临江镇：马头墙商埠、听潮楼、码头与落星湖 ──────────────────────────────────
-const ljPeaks = [
+export const ljPeaks = [
   [44, -68, 8, 18],
   [59, -68, 9, 22],
   [75, -68, 7, 16],
@@ -1261,7 +1261,7 @@ const ljPeaks = [
   [60, 60, 6, 12],
   [125, 33, 6, 15],
 ];
-const ljPines = [
+export const ljPines = [
   [53, 25, 5],
   [65, 25.5, 5],
   [64.2, 31.6, 5.2],

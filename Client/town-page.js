@@ -12,6 +12,7 @@ import "./interior.css";
 import "./barks.css";
 import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
 import { townBarkLines } from "./bark-lines.js";
+import { createTownRoam } from "./town-roam.js";
 
 const townId = document.body.dataset.town;
 const town = otherTownById[townId];
@@ -251,6 +252,278 @@ const markers = entries.map(({ spot, kind, i }) => {
   return { spot, marker: b, row: li, kind, height, state };
 });
 
+// ── 入镇漫步：诗落凝不再只是镇口的陈列，而是能在石街、桥、矿场与湖岸走的角色 ─────
+// 原观景页仍是默认入口：旋转/缩放/点路牌看风物全保留；点「入镇漫步」后才接管人物。
+const roamMap = createTownRoam(townId, scene);
+const roamToggle = $("#roam-toggle");
+const overviewHint = $(".town-foot").textContent;
+const roamHint =
+  "WASD / 方向键移动 · Shift 奔跑 · 点击地面行走 · 拖动旋转镜头 · 滚轮缩放";
+const roamPrompt = document.createElement("button");
+roamPrompt.type = "button";
+roamPrompt.id = "roam-prompt";
+roamPrompt.className = "roam-prompt";
+roamPrompt.hidden = true;
+document.body.append(roamPrompt);
+const roamNotice = document.createElement("p");
+roamNotice.id = "roam-notice";
+roamNotice.className = "roam-notice";
+roamNotice.hidden = true;
+document.body.append(roamNotice);
+let roaming = false,
+  roamPath = [],
+  roamStride = 0,
+  roamMoved = 0,
+  roamStuck = 0,
+  roamNoticeTimer = 0;
+const roamKeys = new Set();
+const roamRaycaster = new T.Raycaster();
+const roamNdc = new T.Vector2();
+const roamPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+const roamHit = new T.Vector3();
+let roamPointer = null;
+const roamHalo = new T.Mesh(
+  new T.RingGeometry(0.342, 0.385, 48),
+  new T.MeshBasicMaterial({ color: 0xffde84, side: T.DoubleSide }),
+);
+roamHalo.rotation.x = -Math.PI / 2;
+roamHalo.visible = false;
+const roamGoalMark = new T.Mesh(
+  new T.RingGeometry(0.2, 0.275, 36),
+  new T.MeshBasicMaterial({
+    color: 0xfff0b6,
+    side: T.DoubleSide,
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+  }),
+);
+roamGoalMark.rotation.x = -Math.PI / 2;
+roamGoalMark.visible = false;
+scene.add(roamHalo, roamGoalMark);
+
+function showRoamNotice(text) {
+  roamNotice.textContent = text;
+  roamNotice.hidden = false;
+  clearTimeout(roamNoticeTimer);
+  roamNoticeTimer = setTimeout(() => (roamNotice.hidden = true), 1800);
+}
+function stopRoamPath() {
+  roamPath = [];
+  roamStuck = 0;
+}
+function roamGoTo(x, z) {
+  stopRoamPath();
+  const path = roamMap.route(hero.position.x, hero.position.z, x, z);
+  if (!path) {
+    showRoamNotice("那边走不过去，换条路试试");
+    return false;
+  }
+  roamPath = path;
+  return true;
+}
+function nearestInteractable() {
+  if (!roaming || !hero) return null;
+  let best = null;
+  for (const { spot, kind } of entries) {
+    let x = spot.x,
+      z = spot.z;
+    if (kind === "npc") {
+      const state = life?.states.get(spot.id);
+      if (state) {
+        x = state.x;
+        z = state.z;
+      }
+    }
+    const distance = Math.hypot(x - hero.position.x, z - hero.position.z);
+    const reach = kind === "npc" ? 2.55 : 3.35;
+    if (distance > reach) continue;
+    // 两个人同时在近处时先照顾人；同等距离再比谁更近。
+    const score = distance / reach + (kind === "spot" ? 0.16 : 0);
+    if (!best || score < best.score)
+      best = { id: spot.id, kind, name: spot.name, score };
+  }
+  return best;
+}
+function updateRoamPrompt() {
+  const near = roaming && card.hidden ? nearestInteractable() : null;
+  if (!near) {
+    roamPrompt.hidden = true;
+    return;
+  }
+  if (roamPrompt.dataset.spot !== near.id) {
+    roamPrompt.dataset.spot = near.id;
+    roamPrompt.textContent = `E · ${near.name}`;
+    roamPrompt.setAttribute("aria-label", "查看" + near.name);
+  }
+  roamPrompt.hidden = false;
+}
+
+function enterRoam() {
+  if (roaming || !hero) return;
+  roaming = true;
+  document.body.classList.add("roaming");
+  roamToggle.hidden = true;
+  stopRoamPath();
+  roamKeys.clear();
+  roamNotice.hidden = true;
+  closeSpot();
+  focusGoal = null;
+  $(".town-foot").textContent = roamHint;
+  controls.enablePan = false;
+  controls.zoomToCursor = false;
+  controls.minDistance = 7;
+  controls.maxDistance = 45;
+  controls.minPolarAngle = 0.42;
+  controls.maxPolarAngle = 1.28;
+  const ground = roamMap.groundAt(hero.position.x, hero.position.z);
+  hero.position.y = ground;
+  roamHalo.visible = true;
+  roamGoalMark.visible = false;
+  const offset = camera.position.clone().sub(controls.target).normalize();
+  controls.target.set(hero.position.x, ground + 0.68, hero.position.z);
+  camera.position.copy(controls.target).addScaledVector(offset, 23);
+  controls.update();
+  updateRoamPrompt();
+}
+function exitRoam() {
+  if (!roaming) return;
+  roaming = false;
+  document.body.classList.remove("roaming");
+  roamToggle.hidden = false;
+  roamKeys.clear();
+  stopRoamPath();
+  roamPrompt.hidden = true;
+  roamNotice.hidden = true;
+  roamHalo.visible = false;
+  roamGoalMark.visible = false;
+  $(".town-foot").textContent = overviewHint;
+  closeSpot();
+  focusGoal = null;
+  controls.enablePan = true;
+  controls.zoomToCursor = true;
+  controls.minDistance = cameraSpec.minDistance;
+  controls.maxDistance = cameraSpec.maxDistance;
+  controls.minPolarAngle = 0.38;
+  controls.maxPolarAngle = 1.38;
+  camera.position.copy(homePosition);
+  controls.target.copy(homeTarget);
+  controls.update();
+}
+function updateRoam(dt) {
+  let right = 0,
+    up = 0,
+    moved = 0;
+  if (card.hidden) {
+    right =
+      (roamKeys.has("KeyD") || roamKeys.has("ArrowRight") ? 1 : 0) -
+      (roamKeys.has("KeyA") || roamKeys.has("ArrowLeft") ? 1 : 0);
+    up =
+      (roamKeys.has("KeyW") || roamKeys.has("ArrowUp") ? 1 : 0) -
+      (roamKeys.has("KeyS") || roamKeys.has("ArrowDown") ? 1 : 0);
+  }
+  const bx = hero.position.x,
+    bz = hero.position.z;
+  if (right || up) {
+    stopRoamPath();
+    const angle = controls.getAzimuthalAngle();
+    const speed =
+      roamKeys.has("ShiftLeft") || roamKeys.has("ShiftRight") ? 5.4 : 3.05;
+    const len = (dt * speed) / Math.hypot(right, up);
+    moved = roamMap.move(
+      hero.position,
+      (right * Math.cos(angle) - up * Math.sin(angle)) * len,
+      (-right * Math.sin(angle) - up * Math.cos(angle)) * len,
+    );
+  } else if (roamPath.length) {
+    const [u, v] = roamPath[0];
+    const dx = u - hero.position.x,
+      dz = v - hero.position.z,
+      distance = Math.hypot(dx, dz);
+    if (distance < 0.045) roamPath.shift();
+    else {
+      const f = Math.min(1, (2.85 * dt) / Math.max(distance, 0.001));
+      moved = roamMap.move(hero.position, dx * f, dz * f);
+      if (Math.hypot(u - hero.position.x, v - hero.position.z) < 0.035)
+        roamPath.shift();
+      else if (moved < 0.002) roamStuck += dt;
+      else roamStuck = 0;
+      if (roamStuck > 0.65) {
+        stopRoamPath();
+        showRoamNotice("前面挡住了，换个方向试试");
+      }
+    }
+  }
+  if (moved > 0.0001)
+    hero.rotation.y = Math.atan2(hero.position.x - bx, hero.position.z - bz);
+  roamMoved = moved;
+}
+
+roamToggle.addEventListener("click", enterRoam);
+roamPrompt.addEventListener("click", () => {
+  const near = nearestInteractable();
+  if (near) openSpot(near.id);
+});
+addEventListener("keydown", (e) => {
+  if (interiorPage.active || !roaming || e.ctrlKey || e.metaKey || e.altKey)
+    return;
+  if (e.code === "KeyE" && !e.repeat) {
+    if (!card.hidden) return;
+    const near = nearestInteractable();
+    if (near) {
+      e.preventDefault();
+      openSpot(near.id);
+    }
+    return;
+  }
+  if (!card.hidden) return;
+  if (
+    [
+      "KeyW",
+      "KeyA",
+      "KeyS",
+      "KeyD",
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "ShiftLeft",
+      "ShiftRight",
+    ].includes(e.code)
+  ) {
+    roamKeys.add(e.code);
+    e.preventDefault();
+  }
+});
+addEventListener("keyup", (e) => roamKeys.delete(e.code));
+addEventListener("blur", () => roamKeys.clear());
+renderer.domElement.addEventListener("pointerdown", (e) => {
+  if (!roaming || !card.hidden || e.button !== 0) return;
+  roamPointer = { x: e.clientX, y: e.clientY, id: e.pointerId };
+});
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!roamPointer || roamPointer.id !== e.pointerId) return;
+  const pointer = roamPointer;
+  roamPointer = null;
+  if (
+    e.button !== 0 ||
+    Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 6
+  )
+    return;
+  if (!roaming || !card.hidden) return;
+  roamNdc.set(
+    (e.clientX / innerWidth) * 2 - 1,
+    -(e.clientY / innerHeight) * 2 + 1,
+  );
+  roamRaycaster.setFromCamera(roamNdc, camera);
+  if (!roamRaycaster.ray.intersectPlane(roamPlane, roamHit)) return;
+  roamGoTo(roamHit.x, roamHit.z);
+});
+renderer.domElement.addEventListener(
+  "pointercancel",
+  () => (roamPointer = null),
+);
+
 // ── 可进入的特色屋子（青岚十四间、临江十间，其中倚翠楼分三层） ───────────────
 const townInteriors = interiorsForTown(townId);
 const interiorBySpot = Object.fromEntries(
@@ -319,6 +592,7 @@ function updateTownBarks(sec) {
   const panel = $(".town-panel")?.getBoundingClientRect();
   // 还要给气泡本身的宽度留出位置，不能只保证“尾巴尖”在面板右边。
   const leftLimit = innerWidth > 900 && panel ? panel.right + 24 + 140 : 105;
+  const observer = roaming && hero ? hero.position : controls.target;
   barkSeen.clear();
   for (const entry of barkNpcMarkers) {
     const state = entry.state;
@@ -336,15 +610,13 @@ function updateTownBarks(sec) {
       sy > innerHeight - 96
     )
       continue;
-    barkSeen.set(
-      entry.spot.id,
-      Math.hypot(x - controls.target.x, z - controls.target.z),
-    );
+    barkSeen.set(entry.spot.id, Math.hypot(x - observer.x, z - observer.z));
   }
   const active = barkDirector.update(sec, barkSeen, {
     enabled: true,
     allowNear: true,
     allowFar: true,
+    nearRadius: roaming ? 3.25 : 5.2,
   });
   if (!active) {
     barkLayer.hide();
@@ -385,6 +657,10 @@ function enterTownInterior(id) {
   if (!interiorPage || !Object.hasOwn(townInteriors, id)) return false;
   barkDirector.clear();
   barkLayer.hide();
+  if (roaming) {
+    stopRoamPath();
+    roamKeys.clear();
+  }
   closeSpot();
   focusGoal = null;
   const opened = interiorPage.enter(id);
@@ -429,11 +705,14 @@ function openSpot(id) {
     m.marker.setAttribute("aria-current", String(on));
     m.row.setAttribute("aria-current", String(on));
   }
-  focusGoal = new T.Vector3(hit.x, 1.25, hit.z);
-  if (activeKind === "npc") {
-    const state = life?.states.get(id);
-    if (state) focusGoal.set(state.x, 1.25, state.z);
-  }
+  const state = activeKind === "npc" ? life?.states.get(id) : null;
+  const tx = state?.x ?? hit.x;
+  const tz = state?.z ?? hit.z;
+  if (roaming && hero) {
+    // 漫步时点导览 = 让诗落凝走过去；观景时仍是原来的镜头缓移。
+    focusGoal = null;
+    roamGoTo(tx, tz);
+  } else focusGoal = new T.Vector3(tx, 1.25, tz);
 }
 function closeSpot() {
   activeSpot = null;
@@ -463,7 +742,10 @@ addEventListener("keydown", (e) => {
     if (interiorPage.keydown(e)) e.preventDefault();
     return;
   }
-  if (!activeSpot) return;
+  if (!activeSpot) {
+    if (e.key === "Escape" && roaming) exitRoam();
+    return;
+  }
   if (e.key === "Escape") return closeSpot();
   if (e.key === "ArrowLeft" && page > 0) {
     page--;
@@ -479,6 +761,7 @@ controls.addEventListener("start", () => (focusGoal = null));
 
 // 回望全镇。天气保留玩家当前选的，不强制切回默认。
 $("#reset-view").addEventListener("click", () => {
+  if (roaming) return exitRoam();
   focusGoal = null;
   closeSpot();
   camera.position.copy(homePosition);
@@ -521,23 +804,54 @@ function updateMarkers() {
   }
 }
 
+let lastFrame = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
-  if (interiorPage.active) return;
+  if (interiorPage.active) {
+    lastFrame = now;
+    return;
+  }
   const sec = now / 1000;
+  const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
+  lastFrame = now;
   controls.update();
-  if (focusGoal) {
-    delta.copy(focusGoal).sub(controls.target).multiplyScalar(0.09);
-    if (delta.lengthSq() < 0.0009) {
-      delta.copy(focusGoal).sub(controls.target);
-      focusGoal = null;
-    }
+  if (roaming && hero) {
+    updateRoam(dt);
+    const step = Math.min(1, roamMoved * 28);
+    roamStride += roamMoved * 7;
+    const ground = roamMap.groundAt(hero.position.x, hero.position.z);
+    hero.position.y = ground + 0.012 * step * Math.sin(roamStride) ** 2;
+    pose(hero, 6, sec, roamStride, step);
+    roamHalo.position.set(hero.position.x, ground + 0.015, hero.position.z);
+    if (roamPath.length) {
+      const [gx, gz] = roamPath[roamPath.length - 1];
+      roamGoalMark.position.set(gx, roamMap.groundAt(gx, gz) + 0.03, gz);
+      roamGoalMark.scale.setScalar(1 + 0.07 * Math.sin(sec * 4.2));
+      roamGoalMark.visible = true;
+    } else roamGoalMark.visible = false;
+    delta.set(
+      hero.position.x - controls.target.x,
+      ground + 0.68 - controls.target.y,
+      hero.position.z - controls.target.z,
+    );
     controls.target.add(delta);
     camera.position.add(delta);
     controls.update();
+    roamMoved = 0;
+  } else {
+    if (focusGoal) {
+      delta.copy(focusGoal).sub(controls.target).multiplyScalar(0.09);
+      if (delta.lengthSq() < 0.0009) {
+        delta.copy(focusGoal).sub(controls.target);
+        focusGoal = null;
+      }
+      controls.target.add(delta);
+      camera.position.add(delta);
+      controls.update();
+    }
+    clampTarget();
+    if (hero) pose(hero, 6, sec);
   }
-  clampTarget();
-  if (hero) pose(hero, 6, sec);
   for (const { model, phase } of npcs) pose(model, phase, sec);
   life?.update(sec);
   const wheel = scene.userData.qlWheel;
@@ -545,6 +859,7 @@ function animate(now) {
   renderer.render(scene, camera);
   updateMarkers();
   updateTownBarks(sec);
+  updateRoamPrompt();
   if (!document.body.classList.contains("ready"))
     requestAnimationFrame(() => document.body.classList.add("ready"));
 }
@@ -560,3 +875,4 @@ addEventListener("resize", () => {
 const requestedInterior = params.get("interior");
 if (requestedInterior && Object.hasOwn(townInteriors, requestedInterior))
   enterTownInterior(requestedInterior);
+if (params.get("roam") === "1" && !interiorPage.active) enterRoam();

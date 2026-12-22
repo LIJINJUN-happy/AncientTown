@@ -62,7 +62,12 @@ export function createBarkDirector({
   }
 
   function update(now, seen = new Map(), options = {}) {
-    const { enabled = true, allowNear = true, allowFar = true } = options;
+    const {
+      enabled = true,
+      allowNear = true,
+      allowFar = true,
+      nearRadius: localNearRadius = nearRadius,
+    } = options;
     if (!enabled) {
       // 打开菜单、人物卡或室内页时把手头气泡收起；回到街上再按新的一次来计时。
       active = null;
@@ -80,7 +85,7 @@ export function createBarkDirector({
       if (
         linesById.has(id) &&
         Number.isFinite(distance) &&
-        distance <= nearRadius
+        distance <= localNearRadius
       )
         nearNow.add(id);
     }

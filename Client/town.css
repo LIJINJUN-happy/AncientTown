@@ -854,3 +854,74 @@ body[data-town].inside #loading {
     animation: none;
   }
 }
+
+/* 入镇漫步：保留观景页原有的旋转/缩放，同时给诗落凝一个能走、能停、能按 E 的身体。 */
+#roam-toggle {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff8ea;
+  padding: 11px 15px;
+  font: 600 12px/1 var(--ui);
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+#roam-toggle:hover {
+  background: var(--ink);
+  color: var(--paper-solid);
+}
+#roam-toggle[hidden],
+.roam-prompt[hidden],
+.roam-notice[hidden] {
+  display: none;
+}
+.roam-prompt {
+  position: fixed;
+  z-index: 12;
+  left: 50%;
+  bottom: 60px;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 13px/1.2 var(--ui);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.roam-prompt:hover {
+  background: var(--accent);
+  color: #fff8ea;
+}
+.roam-notice {
+  position: fixed;
+  z-index: 12;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #2c2924d9;
+  color: #fff7e8;
+  font: 600 12px/1.4 var(--ui);
+  pointer-events: none;
+  white-space: nowrap;
+}
+body.roaming #reset-view {
+  background: var(--accent);
+  color: #fff8ea;
+}
+@media (max-width: 900px) {
+  .roam-prompt {
+    bottom: 64px;
+  }
+}
