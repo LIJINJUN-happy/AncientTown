@@ -972,7 +972,7 @@ const ljPeaks = [
 const ljPines = [
   [53, 25, 5],
   [65, 25.5, 5],
-  [61, 31, 5.2],
+  [64.2, 31.6, 5.2],
   [68, 29, 4.8],
   [68, 5, 4.7],
   [71, 24, 5],
@@ -1000,6 +1000,251 @@ const ljPines = [
   [130.2, 12.5, 5.0],
   [130.0, 22.5, 5.0],
 ];
+
+// 临江南郊的湖田：两片浅水稻畦，农人就在田里插秧、分秧。
+export const linjiangPaddies = [
+  { x: 56.6, z: 34.3, w: 8.6, d: 5.1, seed: 11 },
+  { x: 56.6, z: 40.65, w: 8.6, d: 4.85, seed: 23 },
+];
+
+function addScarecrow(scene, x, z, angle = 0) {
+  box("#70533b", 0, 1.0, 0, 0.08, 1.95, 0.08);
+  box("#70533b", 0, 1.33, 0, 1.38, 0.075, 0.075);
+  box("#8f4a39", 0, 1.13, 0, 0.64, 0.62, 0.27);
+  box("#344f49", 0, 1.24, 0, 0.69, 0.065, 0.3);
+  box("#c4a05e", -0.62, 1.34, 0, 0.28, 0.12, 0.1);
+  box("#c4a05e", 0.62, 1.34, 0, 0.28, 0.12, 0.1);
+  box("#d2ba8e", 0, 1.58, 0, 0.25, 0.3, 0.23);
+  box("#4a5149", -0.06, 1.61, 0.12, 0.045, 0.038, 0.03);
+  box("#4a5149", 0.06, 1.61, 0.12, 0.045, 0.038, 0.03);
+  box("#cb8b48", 0, 1.56, 0.16, 0.045, 0.085, 0.12);
+  cone("#d6b367", 0, 1.82, 0, 0.36, 0.24, 0.035);
+  box("#e5d498", 0, 1.66, 0, 0.58, 0.035, 0.38);
+  const m = flush(scene, x, 0.02, z);
+  m.rotation.y = angle;
+  m.userData.feature = "scarecrow";
+  return m;
+}
+
+function buildLinjiangPaddies(scene) {
+  for (const field of linjiangPaddies) {
+    const { x, z, w, d, seed } = field;
+    const waterTop = 0.091;
+    box("#7c7254", x, 0.018, z, w + 0.7, 0.13, d + 0.7);
+    // 田埂：四周一圈草顶土埂。
+    for (const [dx, dz, ww, dd] of [
+      [0, d / 2 + 0.18, w + 0.66, 0.3],
+      [0, -d / 2 - 0.18, w + 0.66, 0.3],
+      [w / 2 + 0.18, 0, 0.3, d + 0.36],
+      [-w / 2 - 0.18, 0, 0.3, d + 0.36],
+    ]) {
+      box("#a3966d", x + dx, 0.09, z + dz, ww, 0.18, dd);
+      box("#879666", x + dx, 0.184, z + dz, ww * 0.9, 0.022, dd * 0.62);
+    }
+    // 水田浅浅一层活水，水光条纹随畦向铺开。
+    box("#5d958d", x, 0.064, z, w, 0.055, d);
+    for (let i = 0; i < 7; i++) {
+      const u = ((i * 0.412 + seed * 0.071) % 0.84) - 0.42;
+      const v = ((i * 0.283 + seed * 0.139) % 0.76) - 0.38;
+      box(
+        i % 2 ? "#b5d5c6" : "#9dc6b6",
+        x + u * w,
+        waterTop + 0.002,
+        z + v * d,
+        0.45 + (i % 3) * 0.24,
+        0.008,
+        0.035,
+        i * 0.19,
+      );
+    }
+    // 一撮撮秧苗：行列间距略有错落，叶色有深浅。
+    let row = 0;
+    for (let pz = z - d / 2 + 0.34; pz <= z + d / 2 - 0.28; pz += 0.56, row++) {
+      let col = 0;
+      for (
+        let px = x - w / 2 + 0.32;
+        px <= x + w / 2 - 0.27;
+        px += 0.58, col++
+      ) {
+        const n = row * 17 + col * 11 + seed;
+        const tx = px + Math.sin(n * 1.31) * 0.065;
+        const tz = pz + Math.sin(n * 1.93) * 0.052;
+        const h = 0.13 + Math.sin(n * 2.11) * 0.035 + 0.035;
+        cone(
+          n % 3 === 0 ? "#8bae63" : n % 3 === 1 ? "#6d9c54" : "#79a85a",
+          tx,
+          waterTop + h / 2,
+          tz,
+          0.083,
+          h,
+          0.012,
+        );
+        if ((row + col + seed) % 3 === 0) {
+          cone(
+            "#99b96e",
+            tx + 0.065,
+            waterTop + h * 0.3,
+            tz + 0.035,
+            0.055,
+            h * 0.62,
+            0.01,
+          );
+        }
+      }
+    }
+    const paddy = flush(scene);
+    paddy.userData.feature = "linjiang-paddy";
+  }
+  addScarecrow(scene, 59.2, 37.5, 0.16);
+}
+
+function addFishDryingRack(scene, x, z, angle = 0) {
+  for (const s of [-1, 1]) {
+    box("#6e4d35", s * 0.96, 1.25, 0, 0.075, 2.5, 0.075);
+    box("#6e4d35", s * 0.96, 0.1, 0.24, 0.1, 0.2, 0.22);
+  }
+  box("#7d593d", 0, 2.47, 0, 2.1, 0.075, 0.075);
+  box("#7d593d", 0, 1.84, 0, 2.08, 0.055, 0.055);
+  for (let i = 0; i < 7; i++) {
+    const px = -0.84 + i * 0.28;
+    box("#d5c79b", px, 2.31, 0.035, 0.014, 0.26, 0.014);
+    box(
+      i % 3 === 0 ? "#c7d4cc" : i % 3 === 1 ? "#aab9ad" : "#dfc99f",
+      px,
+      2.0,
+      0.045,
+      0.13,
+      0.37 + (i % 2) * 0.06,
+      0.042,
+    );
+    box("#c99a62", px, 1.76, 0.045, 0.075, 0.1, 0.038);
+    box("#e2d1a7", px - 0.04, 2.2, 0.045, 0.03, 0.035, 0.015);
+  }
+  const m = flush(scene, x, 0.02, z);
+  m.rotation.y = angle;
+  m.userData.feature = "fish-drying-rack";
+  return m;
+}
+
+function addFishingNetRack(scene, x, z, angle = 0) {
+  const g = new T.Group();
+  g.position.set(x, 0.02, z);
+  g.rotation.y = angle;
+  scene.add(g);
+  for (const s of [-1, 1]) box("#705037", s * 0.92, 0.84, 0, 0.07, 1.68, 0.07);
+  box("#7e593c", 0, 1.67, 0, 1.98, 0.055, 0.055);
+  box("#7e593c", 0, 0.1, 0, 1.98, 0.055, 0.055);
+  for (const s of [-1, 1])
+    box("#715038", s * 0.92, 0.08, 0.35, 0.09, 0.16, 0.45);
+  const back = flush(g);
+  back.userData.feature = "fishing-net";
+  const net = new T.Mesh(
+    new T.PlaneGeometry(1.75, 1.38, 8, 5),
+    new T.MeshBasicMaterial({
+      color: 0x39554e,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.62,
+      side: T.DoubleSide,
+      depthWrite: false,
+    }),
+  );
+  net.position.set(0, 0.86, 0.035);
+  net.rotation.x = -0.1;
+  g.add(net);
+  for (const [cy, color] of [
+    [0.23, "#bd8c52"],
+    [1.48, "#d7c28d"],
+  ]) {
+    for (const cx of [-0.78, -0.52, -0.26, 0, 0.26, 0.52, 0.78]) {
+      const float = new T.Mesh(
+        new T.SphereGeometry(1, 6, 4),
+        new T.MeshStandardMaterial({ color, roughness: 0.8 }),
+      );
+      float.scale.set(0.055, 0.04, 0.05);
+      float.position.set(cx, cy, 0.045);
+      float.castShadow = true;
+      g.add(float);
+    }
+  }
+  return g;
+}
+
+function addFishBasket(scene, x, z, size = 1, fish = true) {
+  const g = new T.Group();
+  g.position.set(x, 0.02, z);
+  scene.add(g);
+  const r = 0.25 * size;
+  cone("#bc955b", 0, 0.15 * size, 0, r, 0.28 * size, r * 1.1);
+  cone("#d1ad73", 0, 0.3 * size, 0, r * 1.1, 0.045 * size, r * 1.1);
+  box("#6a4933", 0, 0.17 * size, r * 0.8, r * 1.2, 0.02, 0.025);
+  box("#6a4933", 0, 0.17 * size, -r * 0.8, r * 1.2, 0.02, 0.025);
+  if (fish) {
+    box(
+      "#a9c1be",
+      0.03,
+      0.35 * size,
+      0,
+      0.15 * size,
+      0.12 * size,
+      0.08 * size,
+      0.4,
+    );
+    box(
+      "#c3d5cb",
+      -0.08 * size,
+      0.36 * size,
+      0.05 * size,
+      0.11 * size,
+      0.08 * size,
+      0.06 * size,
+      -0.35,
+    );
+  }
+  const m = flush(g);
+  m.userData.feature = "fish-basket";
+  return g;
+}
+
+function addFishingJetty(scene, x, z) {
+  for (let i = 0; i < 8; i++)
+    box(
+      i % 2 ? "#9f6e45" : "#8c603c",
+      -1.26 + i * 0.36,
+      0.095,
+      0,
+      0.32,
+      0.085,
+      1.2,
+    );
+  for (const px of [-1.72, -0.5, 0.84])
+    for (const pz of [-0.46, 0.46])
+      box("#5b3d2a", px, 0.13, pz, 0.09, 0.64, 0.09);
+  for (const pz of [-0.53, 0.53])
+    box("#725038", 0.12, 0.42, pz, 2.65, 0.055, 0.055);
+  const g = flush(scene, x, 0.02, z);
+  g.userData.feature = "fishing-jetty";
+  return g;
+}
+
+function buildLinjiangFisheryProps(scene) {
+  addFishDryingRack(scene, 56.1, 22.18);
+  addFishDryingRack(scene, 63.0, 22.18);
+  addFishDryingRack(scene, 111.5, 26.5, -0.06);
+  addFishingNetRack(scene, 59.55, 22.16, 0);
+  addFishingJetty(scene, 117.55, 32.4);
+  for (const [x, z, size, fish] of [
+    [54.3, 17.2, 0.95, true],
+    [56.8, 17.35, 0.8, true],
+    [62.0, 17.25, 0.88, true],
+    [64.4, 17.3, 0.78, false],
+    [58.0, 21.85, 0.72, false],
+    [65.25, 21.92, 0.9, true],
+    [117.7, 31.68, 0.9, true],
+    [116.8, 33.05, 0.72, false],
+  ])
+    addFishBasket(scene, x, z, size, fish);
+}
 
 export function linjiangLandscape(scene) {
   box("#a4b780", 92, -0.55, -2, 150, 1, 150);
@@ -1057,8 +1302,10 @@ export function linjiangLandscape(scene) {
   for (const [x, z, color] of [
     [55.6, 18.15, "#2e6a70"],
     [63.4, 18.15, "#b44732"],
+    [59.5, 18.15, "#b66a3f"],
     [117.2, 18.15, "#ae7e3d"],
     [123.8, 18.15, "#2e6a70"],
+    [120.5, 18.15, "#3d6b86"],
   ]) {
     for (const s of [-1, 1])
       box("#5d3d2a", x + s * 0.78, 0.85, z, 0.065, 1.7, 0.065);
@@ -1096,4 +1343,6 @@ export function linjiangLandscape(scene) {
   flush(scene);
   styledArch(scene, { x: 69.8, z: 16, span: 5.4, style: "water" });
   styledArch(scene, { x: 128.2, z: 16, span: 5.2, style: "water" });
+  buildLinjiangPaddies(scene);
+  buildLinjiangFisheryProps(scene);
 }

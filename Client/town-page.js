@@ -2,6 +2,7 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { otherTowns, otherTownById, withSlot } from "./othertowns.js";
 import { qinglanLandscape, linjiangLandscape } from "./townpages.js";
+import { linjiangActivities } from "./linjiang-life.js";
 import { traveller, resident, pose } from "./villagers.js";
 import { applyRoofTiles } from "./surfaces.js";
 
@@ -43,8 +44,12 @@ host.append(renderer.domElement);
 
 const scene = new T.Scene();
 applyRoofTiles();
+let life = null;
 if (townId === "qinglan") qinglanLandscape(scene);
-else linjiangLandscape(scene);
+else {
+  linjiangLandscape(scene);
+  life = linjiangActivities(scene, town.npcs || []);
+}
 
 const hemi = new T.HemisphereLight(0xffffff, 0xb5b0a0, 1.2);
 const sun = new T.DirectionalLight(0xffffff, 2);
@@ -183,14 +188,17 @@ try {
 }
 
 // 镇上的人：每人有名字、站位与几句可听的话；与风物路牌共用卡片。
-const npcs = (town.npcs || []).map((npc, i) => {
-  const model = resident(npc.kind ?? i + 1);
-  model.name = npc.name;
-  model.position.set(npc.x, 0.022, npc.z);
-  model.rotation.y = npc.angle ?? 0;
-  scene.add(model);
-  return { npc, model, phase: i };
-});
+// 有 activity 的渔事/田事人物由 linjiangActivities 接管；其余镇民仍是原地站立。
+const npcs = (town.npcs || [])
+  .filter((npc) => !(life && npc.activity))
+  .map((npc, i) => {
+    const model = resident(npc.kind ?? i + 1);
+    model.name = npc.name;
+    model.position.set(npc.x, 0.022, npc.z);
+    model.rotation.y = npc.angle ?? 0;
+    scene.add(model);
+    return { npc, model, phase: i };
+  });
 
 // ── 风物路牌、导览清单与卡片 ────────────────────────────────────────────────────
 const hotspotHost = $("#hotspots");
@@ -227,9 +235,11 @@ const markers = entries.map(({ spot, kind, i }) => {
   li.addEventListener("click", () => openSpot(spot.id));
   (kind === "npc" ? npcListHost : listHost).append(li);
   // 人物的小铜印贴在人物头顶附近，给它一个独立高度，别压住屋檐上的风物路牌。
+  const state = kind === "npc" ? life?.states.get(spot.id) : null;
   const height =
-    kind === "npc" ? Math.max(0.55, spot.height - 0.9) : spot.height;
-  return { spot, marker: b, row: li, kind, height };
+    state?.height ??
+    (kind === "npc" ? Math.max(0.55, spot.height - 0.9) : spot.height);
+  return { spot, marker: b, row: li, kind, height, state };
 });
 
 function drawCard() {
@@ -260,6 +270,10 @@ function openSpot(id) {
     m.row.setAttribute("aria-current", String(on));
   }
   focusGoal = new T.Vector3(hit.x, 1.25, hit.z);
+  if (activeKind === "npc") {
+    const state = life?.states.get(id);
+    if (state) focusGoal.set(state.x, 1.25, state.z);
+  }
 }
 function closeSpot() {
   activeSpot = null;
@@ -320,8 +334,10 @@ function clampTarget() {
   t.z = nz;
 }
 function updateMarkers() {
-  for (const { spot, marker, height } of markers) {
-    projected.set(spot.x, height, spot.z).project(camera);
+  for (const { spot, marker, height, state } of markers) {
+    projected
+      .set(state?.x ?? spot.x, state?.height ?? height, state?.z ?? spot.z)
+      .project(camera);
     const x = (projected.x * 0.5 + 0.5) * innerWidth,
       y = (-projected.y * 0.5 + 0.5) * innerHeight;
     const on =
@@ -353,6 +369,7 @@ function animate(now) {
   clampTarget();
   if (hero) pose(hero, 6, sec);
   for (const { model, phase } of npcs) pose(model, phase, sec);
+  life?.update(sec);
   const wheel = scene.userData.qlWheel;
   if (wheel) wheel.rotation.z = sec * 0.42;
   renderer.render(scene, camera);

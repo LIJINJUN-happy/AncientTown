@@ -48,7 +48,8 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
     }
   }
   assert.equal(otherTowns[0].spots.length, 5);
-  assert.equal(otherTowns[1].spots.length, 10);
+  assert.equal(otherTowns[1].spots.length, 11);
+  assert.equal(otherTowns[1].npcs.length, 14);
 
   const qinglan = new Scene();
   qinglanLandscape(qinglan);
@@ -67,4 +68,15 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
   assert.equal(l.filter((s) => s === "qinglan-mountain").length, 0);
   checkScene(linjiang);
   assert.ok(linjiangLake.rx > 18.5 && linjiangLake.rz > 11.5);
+  const features = {};
+  linjiang.traverse((obj) => {
+    const feature = obj.userData.feature;
+    if (feature) features[feature] = (features[feature] || 0) + 1;
+  });
+  assert.equal(features["linjiang-paddy"], 2);
+  assert.equal(features.scarecrow, 1);
+  assert.equal(features["fish-drying-rack"], 3);
+  assert.equal(features["fishing-net"], 1);
+  assert.equal(features["fishing-jetty"], 1);
+  assert.equal(features["fish-basket"], 8);
 });
