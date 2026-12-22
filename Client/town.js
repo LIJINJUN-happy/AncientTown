@@ -2,6 +2,7 @@ import { grant } from "./inventory/economy.js";
 import { outfitStats } from "./inventory/wardrobe.js";
 import { districts, districtAt, output } from "./districts.js";
 import { createJourney, restoreJourney, finished } from "./journey.js";
+import { DAYS_PER_SEASON, DAYS_PER_YEAR, SEASONS } from "./seasons.js";
 export const sites = [
   "稻香田",
   "临水坊",
@@ -99,9 +100,9 @@ export function restore(data) {
 }
 export function date(s) {
   return [
-    Math.floor(s.day / 28) + 1,
-    "春夏秋冬"[Math.floor(s.day / 7) % 4],
-    (s.day % 7) + 1,
+    Math.floor(s.day / DAYS_PER_YEAR) + 1,
+    SEASONS[Math.floor(s.day / DAYS_PER_SEASON) % SEASONS.length],
+    (s.day % DAYS_PER_SEASON) + 1,
     "子丑寅卯辰巳午未申酉戌亥"[Math.floor((s.hour + 1) / 2) % 12],
   ];
 }

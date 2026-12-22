@@ -12,6 +12,8 @@ import { revival } from "./revival.js";
 import { buildUpgrades, levelName } from "./upgrades.js";
 import { finished } from "./journey.js";
 import { crossings, explorePlaces } from "./worldmap.js";
+import { seasonLook } from "./seasons.js";
+import { seasonWeather } from "./season-weather.js";
 export function world(select, time, follow, app) {
   const root = document.querySelector("#world"),
     scene = new T.Scene(),
@@ -40,7 +42,7 @@ export function world(select, time, follow, app) {
   scene.add(sun, sky);
   const town = landscape(scene);
   const paint = inkPass(renderer),
-    tint = grove(scene);
+    foliage = grove(scene);
   surfaces(scene);
   const waves = new T.InstancedMesh(
       new T.BoxGeometry(1, 0.01, 0.032),
@@ -191,6 +193,7 @@ export function world(select, time, follow, app) {
     spotZ: (i) => spots[i][2],
     levels: app.levels,
   });
+  const weatherView = seasonWeather(scene);
   const move = navigation(
     camera,
     controls,
@@ -258,13 +261,32 @@ export function world(select, time, follow, app) {
   refreshLevelLabels();
   let marketTime = null;
   let t = 0,
+    ambientTime = 0,
     last = performance.now();
   const p = new T.Vector3();
+  const air = {
+    baseDay: new T.Color(0xffefd8),
+    baseNight: new T.Color(0x33496e),
+    springDay: new T.Color(0xf4f2d9),
+    springNight: new T.Color(0x304846),
+    autumnDay: new T.Color(0xf8e3bf),
+    autumnNight: new T.Color(0x40394a),
+    winterDay: new T.Color(0xe4edf4),
+    winterNight: new T.Color(0x2e4056),
+    day: new T.Color(),
+    night: new T.Color(),
+    sunBase: new T.Color(0xffe2b6),
+    sunWarm: new T.Color(0xffd09a),
+    sunCold: new T.Color(0xdfeaff),
+    sun: new T.Color(),
+  };
   renderer.setAnimationLoop((now) => {
     const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
     const hour = time(dt);
     last = now;
     t = hour.total;
+    ambientTime += dt;
+    const look = seasonLook(hour.day, hour.hour);
     controls.enabled = !app.dialog();
     controls.update();
     move(dt);
@@ -278,10 +300,25 @@ export function world(select, time, follow, app) {
     refreshLevelLabels();
     sun.target.position.set(controls.target.x, 0, controls.target.z);
     sun.position.set(-16, 26, 11).add(sun.target.position);
-    sun.intensity = 0.18 + light * 2;
-    sky.intensity = 1.32 + 0.53 * light;
+    air.day
+      .copy(air.baseDay)
+      .lerp(air.springDay, look.spring * 0.28)
+      .lerp(air.autumnDay, look.autumn * 0.38)
+      .lerp(air.winterDay, look.snow * 0.72);
+    air.night
+      .copy(air.baseNight)
+      .lerp(air.springNight, look.spring * 0.22)
+      .lerp(air.autumnNight, look.autumn * 0.34)
+      .lerp(air.winterNight, look.snow * 0.7);
+    scene.fog.color.copy(air.night).lerp(air.day, light);
+    air.sun
+      .copy(air.sunBase)
+      .lerp(air.sunWarm, look.autumn * 0.55)
+      .lerp(air.sunCold, look.snow * 0.55);
+    sun.color.copy(air.sun);
+    sun.intensity = 0.18 + light * (2 - look.snow * 0.22);
+    sky.intensity = 1.32 + 0.53 * light + look.snow * 0.12;
     sky.color.set(0x759bea).lerp(new T.Color(0xfffaff), light);
-    scene.fog.color.set(0x33496e).lerp(new T.Color(0xffefd8), light);
     scene.background.copy(scene.fog.color);
     for (let i = 0; i < 240; i++) {
       dummy.position.set(
@@ -320,7 +357,15 @@ export function world(select, time, follow, app) {
     townsfolk.forEach(({ m, kind }) => pose(m, kind, t));
     if (visiting >= hour.pop) follow(0);
     if (visiting !== -1) followStep();
-    tint(light);
+    foliage.update(light, look);
+    weatherView.update(
+      look,
+      dt,
+      ambientTime,
+      controls.target,
+      camera,
+      innerWidth < 760 ? 0.5 : innerWidth < 1100 ? 0.78 : 1,
+    );
     paint(scene, camera, visiting === -1 ? null : portrait);
     labels.forEach((b, i) => {
       p.set(...labelSpots[i]);

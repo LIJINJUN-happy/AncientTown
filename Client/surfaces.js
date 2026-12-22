@@ -1,6 +1,7 @@
 import * as T from "three";
 import { painted } from "./garden.js";
 import { rand as r, paint } from "./models.js";
+import { addSnowShader } from "./season-material.js";
 // 屋顶瓦片 UV 使用这张墨瓦纹理。邻镇独立页面没有 surfaces() 的街道，但仍需要这层瓦纹，
 // 否则 models.roof 的瓦面会显示成纯白。
 export function applyRoofTiles() {
@@ -34,6 +35,7 @@ export function surfaces(scene) {
       new T.PlaneGeometry(w, d, Math.ceil(w), Math.ceil(d)),
       new T.MeshStandardMaterial({ map }),
     );
+    if (y > -0.2) addSnowShader(m.material, "ground");
     m.rotation.order = "YXZ";
     m.rotation.x = -Math.PI / 2;
     m.rotation.y = rotation;

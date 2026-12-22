@@ -534,7 +534,7 @@ func (x *GameSave) GetHistory() []string {
 	return nil
 }
 
-// 服务端权威的游戏时钟。1 倍速下 1 游戏小时 = 5 秒真实时间（24 小时 = 2 分钟）。
+// 服务端权威的游戏时钟。1 倍速下 1 游戏小时 = 75 秒真实时间（24 小时 = 30 分钟）。
 type GameClockInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Running       bool                   `protobuf:"varint,1,opt,name=running,proto3" json:"running,omitempty"`

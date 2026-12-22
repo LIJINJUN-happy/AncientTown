@@ -291,16 +291,16 @@ db.game_saves.updateOne({_id: doc._id, version: expectedVersion}, {$set: {versio
 
 | 项 | 规则 |
 | --- | --- |
-| 基本速度 | 1 倍速：1 游戏小时 = 5000 ms，24 小时 = 120 s；速度只能是 1、2、5；`hours = elapsed_ms × speed / 5000` |
+| 基本速度 | 1 倍速：1 游戏小时 = 75000 ms，24 小时 = 1800 s（30 分钟）；速度只能是 1、2、5（对应 30/15/6 分钟一天），`hours = elapsed_ms × speed / 75000` |
 | 初始 | `clock.running=false, speed=1`；玩家完成 `letter` 节点（`hero.quest` 从 `letter` 变 `plan`）后自动 `running=true, speed=保持`；之前也可以手动 `C2SGameClock(running=true)` 启动 |
 | 暂停/继续 | `C2SGameClock{running:false}` 停止；`running:true` 以当前 `speed` 继续；继续时重新锚定当前时刻 |
 | 结算时机 | `Enter / Command / Clock / Sync` 会结算；`Log` 与已废弃的 `Move` 不结算也不刷新活跃时间 |
-| 空闲自动暂停 | 距上次请求超过 120 s，则只结算到 `last_active+120s` 并暂停，之后时间不再走；避免了关页/断线后的离线消耗（1× 最多一天，5× 最多五天，因宽限期按真实时间算） |
+| 空闲自动暂停 | 距上次请求超过 120 s，则只结算到 `last_active+120s` 并暂停，之后时间不再走；120 s 宽限期是真实时间，不随速度变，在新时钟下 1× 只推进 1.6 游戏小时、5× 推进 8 游戏小时，不再等于一整天 |
 | 心跳 | 活跃页面每 5 秒 `C2SGameSync` 或 `C2SGameClock(sync_only=true)` 一次；切到后台停止心跳即可自然暂停；回前台可先 Sync 再恢复 |
 | 跨日结算 | 与客户端 `advance(s,hours)` 完全一致：当日 `income → day++ → 加钱木粮 → 缺粮扣民心/可能减人口、否则加民心/每 3 日可能迁入 1 人 → 写镇志 → 到期轮换委托并写逾期`；一次请求跨多日按顺序逐日；新增镇志行进 `S2CGameState.events` |
 | 时间回拨 | 若服务端时间 < 时钟锚点，不倒退游戏时间，重新锚定当前时刻 |
 
-`state.hour` 是快照时刻的值；客户端如需平滑显示，可用 `快照.hour + (当前本地时间 − server_time_ms) × speed / 5000/3600000` 估算，但一切以服务端 Sync 为准。
+`state.hour` 是快照时刻的值；客户端如需平滑显示，可用 `快照.hour + (当前本地时间 − server_time_ms) × speed / 75000` 估算，但一切以服务端 Sync 为准。
 
 ### 5.5 会话与身份
 
@@ -383,7 +383,7 @@ e2e 覆盖：TCP 分包格式 → `C2SGameSync(未进入=NOT_ENTERED)` → actor
 2. **不要上传存档**：`main.js` 里的 `act(...) / complete(...) / use(...) / trade(...) / gather(...) / exchange(...) / claim(...) / eat(...)` 都改为
    组装 `C2SGameCommand`（动作名相同，参数见 4.4 表）。本地乐观 UI 可以保留，但收到响应以 `state` 为准，失败时回滚。
 3. **移动**：Cocos 客户端按 [movement_server.md](./movement_server.md) 接入 `C2SMoveEnter → C2SMoveInput(50ms/seq) → C2SMoveSync`；客户端只发送方向/奔跑意图，不能再用 `C2SGameMove` 上报坐标。位置先以权威回执为准，可以按同一份地图做预测与校正。
-4. **时钟**：删掉本地 `advance(s, dt)` 作为权威结算。`tick(dt)` 只做动画/时间显示外推；`letter` 完成后服务端自动启动时钟；页面可见时每 5 秒 `C2SGameSync` 心跳，隐藏/打开侧栏/对话时停止心跳（自然暂停），恢复时先 Sync。速度按钮发 `C2SGameClock{speed, running:true}`，暂停发 `running:false`。
+4. **时钟**：删掉本地 `advance(s, dt)` 作为权威结算。`tick(dt)` 只做动画/时间显示外推；`letter` 完成后服务端自动启动时钟；页面可见时每 5 秒 `C2SGameSync` 心跳，隐藏/打开侧栏/对话时停止心跳（自然暂停），恢复时先 Sync。速度按钮发 `C2SGameClock{speed, running:true}`，暂停发 `running:false`。当前本地浏览器版按 75 秒=1 游戏小时（30 分钟一天）运行，服务端 `ClockMsPerGameHour=75000` 与之对齐；Cocos 接入后只显示服务器的 `day/hour` 与同一套季节推导，不能再自己计时做权威结算。
 5. **日志**：`B` 行囊的「账簿」与镇志面板调用 `C2SGameLog{kind:"ledger"|"history", offset, limit}` 翻页；`S2CGameState` 的 `history_total/ledger_total` 可用于显示条数。
 6. **任务物品**：`hero.bag` 仍不存任务物品；用 `state.hero.quest/found/notes` 按客户端 `journey.inventory` 推导（或由服务端快照的 `rank/growth` 辅助 UI）。
 7. **请求编号**：每个用户动作生成新的 UUID/递增随机号（如 `crypto.randomUUID()`）；网络重试必须复用同一 request_id；收到 `replayed` 不重复提示奖励，也不要把旧的 `state` 再写回（除非确认它就是你刚发请求的响应）。

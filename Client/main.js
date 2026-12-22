@@ -8,6 +8,7 @@ import { places } from "./story.js";
 import { exploreGroups, explorePlaces } from "./worldmap.js";
 import { otherTowns, withSlot } from "./othertowns.js";
 import { levelName } from "./upgrades.js";
+import { SECONDS_PER_GAME_HOUR } from "./seasons.js";
 import {
   start,
   restore,
@@ -79,7 +80,20 @@ const icons = {
   ChevronRight,
   Mountain,
 };
-const second = new URLSearchParams(location.search).get("slot") === "2";
+const query = new URLSearchParams(location.search);
+const second = query.get("slot") === "2";
+const previewDays = { spring: 2, summer: 10, autumn: 17, winter: 22 };
+const seasonPreview = (() => {
+  const name = query.get("preview");
+  if (!Object.hasOwn(previewDays, name)) return null;
+  const day = Number(query.get("day")),
+    hour = Number(query.get("hour"));
+  return {
+    season: name,
+    day: query.has("day") && Number.isFinite(day) ? day : previewDays[name],
+    hour: query.has("hour") && Number.isFinite(hour) ? hour : 12,
+  };
+})();
 const key = second ? "yunxi.save.v1.second" : "yunxi.save.v1",
   q = (x) => document.querySelector(x),
   panel = q("aside"),
@@ -133,8 +147,10 @@ const signed = (x) => (x > 0 ? "+" + x : x);
 function render() {
   document.body.classList.toggle("playing", playing);
   q("#interact").hidden = true;
-  const [year, season, day, period] = date(s);
-  const night = s.hour < 6 || s.hour >= 18;
+  const clockDay = seasonPreview?.day ?? s.day;
+  const clockHour = seasonPreview?.hour ?? s.hour;
+  const [year, season, day, period] = date({ day: clockDay, hour: clockHour });
+  const night = clockHour < 6 || clockHour >= 18;
   const [, , where] = jobs[s.job];
   q("#hud").innerHTML =
     watching >= 0
@@ -301,7 +317,7 @@ function renderPanel() {
   }
   if (tab === "help") {
     heading = "游镇指南";
-    content = `<h3>扮演工匠之女诗落凝</h3><p>WASD 或方向键移动，Shift 奔跑。单击地面行走，双击同一位置奔跑，点引路或人名自动走近，按 E 或点击下方提示交互。拖动旋转，滚轮缩放。</p><p>J 主线手记　B 行囊、商铺与采集　M 舆图　Tab 切换全景　Esc 退出对话或面板。主线不限时，阅读时暂停结算。</p><h3>全景经营</h3><p>全景下方向键移动镜头，点击行人可近看。点地标采集、修缮或交付限时委托。主线材料随身携带，与镇库分开。</p><h3>时序</h3><p>接下首个任务或操作时间按钮后开始计时，常速两分钟一日，七日一季。缺粮损民心，低于 50 会有人离开。民心达到 80 且有空房时，每三日可迎新客。</p><p>${storage ? "进度自动保存在本浏览器，关闭后时间停止。" : "本地存储不可用，关闭后进度将丢失。"}</p>`;
+    content = `<h3>扮演工匠之女诗落凝</h3><p>WASD 或方向键移动，Shift 奔跑。单击地面行走，双击同一位置奔跑，点引路或人名自动走近，按 E 或点击下方提示交互。拖动旋转，滚轮缩放。</p><p>J 主线手记　B 行囊、商铺与采集　M 舆图　Tab 切换全景　Esc 退出对话或面板。主线不限时，阅读时暂停结算。</p><h3>全景经营</h3><p>全景下方向键移动镜头，点击行人可近看。点地标采集、修缮或交付限时委托。主线材料随身携带，与镇库分开。</p><h3>时序</h3><p>接下首个任务或操作时间按钮后开始计时，常速三十分钟一日，七日一季。缺粮损民心，低于 50 会有人离开。民心达到 80 且有空房时，每三日可迎新客。</p><p>${storage ? "进度自动保存在本浏览器，关闭后时间停止。" : "本地存储不可用，关闭后进度将丢失。"}</p>`;
   }
   if (tab === "help")
     content += `<h3>独立存档 · 第${second ? "二" : "一"}册</h3><p>可以用另一本存档体验另一条经营路线，两册分开保存。</p><a class="save-switch" href="${second ? "./" : "?slot=2"}">切换到第${second ? "一" : "二"}册</a>`;
@@ -343,11 +359,16 @@ function show(name, i) {
   render();
 }
 function tick(dt) {
-  const run = book.active || tab || document.hidden ? 0 : speed;
-  elapsed += dt * run;
-  if (run && s.hero.bag.boost > 0)
+  const run = seasonPreview
+    ? 0
+    : book.active || tab || document.hidden
+      ? 0
+      : speed;
+  elapsed += dt * (seasonPreview ? 1 : run);
+  if (!seasonPreview && run && s.hero.bag.boost > 0)
     s.hero.bag.boost = Math.max(0, s.hero.bag.boost - dt);
-  if (clockStarted || s.hero.quest !== "letter") advance(s, (dt * run) / 5);
+  if (!seasonPreview && (clockStarted || s.hero.quest !== "letter"))
+    advance(s, (dt * run) / SECONDS_PER_GAME_HOUR);
   checkpoint += dt;
   if (dirty && checkpoint >= 1) {
     save();
@@ -359,7 +380,13 @@ function tick(dt) {
     save();
     render();
   }
-  return { clock: book.finale ? 20 : s.hour, total: elapsed, pop: s.pop };
+  return {
+    clock: seasonPreview ? seasonPreview.hour : book.finale ? 20 : s.hour,
+    total: elapsed,
+    pop: s.pop,
+    day: seasonPreview ? seasonPreview.day : s.day,
+    hour: seasonPreview ? seasonPreview.hour : s.hour,
+  };
 }
 function play() {
   if (!playing) {
@@ -422,6 +449,16 @@ const view = world((i) => show("site", i), tick, visit, {
   levels: () => s.levels,
 });
 q("#arrival").remove();
+if (seasonPreview) {
+  const tag = document.createElement("div");
+  tag.id = "season-preview";
+  const seasonName = date({
+    day: seasonPreview.day,
+    hour: seasonPreview.hour,
+  })[1];
+  tag.textContent = `验收预览 · ${seasonName} · 游戏时间已锁定（不会写入存档）`;
+  document.body.append(tag);
+}
 window.addEventListener("pagehide", save);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) save();

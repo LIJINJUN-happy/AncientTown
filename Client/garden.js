@@ -127,6 +127,14 @@ export function grove(scene) {
         transparent: false,
       }),
   );
+  // 每种树纹各做三个轻微不同的色调/抽芽节奏，让秋色和春芽不是整片同时切换。
+  // 这里不调用模型随机数，保证 roads.js / bake_map.mjs 的树木位置与碰撞完全不变。
+  const seasonalMaterials = materials.map((base) => [
+    base,
+    base.clone(),
+    base.clone(),
+  ]);
+  const trees = [];
   const shade = new T.MeshBasicMaterial({
     transparent: true,
     depthWrite: false,
@@ -140,10 +148,12 @@ export function grove(scene) {
   });
   const plane = new T.PlaneGeometry(1, 1);
   function plant(x, z, h, k) {
-    const m = new T.Sprite(materials[k + (r() > 0.5 ? 4 : 0)]);
+    const bucket = trees.length % 3;
+    const m = new T.Sprite(seasonalMaterials[k + (r() > 0.5 ? 4 : 0)][bucket]);
     m.center.set(0.5, 0.025);
     m.position.set(x, 0, z);
     m.scale.set(h * (0.78 + r() * 0.23), h, 1);
+    trees.push({ m, width: m.scale.x, height: m.scale.y, bucket });
     scene.add(m);
     const shadow = new T.Mesh(plane, shade);
     shadow.rotation.x = -Math.PI / 2;
@@ -209,8 +219,37 @@ export function grove(scene) {
       if (Math.abs(x + 30) > 2) plant(x, z, 2.6 + r() * 0.55, 1);
       plant(29 + i * 2.7, -16 + j * 2.35, 3.1 + r() * 1.95, 3);
     }
-  return (daylight) => {
-    for (const m of materials)
-      m.color.set(0x637397).lerp(new T.Color(0xffffff), daylight);
+  const treesAtDusk = new T.Color(0x637397),
+    treesAtDay = new T.Color(0xffffff),
+    lightTint = new T.Color();
+  const variation = [
+    [1, 1, 1],
+    [1.04, 0.96, 0.92],
+    [0.95, 1.02, 1.05],
+  ];
+  const growthPace = [1, 0.8, 1.15];
+  let previousCanopy = Number.NaN;
+  return {
+    update(daylight, look) {
+      lightTint.copy(treesAtDusk).lerp(treesAtDay, daylight);
+      for (let i = 0; i < seasonalMaterials.length; i++) {
+        const [red, green, blue] = i % 4 === 1 ? look.blossomTint : look.tint;
+        for (let bucket = 0; bucket < 3; bucket++) {
+          const v = variation[bucket];
+          seasonalMaterials[i][bucket].color.setRGB(
+            lightTint.r * red * v[0],
+            lightTint.g * green * v[1],
+            lightTint.b * blue * v[2],
+          );
+        }
+      }
+      if (!(Math.abs(look.canopy - previousCanopy) < 0.0003)) {
+        for (const tree of trees) {
+          const grow = 1 - (1 - look.canopy) * growthPace[tree.bucket];
+          tree.m.scale.set(tree.width * grow, tree.height * grow, 1);
+        }
+        previousCanopy = look.canopy;
+      }
+    },
   };
 }

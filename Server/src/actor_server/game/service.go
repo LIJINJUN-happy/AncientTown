@@ -22,8 +22,8 @@ import (
 )
 
 const (
-	// ClockMsPerGameHour 是 1 倍速下推进 1 游戏小时所需的真实毫秒数（120 秒 = 一日）。
-	ClockMsPerGameHour = 5_000
+	// ClockMsPerGameHour 是 1 倍速下推进 1 游戏小时所需的真实毫秒数（30 分钟 = 一日）。
+	ClockMsPerGameHour = 75_000
 	// ClockIdlePauseMs：连续这么久没有任何请求时，时钟只结算到最后一次活动后这么久，然后自动暂停。
 	ClockIdlePauseMs = 120_000
 	// MaxReceipts 是每个存档保留的幂等回执条数（最近的成功动作）。
@@ -419,7 +419,7 @@ func encodeState(rec *cachedRecord) bool {
 // settle 结清从锚点到 nowMs 的游戏时钟，返回本次新写入镇志的行。
 //
 // 运行规则：
-//   - 游戏小时 = 真实毫秒 × 速度 / 5,000（1 倍速 5 秒一小时，24 小时 = 2 分钟）。
+//   - 游戏小时 = 真实毫秒 × 速度 / 75,000（1 倍速 75 秒一小时，24 小时 = 30 分钟）。
 //   - 如果距离上次请求已超过 ClockIdlePauseMs，仅结算到最后活动时间 + 该宽限期，然后暂停。
 //   - 每次请求都刷新 LastActiveMs。
 func (s *Service) settle(rec *cachedRecord, nowMs int64) []string {

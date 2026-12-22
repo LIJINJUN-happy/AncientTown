@@ -1,5 +1,6 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { addSnowShader } from "./season-material.js";
 let seed = 193;
 export const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const parts = [];
@@ -26,6 +27,7 @@ totalEmissiveRadiance += lamp*vec3(.55,.205,.038);
 `,
     );
 };
+addSnowShader(paint, "paint");
 function add(g, c, x, y, z, angle = 0) {
   g = g.index ? g.toNonIndexed() : g;
   g.setAttribute(

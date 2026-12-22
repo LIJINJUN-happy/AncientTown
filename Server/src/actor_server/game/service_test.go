@@ -271,20 +271,20 @@ func TestClockSpeedPauseAndIdleAutoPause(t *testing.T) {
 	if start.Clock.Speed != 1 {
 		t.Fatalf("speed = %d", start.Clock.Speed)
 	}
-	clk.add(5000) // 1x 下 5 秒 = 1 游戏小时
+	clk.add(ClockMsPerGameHour) // 1x 下 75 秒 = 1 游戏小时
 	s := svc.Sync(testSession, &pb.C2SGameSync{RequestId: "k1"})
 	if math.Abs(s.State.Hour-10) > 1e-6 || s.Version != 1 || !s.Clock.Running {
-		t.Fatalf("after 5s at 1x: hour=%v running=%v version=%d", s.State.Hour, s.Clock.Running, s.Version)
+		t.Fatalf("after 75s at 1x: hour=%v running=%v version=%d", s.State.Hour, s.Clock.Running, s.Version)
 	}
-	// 5 倍速：1 秒 = 1 游戏小时。
+	// 5 倍速：15 秒 = 1 游戏小时。
 	c := svc.Clock(testSession, &pb.C2SGameClock{RequestId: "k2", ExpectedVersion: 1, Running: true, Speed: 5})
 	if c.GetCode() != pb.GameCode_GAME_CODE_OK || c.Clock.Speed != 5 {
 		t.Fatalf("set speed 5: %+v", c)
 	}
-	clk.add(1000)
+	clk.add(ClockMsPerGameHour / 5)
 	s = svc.Sync(testSession, &pb.C2SGameSync{})
 	if math.Abs(s.State.Hour-11) > 1e-6 || s.State.Day != 0 {
-		t.Fatalf("after 1s at 5x: hour=%v day=%d", s.State.Hour, s.State.Day)
+		t.Fatalf("after 15s at 5x: hour=%v day=%d", s.State.Hour, s.State.Day)
 	}
 	// 暂停后时间不再走。
 	if p := svc.Clock(testSession, &pb.C2SGameClock{RequestId: "k3", ExpectedVersion: 1, Running: false, Speed: 5}); p.Clock.Running {
@@ -302,28 +302,51 @@ func TestClockSpeedPauseAndIdleAutoPause(t *testing.T) {
 	if r := svc.Clock(testSession, &pb.C2SGameClock{RequestId: "bad2", ExpectedVersion: 99, Running: true, Speed: 1}); r.GetCode() != pb.GameCode_GAME_CODE_VERSION_CONFLICT {
 		t.Fatalf("clock conflict code=%v", r.GetCode())
 	}
-	// 重新以 1 倍速运行，然后 180 秒没有任何请求：只结算 120 秒并自动暂停。
+	// 重新以 1 倍速运行，然后 180 秒没有任何请求：仍只结算 120 秒（现在是 1.6 游戏小时）并自动暂停。
 	run := svc.Clock(testSession, &pb.C2SGameClock{RequestId: "k4", ExpectedVersion: 1, Running: true, Speed: 1})
 	if !run.Clock.Running || run.Clock.Speed != 1 {
 		t.Fatalf("resume: %+v", run.Clock)
 	}
 	clk.add(180_000)
 	s = svc.Sync(testSession, &pb.C2SGameSync{})
-	wantDay := int32(1)
-	wantHour := 11.0
+	wantDay := int32(0)
+	wantHour := 12.6
 	if s.State.Day != wantDay || math.Abs(s.State.Hour-wantHour) > 1e-6 {
 		t.Fatalf("idle settle: day=%d hour=%v want %d/%v", s.State.Day, s.State.Hour, wantDay, wantHour)
 	}
 	if s.Clock.Running {
 		t.Fatal("clock should auto pause after idle grace")
 	}
-	if len(s.Events) != 1 {
-		t.Fatalf("events for crossed day = %v", s.Events)
+	if len(s.Events) != 0 {
+		t.Fatalf("120s idle grace should no longer span a whole day: %v", s.Events)
 	}
 	clk.add(60_000)
 	s2 := svc.Sync(testSession, &pb.C2SGameSync{})
 	if s2.State.Day != wantDay || math.Abs(s2.State.Hour-wantHour) > 1e-6 {
 		t.Fatalf("auto-paused clock kept advancing: day=%d hour=%v", s2.State.Day, s2.State.Hour)
+	}
+}
+
+func TestOneGameDayTakesThirtyMinutesAtNormalSpeed(t *testing.T) {
+	if ClockMsPerGameHour != 75_000 || ClockMsPerGameHour*24 != 30*60*1000 {
+		t.Fatalf("expected 30 minutes/day at speed 1, got %d ms per game hour", ClockMsPerGameHour)
+	}
+	svc, _, clk := newTestEnv()
+	enterMust(t, svc, testSession, "", 1)
+	if r := svc.Clock(testSession, &pb.C2SGameClock{RequestId: "day-timer", ExpectedVersion: 1, Running: true, Speed: 1}); r.GetCode() != pb.GameCode_GAME_CODE_OK || !r.Clock.Running {
+		t.Fatalf("start clock: %+v", r)
+	}
+	var s *pb.S2CGameState
+	// 每 5 秒一次心跳，避免触发 120 秒无请求自动暂停；共 360 次 = 30 分钟。
+	for i := 0; i < 360; i++ {
+		clk.add(5_000)
+		s = svc.Sync(testSession, &pb.C2SGameSync{RequestId: fmt.Sprintf("day-tick-%d", i)})
+		if s.GetCode() != pb.GameCode_GAME_CODE_OK {
+			t.Fatalf("tick %d: %v %s", i, s.GetCode(), s.GetMessage())
+		}
+	}
+	if s.State.Day != 1 || math.Abs(s.State.Hour-9) > 1e-6 {
+		t.Fatalf("after 30 active minutes: day=%d hour=%v, want day=1 hour=9", s.State.Day, s.State.Hour)
 	}
 }
 
