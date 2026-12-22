@@ -101,6 +101,11 @@ go test ./src/game -run TestGoldenParityWithClient -v
 当前结果：6 个场景全部一致；两条路线结算值也与客户端验收相同（主线威望 135、三封家书 +15 → 150、
 开市人口 +3、民心 75/63、每日钱粮增量等）。
 
+同一份 fixture 的 `story` 字段保存 `Client/story.js` 的 18 节文案（`pages/goal/action/reward`、选项、家书、谜题与章节名），
+`TestStoryTextParityWithClient` 将其与 `Server/src/game/journey.go` 的 `Steps/Letters/Recipes/Canals` 逐字段比较，
+并锁定主角设定：林川是工匠之女，全篇由“女子不能成事”的质疑走向众人信服，结尾受举为云溪第一位女管事。
+改动任一端的主线文字后都要重跑 `node test/game/parity_client.mjs` 与 `go test ./src/game`。
+
 ### 3.2 有意的服务端加固
 
 - `timber` 节点同一处木料不能重复拾取（客户端界面只显示未拾取项，但原 `complete` 对重复 `at` 不设防）。
@@ -331,7 +336,7 @@ go test ./src/...                             # 含全部服务层/移动测试�
 node test/game/parity_client.mjs               # 可选：重新生成黄金存档后重跑 TestGoldenParityWithClient
 ```
 
-- `src/game`：15 个测试函数，覆盖两条主线路线、全部谜题/拒绝路径、旧档修复、背包溢出/扩容、交易/兑换/采集/使用、镇务/委托/地标/跨年、交互与任务物品；`TestGoldenParityWithClient` 与客户端源码逐字段对照。
+- `src/game`：16 个测试函数，覆盖两条主线路线、全部谜题/拒绝路径、旧档修复、背包溢出/扩容、交易/兑换/采集/使用、镇务/委托/地标/跨年、交互与任务物品；`TestGoldenParityWithClient` 与客户端存档逐字段对照，`TestStoryTextParityWithClient` 对齐两端的 18 节主线文案。
 - `src/actor_server/game`：覆盖 Enter/账号/两册独立、版本冲突、回执重放（含重启后）、时钟 1×/5×/暂停/空闲自动暂停、日志分页与字节预算、18 节全流程及响应包长、最坏情况包长、JSON/protobuf 双编码、协议表号与路由；位置测试改为从权威 `player_presence` 读取，并验证旧 Move 拒绝与位置存储故障 fail-closed。
 - `src/movement` 与 `src/interactive_server/movement`：地图/规则客户端对照、输入速率与碰撞、动态桥/摊位、所有权 epoch 栅栏、重启恢复和落库失败不确认；详见 [movement_server.md](./movement_server.md)。
 

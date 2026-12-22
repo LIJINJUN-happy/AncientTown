@@ -8,7 +8,7 @@ import { start, advance, act, restore, income, cap } from "../../../Client/town.
 import { complete, readNote, eat, solved, canals, rotate, objective, rank, inventory } from "../../../Client/journey.js";
 import { grant, trade, gather, claim, exchange, use, slots, room, yieldAt, nearby } from "../../../Client/inventory/economy.js";
 import { locations, sources } from "../../../Client/inventory/catalog.js";
-import { places } from "../../../Client/story.js";
+import { places, steps, letters, recipes, chapters, roles } from "../../../Client/story.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(here, "..", "..", "src", "game", "testdata", "client_parity.json");
@@ -170,5 +170,36 @@ for (const [name, s] of Object.entries(scenarios)) {
 }
 
 mkdirSync(path.dirname(out), { recursive: true });
-writeFileSync(out, JSON.stringify({ source: "Client rules via test/game/parity_client.mjs", scenarios, checks }, null, 1) + "\n", "utf8");
+// 主线文本也做逐字段对照：防止客户端 story.js 与服务端 journey.go 的文案漂移。
+const story = {
+  chapters,
+  roles,
+  steps: steps.map((s) => {
+    const row = {
+      id: s.id,
+      chapter: s.chapter,
+      title: s.title,
+      goal: s.goal,
+      at: s.at,
+      pages: s.pages,
+      action: s.action,
+      fame: s.fame,
+      reward: s.reward,
+    };
+    if (s.puzzle) row.puzzle = s.puzzle;
+    if (s.choices)
+      row.choices = s.choices.map(([key, label, desc]) => ({ key, label, desc }));
+    return row;
+  }),
+  letters,
+  recipes: Object.fromEntries(
+    Object.entries(recipes).map(([k, v]) => [
+      k,
+      { hint: v.hint, tiles: v.tiles, answer: v.answer, error: v.error },
+    ]),
+  ),
+  canals,
+};
+
+writeFileSync(out, JSON.stringify({ source: "Client rules via test/game/parity_client.mjs", story, scenarios, checks }, null, 1) + "\n", "utf8");
 console.log("wrote", out, "scenarios:", Object.keys(scenarios).join(", "));
