@@ -26,6 +26,55 @@ export function applyRoofTiles() {
   });
   paint.needsUpdate = true;
 }
+
+// 街道铺石的唯一结构表：surfaces() 用它铺路面，rain-puddles.js 也用同一批
+// 长条/小巷来选雨后积水的位置，免得路面改了而水洼留在草里。
+export const PAVED_AREAS = Object.freeze([
+  ...[0.04, 7.96, -4, -18, 18].map((z) => ({
+    x: 0,
+    z,
+    y: 0.002,
+    along: 84,
+    across: z === -4 ? 1.3 : 1.6,
+    rotation: 0,
+    texture: "pave",
+    repeat: 10,
+  })),
+  ...[-26, 0, 26].flatMap((x) =>
+    [-12, 20].map((z) => ({
+      x,
+      z,
+      y: 0.006,
+      along: 25,
+      across: 1.8,
+      rotation: Math.PI / 2,
+      texture: "path",
+      repeat: 3,
+    })),
+  ),
+  ...[
+    [-30, 20.9],
+    [-11, 20.9],
+    [16, 20.9],
+    [29, 15.1],
+    [-16, -20.9],
+    [18, -20.9],
+    [-34, -2],
+    [-23, -2],
+    [23, -2],
+    [35, -4.8],
+  ].map(([x, z]) => ({
+    x,
+    z,
+    y: 0.01,
+    along: 6,
+    across: 1.24,
+    rotation: Math.PI / 2,
+    texture: "lane",
+    repeat: 1,
+  })),
+]);
+
 export function surfaces(scene) {
   applyRoofTiles();
   function strip(x, z, y, w, d, map, rotation = 0, repeat = 1) {
@@ -123,26 +172,18 @@ export function surfaces(scene) {
   }
   const pave = stone();
   const path = stone();
-  for (const z of [0.04, 7.96, -4, -18, 18])
-    strip(0, z, 0.002, 84, z === -4 ? 1.3 : 1.6, pave, 0, 10);
-  for (const x of [-26, 0, 26])
-    for (const z of [-12, 20])
-      strip(x, z, 0.006, 25, 1.8, path, Math.PI / 2, 3);
-  // Small paths into the orchards and workshops.
   const lane = stone();
-  for (const [x, z] of [
-    [-30, 20.9],
-    [-11, 20.9],
-    [16, 20.9],
-    [29, 15.1],
-    [-16, -20.9],
-    [18, -20.9],
-    [-34, -2],
-    [-23, -2],
-    [23, -2],
-    [35, -4.8],
-  ])
-    strip(x, z, 0.01, 6, 1.24, lane, Math.PI / 2, 1);
+  for (const area of PAVED_AREAS)
+    strip(
+      area.x,
+      area.z,
+      area.y,
+      area.along,
+      area.across,
+      area.texture === "pave" ? pave : area.texture === "path" ? path : lane,
+      area.rotation,
+      area.repeat,
+    );
   for (const [x, z, word, color] of [
     [-23, -4.14, "藥", "#1d564c"],
     [-34, -4.14, "米", "#aa5225"],

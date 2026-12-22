@@ -20,8 +20,9 @@ import { nightWatch } from "./night-watch.js";
 import { villageLife } from "./village-life.js";
 import { houseDoorways } from "./doorways.js";
 import { boatPose } from "./river-boats.js";
-import { rainAt } from "./rain-schedule.js";
+import { rainAgeHours, rainAt } from "./rain-schedule.js";
 import { rainWeather } from "./rain-weather.js";
+import { rainPuddles } from "./rain-puddles.js";
 import { createUmbrellas, selectUmbrellaModels } from "./umbrella.js";
 export function world(select, time, follow, app) {
   const root = document.querySelector("#world"),
@@ -212,6 +213,7 @@ export function world(select, time, follow, app) {
   const locals = localWanderers(townsfolk, walker.pass, Math.random, routing);
   const nightShift = nightWatch(scene, walker.pass, Math.random, routing);
   const rainView = rainWeather(scene);
+  const puddles = rainPuddles(scene, walker.pass);
   const rainOverride = (() => {
     if (typeof location === "undefined") return null;
     const r = new URLSearchParams(location.search).get("rain");
@@ -322,6 +324,7 @@ export function world(select, time, follow, app) {
     ambientTime += dt;
     const look = seasonLook(hour.day, hour.hour);
     const rainState = rainAt(look, rainOverride);
+    const rainAge = rainAgeHours(look, hour.clock, rainOverride);
     controls.enabled = !app.dialog();
     controls.update();
     move(dt);
@@ -416,6 +419,7 @@ export function world(select, time, follow, app) {
       camera,
       quality,
     );
+    puddles.update(rainState, rainAge);
     animals.update(dt, ambientTime, look, camera, app.hero, hour.clock);
     nocturnal.update(dt, hour.clock, look, ambientTime, camera, rainState);
     village.update(dt, ambientTime, hour.clock);

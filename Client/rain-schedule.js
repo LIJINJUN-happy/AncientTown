@@ -69,3 +69,35 @@ export function rainAt(look, override = null) {
   );
   return hit ? { ...RAIN_KINDS[hit.kind] } : { ...DRY };
 }
+
+/**
+ * 这场雨已经下了多少游戏小时：雨日从 00:00 开始下；若前一天也在连续下雨，
+ * 就连同前几天的 24 小时一起累计（久雨的水洼会更大，不会到午夜重置）。
+ * 非雨日返回 0；强制雨量覆盖时按 `clockHour` 从午夜累计。
+ */
+export function rainAgeHours(look, clockHour, override = null) {
+  const hour = Number.isFinite(clockHour)
+    ? Math.max(0, Math.min(24, clockHour))
+    : 0;
+  if (override && Object.hasOwn(RAIN_KINDS, override)) return hour;
+  if (!look || rainAt(look).kind === "dry") return 0;
+  let year = look.year;
+  let seasonIndex = look.seasonIndex;
+  let day = look.dayOfSeason;
+  let previous = 0;
+  while (previous < 10) {
+    day -= 1;
+    if (day < 1) {
+      seasonIndex -= 1;
+      if (seasonIndex < 0) {
+        seasonIndex = 3;
+        year -= 1;
+      }
+      day = 7;
+    }
+    if (!rainDaysForYear(year, seasonIndex).some((d) => d.dayOfSeason === day))
+      break;
+    previous++;
+  }
+  return previous * 24 + hour;
+}

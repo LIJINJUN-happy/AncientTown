@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { DRY, RAIN_KINDS, rainAt, rainDaysForYear } from "./rain-schedule.js";
+import {
+  DRY,
+  RAIN_KINDS,
+  rainAgeHours,
+  rainAt,
+  rainDaysForYear,
+} from "./rain-schedule.js";
 import { rainWeather } from "./rain-weather.js";
 
 test("春雨与夏雨各 1–2 天，秋冬无雨，同年稳定、隔年变化", () => {
@@ -100,4 +106,31 @@ test("rainWeather 雨丝与雨脚按雨量显隐，持续更新不产生非有�
   view.update({ kind: "dry", amount: 0 }, 0.016, 2, target, camera, 1);
   assert.equal(view.lines.visible, false);
   assert.equal(view.splashes.visible, false);
+});
+
+test("连续雨日的雨龄会累计，不会在午夜归零；非雨日为 0", () => {
+  const springDay = { year: 3, seasonIndex: 0, dayOfSeason: 3 };
+  assert.equal(rainAt(springDay).kind, "drizzle");
+  assert.equal(rainAgeHours(springDay, 10), 34); // 前一天也是雨日
+  assert.equal(
+    rainAgeHours({ year: 3, seasonIndex: 0, dayOfSeason: 2 }, 10),
+    10,
+  );
+  assert.equal(
+    rainAgeHours({ year: 3, seasonIndex: 0, dayOfSeason: 1 }, 10),
+    0,
+  );
+  assert.equal(
+    rainAgeHours({ year: 3, seasonIndex: 0, dayOfSeason: 2 }, 7, "heavy"),
+    7,
+  );
+  // 第 9 年春末第 7 天接夏季第 1 天也是连雨；跨季雨龄继续累计。
+  assert.equal(
+    rainAt({ year: 9, seasonIndex: 1, dayOfSeason: 1 }).kind !== "dry",
+    true,
+  );
+  assert.equal(
+    rainAgeHours({ year: 9, seasonIndex: 1, dayOfSeason: 1 }, 2),
+    26,
+  );
 });
