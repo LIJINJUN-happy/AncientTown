@@ -1,8 +1,13 @@
+import { otherTownById } from "./othertowns.js";
 import * as T from "three";
 import {
+  islandWalk,
   linjiangLake,
+  islandPines,
   ljPeaks,
   ljPines,
+  ljWillows,
+  qlAutumnTrees,
   qinglanQuarry,
   qlPeaks,
   qlPines,
@@ -13,35 +18,6 @@ import {
 // 这里用镇页同一套坐标列出屋基、水面、桥、树干和主要陈设，再在可通行区域做格点寻路。
 // pass(x,z,pad) 是连续碰撞（WASD 逐小步滑行）；route(sx,sz,tx,tz) 给点击地面/点导览自动走路的折线。
 // 这里的坐标只属于各自独立镇页，不进入云溪地图或服务端碰撞。
-
-const AUTUMN_TREES = [
-  [-68.2, -27.1],
-  [-55.6, -20.4],
-  [-45.7, -11.8],
-  [-38.8, -13.2],
-  [-76.2, -24.8],
-  [-89.7, -31.0],
-  [-34.9, -3.8],
-  [-91.6, -41.8],
-  [-48.15, -22.25],
-];
-
-const LINJIANG_WILLOWS = [
-  [54.2, 8.55],
-  [68.0, 8.6],
-  [94.8, 8.55],
-  [109.5, 8.55],
-  [122.0, 8.55],
-  [55.8, 11.55],
-  [67.8, 11.5],
-  [96.0, 11.5],
-  [115.3, 11.5],
-  [122.0, 11.5],
-  [63.8, 24.65],
-  [76.2, 24.8],
-  [88.4, 24.65],
-  [106.8, 24.65],
-];
 
 const QINGLAN_BRIDGES = [
   { x: -46.2, z: -7.3, span: 2.75, width: 1.48, rotate: true, rise: 0.28 },
@@ -64,11 +40,8 @@ const LINJIANG_BRIDGES = [
 ];
 
 const BOARDWALK_SAMPLES = Array.from({ length: 25 }, (_, i) => {
-  const t = i / 24;
-  return [
-    94.6 + (100.25 - 94.6) * t + Math.sin(t * Math.PI) * 0.85,
-    24.07 + (33.5 - 24.07) * t,
-  ];
+  const { x, z } = islandWalk(i / 24);
+  return [x, z];
 });
 
 function addRect(rects, x, z, w, d, angle = 0) {
@@ -181,7 +154,7 @@ export function createTownRoam(townId, scene) {
     circles.push({ x, z, r: Math.max(0.24, h * 0.055) });
 
   if (qinglan) {
-    for (const [x, z] of AUTUMN_TREES) circles.push({ x, z, r: 0.34 });
+    for (const [x, z] of qlAutumnTrees) circles.push({ x, z, r: 0.34 });
     // 干砌石墙、石碑座、晒秋台、摊棚和梯田。
     addRect(rects, -61.15, -18.3, 7.05, 0.46);
     addRect(rects, -51.95, -18.3, 5.5, 0.46);
@@ -250,11 +223,10 @@ export function createTownRoam(townId, scene) {
       [99.5, 16.9, 0.22],
       [84.3, 25.4, 0.16],
       [87.7, 25.4, 0.16],
-      [97.85, 35.95, 0.26],
-      [102.25, 35.75, 0.26],
     ])
       circles.push({ x, z, r });
-    for (const [x, z] of LINJIANG_WILLOWS) circles.push({ x, z, r: 0.32 });
+    for (const [x, z] of ljWillows) circles.push({ x, z, r: 0.32 });
+    for (const [x, z] of islandPines) circles.push({ x, z, r: 0.26 });
     // 两片湖田与稻草人（田埂整体也不让角色踩进浅水畦里）。
     addRect(rects, 56.6, 37.45, 9.45, 12.1);
     // 落星岛的岛亭，保留绕廊一圈和木栈落脚处。
@@ -357,7 +329,7 @@ export function createTownRoam(townId, scene) {
     if (bridge) return bridgeHeightAt(bridge, x, z);
     if (onBoardwalk(x, z, 0)) {
       const t = Math.max(0, Math.min(1, (z - 24.07) / 9.43));
-      return 0.128 + 0.07 * Math.sin(t * Math.PI);
+      return islandWalk(t).y + 0.006;
     }
     if (onIsland(x, z, -0.05)) return 0.04;
     if (onJetty(x, z, 0)) return 0.115;
@@ -507,6 +479,6 @@ export function createTownRoam(townId, scene) {
     route,
     move,
     nearestCell,
-    visitorStart: townId === "qinglan" ? [-76.8, -16.1] : [74.6, 16.1],
+    visitorStart: otherTownById[townId].visitor.slice(0, 2),
   };
 }

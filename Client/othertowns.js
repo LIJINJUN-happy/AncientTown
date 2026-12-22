@@ -25,15 +25,13 @@ export const otherTowns = [
     ],
     theme: "qinglan",
     camera: {
-      target: [-64, 0.8, -14],
-      position: [-28, 46, 16],
-      fov: 40,
-      minDistance: 17,
-      maxDistance: 105,
+      target: [-74, 0.8, -18],
+      offset: [9, 34, 34],
+      width: 81,
       targetX: [-106, -40],
       targetZ: [-40, -2],
     },
-    visitor: [-76.8, -16.1, 1.1],
+    visitor: [-75.55, -16.24, 0.78],
     spots: [
       {
         id: "qinglan",
@@ -88,6 +86,7 @@ export const otherTowns = [
         name: "青岚水磨",
         x: -49.4,
         z: -6.3,
+        focusX: -48.2, // 观景镜头兼顾门口和水轮，漫步的落脚点仍在门前。
         height: 2.2,
         pages: [
           "青岚水磨｜溪水被一条石砌小圳引进镇东，推着大木轮吱呀转动。磨坊里飘出炒青豆与荞麦面的香气，墙边还靠着几袋新磨的葛粉。",
@@ -298,15 +297,13 @@ export const otherTowns = [
     ],
     theme: "linjiang",
     camera: {
-      target: [80, 0.8, 20],
-      position: [55, 45, 82],
-      fov: 40,
-      minDistance: 17,
-      maxDistance: 115,
+      target: [89, 0.8, 24],
+      offset: [-10, 31, 38],
+      width: 92,
       targetX: [45, 131],
       targetZ: [5, 49],
     },
-    visitor: [74.6, 16.1, 1.5],
+    visitor: [86, 23.25, -0.65],
     spots: [
       {
         id: "linjiang",

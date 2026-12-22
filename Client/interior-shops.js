@@ -304,7 +304,17 @@ function addHangingLamp(room, p, x, y, z, scale = 1, color = 0xffbd75) {
   shade.scale.set(0.26 * scale, 0.33 * scale, 0.26 * scale);
   shade.position.y = 0.78;
   lantern.add(shade);
-  for (const yOff of [0.45, 1.11]) {
+  for (const lift of [-0.185, 0, 0.185]) {
+    const radius = 0.265 * Math.sqrt(1 - (lift / 0.33) ** 2);
+    const rib = new T.Mesh(
+      new T.TorusGeometry(radius * scale, 0.011 * scale, 4, 16),
+      p.brass,
+    );
+    rib.rotation.x = Math.PI / 2;
+    rib.position.y = 0.78 + lift * scale;
+    lantern.add(rib);
+  }
+  for (const yOff of [0.78 - 0.33 * scale, 0.78 + 0.33 * scale]) {
     const cap = new T.Mesh(
       new T.CylinderGeometry(0.11 * scale, 0.14 * scale, 0.075, 8),
       p.woodDark,
@@ -312,7 +322,29 @@ function addHangingLamp(room, p, x, y, z, scale = 1, color = 0xffbd75) {
     cap.position.y = yOff;
     lantern.add(cap);
   }
-  addBox(lantern, p.red, 0.035, 0.23, 0.035, 0, 0.23, 0, { shadow: false });
+  const drop = 0.78 - 0.33 * scale;
+  addBox(
+    lantern,
+    p.red,
+    0.032,
+    0.26 * scale,
+    0.032,
+    0,
+    drop - 0.13 * scale,
+    0,
+    { shadow: false },
+  );
+  addSphere(
+    lantern,
+    p.gold,
+    0,
+    drop - 0.255 * scale,
+    0,
+    0.042,
+    0.058,
+    0.042,
+    false,
+  );
   const light = new T.PointLight(color, 1.55 * scale, 8, 2);
   light.position.y = 0.78;
   lantern.add(light);

@@ -1,4 +1,4 @@
-import { box, cone, rock, lantern, flush, roof } from "./models.js";
+import { box, cone, rock, lantern, flush, roof, roofAt } from "./models.js";
 
 // 18 处地标的修缮等级（1..4）可见外观。
 // 原有景观/房屋仍由 land.js / outskirts.js 搭建；这里按等级叠加“修缮层”：
@@ -142,7 +142,7 @@ function pavilion(
         0.045,
       );
   }
-  roof(1.72, w + 0.62, d + 0.62, roofH, palette);
+  roofAt(x, z, 1.72, w + 0.62, d + 0.62, roofH, palette);
   cone(GOLD, x, 1.86 + roofH, z, 0.09, 0.26, 0.02);
 }
 function granary(x, z, s = 1) {
@@ -369,7 +369,7 @@ export function buildUpgrades(scene, app) {
       box("#6d4a32", 0.25 + s * 0.47, 0.19, 1.25, 0.08, 0.38, 0.3);
   });
   make(2, 3, () => {
-    pavilion(2.85, 0.25, 2.0, 1.6, 0.5, PALETTE_GREEN);
+    pavilion(3.55, 0.25, 2.0, 1.6, 0.5, PALETTE_GREEN);
     box("#4e3628", -1.85, 0.65, 0.45, 0.85, 0.06, 0.38);
     box("#f2e4be", -1.85, 0.69, 0.45, 0.77, 0.035, 0.28);
     box("#4e3628", -2.14, 0.25, 0.45, 0.08, 0.5, 0.3);
@@ -386,7 +386,7 @@ export function buildUpgrades(scene, app) {
     flagPole(2.62, 1.45, GOLD, 2.3);
     lantern(-2.35, 2.15, 0.58);
     lantern(2.34, 2.15, 0.58);
-    blossoms(3.2, 1.45, 2.35, "#edcf9f");
+    blossoms(3.1, -1.85, 2.35, "#edcf9f");
     box("#7a593b", -1.55, 0.68, 0.95, 1.25, 0.08, 0.45);
     for (let i = 0; i < 5; i++)
       box(
@@ -454,6 +454,7 @@ export function buildUpgrades(scene, app) {
   });
 
   // 4 柳溪渡
+  const dockGateZ = 1.35;
   make(4, 2, () => {
     lampPost(-1.55, 2.65, 1.65);
     lampPost(1.55, 2.65, 1.65);
@@ -462,13 +463,13 @@ export function buildUpgrades(scene, app) {
   });
   make(4, 3, () => {
     for (const s of [-1, 1]) {
-      box("#704b35", s * 1.45, 1.25, 2.85, 0.14, 2.5, 0.14);
-      box("#6b4630", s * 1.45, 0.45, 2.85, 0.3, 0.55, 0.3);
+      box("#704b35", s * 1.25, 1.25, dockGateZ, 0.14, 2.5, 0.14);
+      box("#6b4630", s * 1.25, 0.45, dockGateZ, 0.3, 0.55, 0.3);
     }
-    box("#6a4430", 0, 2.4, 2.85, 3.35, 0.16, 0.2);
-    box("#9a3f2e", 0, 2.66, 2.85, 3.5, 0.16, 0.24);
-    roof(2.78, 3.95, 1.15, 0.42, PALETTE);
-    for (const s of [-1, 1]) lantern(s * 1.15, 2.27, 2.88);
+    box("#6a4430", 0, 2.4, dockGateZ, 2.9, 0.16, 0.2);
+    box("#9a3f2e", 0, 2.66, dockGateZ, 3.05, 0.16, 0.24);
+    roofAt(0, dockGateZ, 2.78, 3.4, 1.15, 0.42, PALETTE);
+    for (const s of [-1, 1]) lantern(s * 1.0, 2.27, dockGateZ + 0.03);
     flagPole(-2.35, 2.25, TEAL, 2.3);
     flagPole(2.35, 2.25, RED, 2.3);
     crate(2.35, 2.45, 0.45);
@@ -476,10 +477,10 @@ export function buildUpgrades(scene, app) {
   });
   make(4, 4, () => {
     pavilion(3.15, 1.65, 1.85, 1.45, 0.48, PALETTE_GREEN);
-    box(GOLD, 0, 2.93, 2.87, 2.35, 0.06, 0.08);
+    box(GOLD, 0, 2.93, dockGateZ + 0.02, 2.35, 0.06, 0.08);
     for (const s of [-1, 1]) {
-      cone(GOLD, s * 1.72, 2.89, 2.88, 0.09, 0.3, 0.02);
-      box(GOLD, s * 0.55, 2.9, 2.87, 0.3, 0.12, 0.05);
+      cone(GOLD, s * 1.46, 2.89, dockGateZ + 0.03, 0.09, 0.3, 0.02);
+      box(GOLD, s * 0.55, 2.9, dockGateZ + 0.02, 0.3, 0.12, 0.05);
     }
     for (const x of [-2.55, 2.75]) {
       box("#d2a650", x, 0.3, 1.7, 0.55, 0.48, 0.55);
@@ -492,8 +493,8 @@ export function buildUpgrades(scene, app) {
 
   // 5 杏花里
   make(5, 2, () => {
-    blossoms(-3.0, 1.05, 2.5);
-    blossoms(2.55, 1.2, 2.3);
+    blossoms(-3.36, 1.05, 2.5);
+    blossoms(3.28, 1.95, 2.3);
     box("#8b623f", -1.65, 0.28, 1.15, 1.0, 0.09, 0.34);
     for (const s of [-1, 1])
       box("#6b4a35", -1.65 + s * 0.4, 0.16, 1.15, 0.1, 0.3, 0.3);
@@ -537,8 +538,8 @@ export function buildUpgrades(scene, app) {
   make(5, 4, () => {
     flagPole(-3.55, 1.1, GOLD, 2.35);
     flagPole(3.5, 0.85, RED, 2.3);
-    blossoms(-3.25, -0.7, 2.65, "#e8a4b0");
-    blossoms(3.35, 0.8, 2.35, "#f0b3b5");
+    blossoms(-3.4, -0.45, 2.65, "#e8a4b0");
+    blossoms(3.35, -0.38, 2.35, "#f0b3b5");
     box("#6f5038", 0, 1.7, -0.45, 0.08, 1.7, 0.08);
     box("#6f5038", 0, 1.7, -0.45, 0.08, 1.7, 0.08);
     for (let i = 0; i < 7; i++) {
@@ -602,7 +603,7 @@ export function buildUpgrades(scene, app) {
       box("#8f8777", s * 1.65, 0.18, 1.82, 0.35, 0.34, 0.35);
     }
     box("#684631", 0, 2.14, 1.82, 3.5, 0.14, 0.18);
-    roof(2.34, 4.05, 0.95, 0.38, PALETTE_GREEN);
+    roofAt(0, 1.82, 2.34, 4.05, 0.95, 0.38, PALETTE_GREEN);
     box("#27604f", 0, 2.0, 1.86, 1.2, 0.2, 0.08);
     box(GOLD, 0, 2.0, 1.91, 1.02, 0.04, 0.025);
     for (const s of [-1, 1]) lantern(s * 1.35, 1.94, 1.9);
@@ -661,7 +662,7 @@ export function buildUpgrades(scene, app) {
       cone("#ffb545", s * 1.65, 2.46, 1.7, 0.1, 0.22, 0.015);
     }
     box("#593528", 0, 2.35, 1.7, 3.5, 0.17, 0.2);
-    roof(2.56, 4.15, 0.95, 0.4, {
+    roofAt(0, 1.7, 2.56, 4.15, 0.95, 0.4, {
       ink: "#543a35",
       edge: "#d7b56e",
       drip: "#2e2322",
@@ -760,7 +761,7 @@ export function buildUpgrades(scene, app) {
     for (const s of [-1, 1])
       box("#6f4c34", s * 1.15, 1.25, 3.35, 0.1, 2.3, 0.1);
     box("#6f4c34", 0, 2.23, 3.35, 2.62, 0.11, 0.12);
-    roof(2.4, 3.1, 0.86, 0.36, PALETTE_GREEN);
+    roofAt(0, 3.35, 2.4, 3.1, 0.86, 0.36, PALETTE_GREEN);
     for (const s of [-1, 1]) lantern(s * 0.9, 2.08, 3.4);
     // 草药晾晒架。
     for (const dz of [0.7, 1.15]) {
@@ -858,7 +859,7 @@ export function buildUpgrades(scene, app) {
     }
     box("#5e402c", 0, 2.82, 2.55, 3.42, 0.15, 0.2);
     box("#6e4b31", 0, 3.05, 2.55, 3.1, 0.14, 0.3);
-    roof(3.2, 4.0, 1.05, 0.44, {
+    roofAt(0, 2.55, 3.2, 4.0, 1.05, 0.44, {
       ink: "#494b52",
       edge: "#d7b26e",
       drip: "#2d2e31",
@@ -992,7 +993,7 @@ export function buildUpgrades(scene, app) {
       for (const dx of [-0.2, 0.2])
         box("#8b633e", x + dx, 0.24, 2.65, 0.25, 0.25, 0.26);
     }
-    pavilion(2.65, 2.5, 1.8, 1.45, 0.46, PALETTE_GREEN);
+    pavilion(2.65, 3.3, 1.8, 1.45, 0.46, PALETTE_GREEN);
     for (const x of [2.4, 2.9]) jar(x, 2.7, 0.62, "#71845e");
     lampPost(0.0, 2.6, 1.6);
   });
@@ -1149,7 +1150,7 @@ export function buildUpgrades(scene, app) {
       rock("#c2d0ca", -2.55 + i * 0.22, 0.69, 0.65, 0.085, 0.14, 0.07);
   });
   make(14, 4, () => {
-    pavilion(-3.15, 1.75, 2.0, 1.6, 0.48, PALETTE_GREEN, "#624c3a");
+    pavilion(-3.65, 1.75, 2.0, 1.6, 0.48, PALETTE_GREEN, "#624c3a");
     for (const x of [-3.13, 3.8]) flagPole(x, 0.55, x < 0 ? TEAL : RED, 2.45);
     lampPost(4.2, 1.9, 1.8);
     for (let i = 0; i < 4; i++) {
@@ -1171,8 +1172,8 @@ export function buildUpgrades(scene, app) {
 
   // 15 桃源果庄
   make(15, 2, () => {
-    blossoms(-3.15, 1.15, 2.65, "#f0aab2");
-    blossoms(3.05, 1.25, 2.45, "#f2b4b9");
+    blossoms(-4.6, 1.55, 2.65, "#f0aab2");
+    blossoms(1.75, -3.65, 2.45, "#f2b4b9");
     // 果篮与木箱。
     for (const [x, z] of [
       [-1.55, 1.2],
@@ -1229,13 +1230,13 @@ export function buildUpgrades(scene, app) {
     for (const z of [0.9, 1.2]) box("#715039", -2.45, 0.65, z, 1.2, 0.04, 0.3);
   });
   make(15, 4, () => {
-    pavilion(3.15, 1.55, 2.05, 1.65, 0.5, {
+    pavilion(3.78, 1.55, 2.05, 1.65, 0.5, {
       ink: "#7a4245",
       edge: "#dbb07e",
       drip: "#3d2b2c",
     });
-    blossoms(-3.15, 0.1, 2.9, "#f0b3b9");
-    blossoms(0.5, -1.4, 2.4, "#eb9eaa");
+    blossoms(-4.65, -0.22, 2.9, "#f0b3b9");
+    blossoms(-1.72, -3.75, 2.4, "#eb9eaa");
     for (let i = 0; i < 5; i++) {
       const x = -2.5 + i * 1.25;
       lantern(x, 2.68 + (i % 2) * 0.05, 2.4);
@@ -1407,28 +1408,28 @@ export function buildUpgrades(scene, app) {
   make(17, 4, () => {
     // 云溪织造彩楼：两层花檐、金线与万彩绸带。
     for (const s of [-1, 1]) {
-      box("#5d3a2e", s * 2.1, 1.25, 0.55, 0.13, 2.5, 0.13);
-      box("#6d4a34", s * 2.1, 0.3, 0.55, 0.28, 0.55, 0.28);
+      box("#5d3a2e", s * 2.1, 1.25, 3.4, 0.13, 2.5, 0.13);
+      box("#6d4a34", s * 2.1, 0.3, 3.4, 0.28, 0.55, 0.28);
     }
-    roof(2.52, 4.95, 1.2, 0.5, {
+    roofAt(0, 3.4, 2.52, 4.95, 1.2, 0.5, {
       ink: "#633b4e",
       edge: "#e1bd7a",
       drip: "#34222c",
     });
-    box(GOLD, 0, 2.47, 0.62, 2.45, 0.06, 0.08);
-    for (const x of [-2.15, 2.15]) cone(GOLD, x, 2.98, 0.56, 0.09, 0.28, 0.02);
+    box(GOLD, 0, 2.47, 3.47, 2.45, 0.06, 0.08);
+    for (const x of [-2.15, 2.15]) cone(GOLD, x, 2.98, 3.41, 0.09, 0.28, 0.02);
     for (let i = 0; i < 5; i++) {
       const x = -2.15 + i * 1.08;
       box(
         ["#c64d65", "#4c959d", "#e3c571", "#8765a0", "#e59689"][i],
         x,
         1.55,
-        0.82,
+        3.67,
         0.72,
         0.05,
         0.06,
       );
-      lantern(x, 1.84, 0.83);
+      lantern(x, 1.84, 3.68);
     }
     for (const [x, c] of [
       [-2.85, "#c64d65"],

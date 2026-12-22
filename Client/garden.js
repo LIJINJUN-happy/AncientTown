@@ -18,11 +18,13 @@ function ellipse(ctx, x, y, w, h, color, angle = 0) {
   ctx.ellipse(x, y, w, h, angle, 0, Math.PI * 2);
   ctx.fill();
 }
-function foliage(kind) {
+function foliage(kind, autumn) {
   return painted(512, 512, (c) => {
     const colors = [
       ["#24483b", "#326353", "#588369", "#7f9c5e", "#adc378", "#e1dc94"],
-      ["#943f42", "#bc5755", "#e1867a", "#ffad9e", "#ffd0b5", "#fff2df"],
+      autumn
+        ? ["#702e1d", "#9d4222", "#c65b26", "#e98836", "#ffb658", "#ffdc83"]
+        : ["#943f42", "#bc5755", "#e1867a", "#ffad9e", "#ffd0b5", "#fff2df"],
       ["#344d34", "#486747", "#7c9842", "#96ac4a", "#c2cc67", "#ebdf95"],
       ["#274947", "#365b4c", "#477954", "#78964d", "#a4b959", "#dec85c"],
     ][kind];
@@ -118,17 +120,101 @@ function foliage(kind) {
     }
   });
 }
-export function grove(scene) {
+// 树冠绕自身中心转动，画幅下方的树干始终接到原处的树根。
+// 最陡俯视时，平面四角的水平半径也不超过这个值（以树宽为单位）。
+const root = 0.025;
+// 接缝落在低垂枝叶下方，以免俯视时树冠下沿被截平。
+const crownBase = 0.24;
+const crownHalf = (1 - crownBase) / 2;
+const crownCenter = 1 - crownHalf;
+const crownRadius = Math.hypot(0.5, crownHalf);
+function treeShape() {
+  const geometry = new T.PlaneGeometry(1, 1, 1, 2);
+  const { position, uv } = geometry.attributes;
+  uv.setY(2, crownBase);
+  uv.setY(3, crownBase);
+  const direction = new T.Vector3(0, 0, -1);
+  // 全镇共享这六个顶点。包围球覆盖所有镜头朝向，避免视野边缘闪烁。
+  geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 0.5 - root, 0), 0.85);
+  function faceCamera(camera) {
+    if (camera) camera.getWorldDirection(direction);
+    const horizontal = Math.hypot(direction.x, direction.z);
+    const dx = horizontal ? direction.x / horizontal : 0;
+    const dz = horizontal ? direction.z / horizontal : -1;
+    for (let i = 0; i < position.count; i++) {
+      const x = uv.getX(i) - 0.5;
+      const v = uv.getY(i);
+      const offset = v - crownCenter;
+      const depth = v === 0 ? 0 : -direction.y * offset;
+      const y = v === 0 ? -root : crownCenter - root + horizontal * offset;
+      position.setXYZ(i, -dz * x + dx * depth, y, dx * x + dz * depth);
+    }
+    position.needsUpdate = true;
+  }
+  faceCamera();
+  return { geometry, faceCamera };
+}
+
+// 在屋顶的局部坐标里量到最近檐边或檐角的距离。屋基只用于角色碰撞。
+function roofClearance(scene, includeFacades) {
+  const roofs = [];
+  for (const m of scene.children) {
+    let bounds = m.userData.roofs;
+    if (includeFacades && (m.userData.house || m.userData.style)) {
+      // 邻镇还有外挑的马头墙、彩棚和无瓦顶石楼。
+      m.geometry.computeBoundingBox();
+      const { min, max } = m.geometry.boundingBox;
+      bounds = [
+        {
+          x: (min.x + max.x) / 2,
+          z: (min.z + max.z) / 2,
+          hw: (max.x - min.x) / 2,
+          hd: (max.z - min.z) / 2,
+        },
+      ];
+    }
+    if (!bounds) continue;
+    const c = Math.cos(m.rotation.y),
+      s = Math.sin(m.rotation.y);
+    for (const { x, z, hw, hd } of bounds) {
+      roofs.push({
+        x: m.position.x + x * c + z * s,
+        z: m.position.z + z * c - x * s,
+        hw,
+        hd,
+        c,
+        s,
+      });
+    }
+  }
+  return (x, z) => {
+    let nearest = Infinity;
+    for (const b of roofs) {
+      const dx = x - b.x,
+        dz = z - b.z;
+      const u = Math.max(0, Math.abs(dx * b.c - dz * b.s) - b.hw);
+      const v = Math.max(0, Math.abs(dx * b.s + dz * b.c) - b.hd);
+      nearest = Math.min(nearest, u * u + v * v);
+    }
+    return Math.sqrt(nearest);
+  };
+}
+
+export function treeNursery(
+  scene,
+  { autumn = false, includeFacades = false } = {},
+) {
+  const shape = treeShape();
+  const clearance = roofClearance(scene, includeFacades);
   const materials = [0, 1, 2, 3, 0, 1, 2, 3].map(
     (k) =>
-      new T.SpriteMaterial({
-        map: foliage(k),
+      new T.MeshBasicMaterial({
+        map: foliage(k, autumn),
         alphaTest: 0.4,
         transparent: false,
       }),
   );
   // 每种树纹各做三个轻微不同的色调/抽芽节奏，让秋色和春芽不是整片同时切换。
-  // 这里不调用模型随机数，保证 roads.js / bake_map.mjs 的树木位置与碰撞完全不变。
   const seasonalMaterials = materials.map((base) => [
     base,
     base.clone(),
@@ -147,20 +233,75 @@ export function grove(scene) {
     }),
   });
   const plane = new T.PlaneGeometry(1, 1);
-  function plant(x, z, h, k) {
+  function plant(x, z, h, k, minimum = h > 2 ? 2.05 : 0.42) {
+    // 即使候选点在屋里也消耗同样的随机数，不能让后面的整片树林换位置。
     const bucket = trees.length % 3;
-    const m = new T.Sprite(seasonalMaterials[k + (r() > 0.5 ? 4 : 0)][bucket]);
-    m.center.set(0.5, 0.025);
+    const material = seasonalMaterials[k + (r() > 0.5 ? 4 : 0)][bucket];
+    const width = Math.min(
+      h * (0.78 + r() * 0.23),
+      (clearance(x, z) - 0.09) / crownRadius,
+    );
+    // 临檐留出空隙，窄处用小树；连小树都容不下的点不生成树、阴影或碰撞。
+    const height = Math.min(h, width / 0.54);
+    if (height < minimum) return;
+    const m = new T.Mesh(shape.geometry, material);
+    m.userData.tree = true;
+    m.userData.trunk = height > 2;
     m.position.set(x, 0, z);
-    m.scale.set(h * (0.78 + r() * 0.23), h, 1);
-    trees.push({ m, width: m.scale.x, height: m.scale.y, bucket });
+    m.scale.set(width, height, width);
+    trees.push({ m, width, height, bucket });
     scene.add(m);
     const shadow = new T.Mesh(plane, shade);
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.set(x, 0.025, z);
-    shadow.scale.set(h * 0.92, h * 0.65, 1);
+    shadow.scale.set(width, width * 0.7, 1);
     scene.add(shadow);
+    return m;
   }
+  const treesAtDusk = new T.Color(0x637397),
+    treesAtDay = new T.Color(0xffffff),
+    lightTint = new T.Color();
+  const variation = [
+    [1, 1, 1],
+    [1.04, 0.96, 0.92],
+    [0.95, 1.02, 1.05],
+  ];
+  const growthPace = [1, 0.8, 1.15];
+  let previousCanopy = Number.NaN;
+  return {
+    plant,
+    update(daylight, look, camera) {
+      shape.faceCamera(camera);
+      lightTint.copy(treesAtDusk).lerp(treesAtDay, daylight);
+      for (let i = 0; i < seasonalMaterials.length; i++) {
+        const [red, green, blue] = i % 4 === 1 ? look.blossomTint : look.tint;
+        for (let bucket = 0; bucket < 3; bucket++) {
+          const v = variation[bucket];
+          seasonalMaterials[i][bucket].color.setRGB(
+            lightTint.r * red * v[0],
+            lightTint.g * green * v[1],
+            lightTint.b * blue * v[2],
+          );
+        }
+      }
+      if (!(Math.abs(look.canopy - previousCanopy) < 0.0003)) {
+        for (const tree of trees) {
+          const grow = 1 - (1 - look.canopy) * growthPace[tree.bucket];
+          tree.m.scale.set(
+            tree.width * grow,
+            tree.height * grow,
+            tree.width * grow,
+          );
+        }
+        previousCanopy = look.canopy;
+      }
+    },
+  };
+}
+
+export function grove(scene) {
+  const nursery = treeNursery(scene);
+  const { plant } = nursery;
   for (let i = 0; i < 645; i++) {
     let x = r() * 96 - 48,
       z = r() * 78 - 39;
@@ -181,27 +322,27 @@ export function grove(scene) {
   }
   for (const [x, z, k, h] of [
     [-7, -1.5, 1, 3.6],
-    [-2, -1, 2, 3.4],
-    [1.7, -5, 0, 4.2],
-    [6.9, -1, 1, 3.9],
-    [9, 8.5, 2, 4.4],
-    [-8.5, 8.5, 2, 4.1],
-    [-3, 8.6, 1, 3.7],
-    [12, -2, 2, 4.2],
-    [-6.8, -6, 0, 4.5],
+    [-1.28, -1, 2, 3.4],
+    [1.28, -5, 0, 4.2],
+    [14.3, -3.2, 1, 3.9],
+    [10.15, 8.95, 2, 4.4],
+    [-10.25, 9.05, 2, 4.1],
+    [-2.25, 9.05, 1, 3.7],
+    [12.2, -1.2, 2, 4.2],
+    [-7, -6, 0, 4.5],
     [7, -7, 3, 4],
     [-14, -2, 0, 5],
-    [-13, -6, 1, 4],
-    [2, -9, 1, 4.5],
+    [-14, -6, 1, 4],
+    [-1.18, -8.04, 1, 4.5],
     [11, 10, 0, 4],
-    [-10, 10, 3, 5],
-    [1.9, 9.2, 2, 3.1],
-    [-6, -8, 3, 5],
-    [6, -5, 0, 3.5],
-    [12, -8, 1, 5],
-    [-9, 12, 1, 4],
-    [7, 12, 1, 5],
-    [0, 13, 0, 4],
+    [-11.65, 10.4, 3, 5],
+    [-1.45, 10.95, 2, 3.1],
+    [-7.05, -7.85, 3, 5],
+    [6.95, -5.1, 0, 3.5],
+    [14.8, -7.8, 1, 5],
+    [-9.75, 11.1, 1, 4],
+    [7.75, 10.65, 1, 5],
+    [13.95, 10.1, 0, 4],
     [-15, 9, 1, 5],
     [-14, 0, 2, 4.5],
   ])
@@ -219,37 +360,5 @@ export function grove(scene) {
       if (Math.abs(x + 30) > 2) plant(x, z, 2.6 + r() * 0.55, 1);
       plant(29 + i * 2.7, -16 + j * 2.35, 3.1 + r() * 1.95, 3);
     }
-  const treesAtDusk = new T.Color(0x637397),
-    treesAtDay = new T.Color(0xffffff),
-    lightTint = new T.Color();
-  const variation = [
-    [1, 1, 1],
-    [1.04, 0.96, 0.92],
-    [0.95, 1.02, 1.05],
-  ];
-  const growthPace = [1, 0.8, 1.15];
-  let previousCanopy = Number.NaN;
-  return {
-    update(daylight, look) {
-      lightTint.copy(treesAtDusk).lerp(treesAtDay, daylight);
-      for (let i = 0; i < seasonalMaterials.length; i++) {
-        const [red, green, blue] = i % 4 === 1 ? look.blossomTint : look.tint;
-        for (let bucket = 0; bucket < 3; bucket++) {
-          const v = variation[bucket];
-          seasonalMaterials[i][bucket].color.setRGB(
-            lightTint.r * red * v[0],
-            lightTint.g * green * v[1],
-            lightTint.b * blue * v[2],
-          );
-        }
-      }
-      if (!(Math.abs(look.canopy - previousCanopy) < 0.0003)) {
-        for (const tree of trees) {
-          const grow = 1 - (1 - look.canopy) * growthPace[tree.bucket];
-          tree.m.scale.set(tree.width * grow, tree.height * grow, 1);
-        }
-        previousCanopy = look.canopy;
-      }
-    },
-  };
+  return nursery;
 }

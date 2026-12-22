@@ -172,3 +172,15 @@ for (const id of Object.keys(TOWN_INTERIORS)) {
     }
   });
 }
+
+test("两镇内堂的错缝地板均在墙脚之内，首尾没有半块悬空", () => {
+  for (const build of Object.values(TOWN_INTERIOR_BUILDERS)) {
+    const { scene } = build();
+    const tiles = scene.getObjectsByProperty("name", "内堂地面");
+    assert.ok(tiles.length > 0, scene.name);
+    for (const { scale, position } of tiles) {
+      assert.ok(Math.abs(position.x) + scale.x / 2 <= 7.45, scene.name);
+      assert.ok(Math.abs(position.z + 0.1) + scale.z / 2 <= 5.08, scene.name);
+    }
+  }
+});

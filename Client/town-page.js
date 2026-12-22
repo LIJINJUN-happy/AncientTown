@@ -1,6 +1,9 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { otherTowns, otherTownById, withSlot } from "./othertowns.js";
+import { townArt } from "./town-art.js";
+import { townHud } from "./town-hud.js";
+import { inkPass } from "./ink.js";
+import { otherTownById } from "./othertowns.js";
 import { qinglanLandscape, linjiangLandscape } from "./townpages.js";
 import { linjiangActivities } from "./linjiang-life.js";
 import { qinglanActivities } from "./qinglan-life.js";
@@ -23,22 +26,7 @@ const params = new URLSearchParams(location.search);
 const slot = params.get("slot") === "2" ? 2 : 1;
 
 // ── 文案、导航与存档槽位 ─────────────────────────────────────────────────────
-for (const a of $$("[data-link]"))
-  a.setAttribute("href", withSlot("./" + a.dataset.link, slot));
-$(".slot-pill").textContent =
-  slot === 2 ? "第二册 · 同册旅途" : "第一册 · 同册旅途";
-for (const el of $$('[data-bind="seal"]')) el.textContent = town.seal;
-$('[data-bind="name"]').textContent = town.name;
-$('[data-bind="subtitle"]').textContent = town.subtitle;
-$('[data-bind="tagline"]').textContent = town.tagline;
-$('[data-bind="intro"]').textContent = town.intro;
-$('[data-bind="loading"]').textContent =
-  townId === "qinglan" ? "入山 · 青岚镇" : "渡湖 · 临江镇";
-$(".next-link").textContent =
-  otherTowns.find((t) => t.id !== townId).name + " →";
-$("#traits").innerHTML = town.highlights
-  .map((v) => `<span>${v}</span>`)
-  .join("");
+const guide = townHud(town, slot);
 document.title = `${town.name} · ${town.subtitle} | 云溪镇`;
 
 // ── 渲染器、镜头与各自的光 ────────────────────────────────────────────────────
@@ -51,6 +39,7 @@ renderer.shadowMap.type = T.PCFShadowMap;
 host.append(renderer.domElement);
 
 const scene = new T.Scene();
+const paint = inkPass(renderer);
 applyRoofTiles();
 let life = null;
 if (townId === "qinglan") {
@@ -68,74 +57,88 @@ sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.bias = -0.00025;
 sun.shadow.normalBias = 0.035;
 Object.assign(sun.shadow.camera, {
-  left: -58,
-  right: 58,
-  top: 58,
-  bottom: -58,
+  left: -24,
+  right: 24,
+  top: 24,
+  bottom: -24,
   near: 0.5,
-  far: 230,
+  far: 155,
 });
 scene.add(hemi, sun, sun.target);
 
 const looks = {
   qinglan: {
     mist: {
-      bg: 0xd0c8b9,
-      near: 24,
-      far: 98,
-      sunColor: 0xffe2bf,
-      sunIntensity: 1.45,
+      bg: 0xf5e6ce,
+      near: 48,
+      far: 86,
+      sunColor: 0xffe6bb,
+      sunIntensity: 2.05,
       sky: 0xf3ede2,
       ground: 0xa69a88,
-      hemiIntensity: 1.08,
-      exposure: 1.0,
+      hemiIntensity: 1.84,
     },
     clear: {
       bg: 0xe6dcc8,
-      near: 46,
+      near: 61,
       far: 140,
       sunColor: 0xffdfb2,
       sunIntensity: 2.18,
       sky: 0xfff7e8,
       ground: 0xb3a68f,
-      hemiIntensity: 1.3,
-      exposure: 1.03,
+      hemiIntensity: 1.89,
     },
   },
   linjiang: {
     day: {
       bg: 0xe1e9df,
-      near: 48,
-      far: 150,
+      near: 54,
+      far: 104,
       sunColor: 0xffe6c2,
       sunIntensity: 2.15,
       sky: 0xf6f8ee,
       ground: 0xaeb69f,
-      hemiIntensity: 1.28,
-      exposure: 1.02,
+      hemiIntensity: 1.87,
     },
     night: {
       bg: 0x16283a,
-      near: 26,
-      far: 118,
-      sunColor: 0xffc081,
+      near: 47,
+      far: 93,
+      sunColor: 0x9bb6ed,
       sunIntensity: 0.72,
       sky: 0x7697b3,
       ground: 0x1b2832,
-      hemiIntensity: 0.8,
-      exposure: 0.98,
+      hemiIntensity: 1.1,
     },
   },
 };
 const cameraSpec = town.camera;
-const camera = new T.PerspectiveCamera(
-  cameraSpec.fov,
-  innerWidth / innerHeight,
-  0.1,
-  600,
-);
+const camera = new T.OrthographicCamera(-15, 15, 10, -10, 0.1, 160);
 const homeTarget = new T.Vector3(...cameraSpec.target);
-const homePosition = new T.Vector3(...cameraSpec.position);
+const offset = new T.Vector3(...cameraSpec.offset).setLength(47);
+const homePosition = homeTarget.clone().add(offset);
+function resizeCamera() {
+  const aspect = innerWidth / innerHeight,
+    h = Math.max(11.45, 10 / Math.max(0.59, aspect));
+  Object.assign(camera, {
+    left: -h * aspect,
+    right: h * aspect,
+    top: h,
+    bottom: -h,
+  });
+  camera.updateProjectionMatrix();
+}
+function overviewZoom() {
+  return Math.max(0.29, Math.min(0.78, (2 * camera.right) / cameraSpec.width));
+}
+function walkZoom() {
+  return innerWidth < 700 ? 3.4 : 2.42;
+}
+function setZoom(value) {
+  camera.zoom = T.MathUtils.clamp(value, controls.minZoom, controls.maxZoom);
+  camera.updateProjectionMatrix();
+}
+resizeCamera();
 camera.position.copy(homePosition);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(homeTarget);
@@ -144,10 +147,12 @@ controls.dampingFactor = 0.065;
 controls.rotateSpeed = 0.55;
 controls.zoomSpeed = 0.8;
 controls.panSpeed = 0.75;
-controls.minDistance = cameraSpec.minDistance;
-controls.maxDistance = cameraSpec.maxDistance;
-controls.minPolarAngle = 0.38;
-controls.maxPolarAngle = 1.38;
+controls.minZoom = 0.22;
+controls.maxZoom = 5.4;
+controls.minPolarAngle = 0.37;
+controls.maxPolarAngle = 1.19;
+controls.zoomToCursor = true;
+setZoom(overviewZoom());
 controls.update();
 
 let weatherId = town.weather[0].id;
@@ -164,38 +169,28 @@ function applyWeather(id) {
   hemi.color.setHex(w.sky);
   hemi.groundColor.setHex(w.ground);
   hemi.intensity = w.hemiIntensity;
-  renderer.toneMappingExposure = w.exposure;
-  sun.target.position.set(homeTarget.x, 0, homeTarget.z);
-  sun.position.set(homeTarget.x - 30, 58, homeTarget.z + 34);
-  sun.target.updateMatrixWorld();
   for (const b of $$(".weather-switch button"))
     b.setAttribute("aria-pressed", String(b.dataset.weather === id));
 }
 const weatherBox = $("#weather-switch");
-weatherBox.innerHTML = town.weather
-  .map(
-    (w) =>
-      `<button type="button" data-weather="${w.id}" aria-pressed="false">${w.label}</button>`,
-  )
-  .join("");
 weatherBox.addEventListener("click", (e) => {
-  const button = e.target.closest("[data-weather]");
+  const button = e.target.closest("button[data-weather]");
   if (button) applyWeather(button.dataset.weather);
 });
 applyWeather(weatherId);
 
 // ── 主角也来这一页看看（沿用同册存档里的衣着；不写回坐标） ───────────────────
-let hero = null;
+let outfit;
 try {
   const key = slot === 2 ? "yunxi.save.v1.second" : "yunxi.save.v1";
-  const saved = JSON.parse(localStorage.getItem(key) || "null");
-  hero = traveller(saved?.hero?.outfit);
-  hero.position.set(town.visitor[0], 0.022, town.visitor[1]);
-  hero.rotation.y = town.visitor[2];
-  scene.add(hero);
+  outfit = JSON.parse(localStorage.getItem(key) || "null")?.hero?.outfit;
 } catch {
-  hero = null;
+  /* 浏览器禁用本地存储时仍能用初始装束漫步。 */
 }
+const hero = traveller(outfit);
+hero.position.set(town.visitor[0], 0.024, town.visitor[1]);
+hero.rotation.y = town.visitor[2];
+scene.add(hero);
 
 // 镇上的人：每人有名字、站位与几句可听的话；与风物路牌共用卡片。
 // 有 activity 的矿事/渔事/田事人物由各镇的 life 模块接管；其余镇民仍是原地站立。
@@ -215,6 +210,35 @@ const hotspotHost = $("#hotspots");
 const listHost = $("#spot-list");
 const npcListHost = $("#npc-list");
 const card = $("#spot-card");
+// 风物卡随屏幕停靠在右侧、底部或左侧。平移投影，让交互对象居于余下画面中央，
+// 不改变漫步跟随点、寻路或旋转中心。只在卡片布局变化时读取尺寸。
+const cardOffset = new T.Vector2();
+const viewOffset = new T.Vector2();
+function measureCard() {
+  const rect = card.getBoundingClientRect();
+  if (!rect.width) cardOffset.set(0, 0);
+  else if (innerHeight <= 540) cardOffset.set(-rect.right / 2, 0);
+  else if (innerWidth <= 740)
+    cardOffset.set(0, (innerHeight - rect.top - 76) / 2);
+  else cardOffset.set((innerWidth - rect.left) / 2, 0);
+}
+new ResizeObserver(measureCard).observe(card);
+function frameCard(dt) {
+  if (viewOffset.equals(cardOffset)) return;
+  viewOffset.lerp(cardOffset, 1 - Math.exp(-10 * dt));
+  if (viewOffset.distanceToSquared(cardOffset) < 0.01)
+    viewOffset.copy(cardOffset);
+  if (viewOffset.lengthSq() === 0) camera.clearViewOffset();
+  else
+    camera.setViewOffset(
+      innerWidth,
+      innerHeight,
+      viewOffset.x,
+      viewOffset.y,
+      innerWidth,
+      innerHeight,
+    );
+}
 let activeSpot = null,
   activeKind = "spot",
   page = 0,
@@ -229,10 +253,8 @@ const markers = entries.map(({ spot, kind, i }) => {
   b.type = "button";
   b.className = kind === "npc" ? "hotspot npc" : "hotspot";
   b.dataset.spot = spot.id;
-  // 人物在场景里只露一个单字铜印，悬停/聚焦才展开全名；完整名字在左侧「镇上的人」。
   b.textContent =
-    kind === "npc" ? spot.name.split("·").pop().slice(-1) : spot.name;
-  if (kind === "npc") b.dataset.label = spot.name;
+    kind === "npc" ? spot.name.split("·").pop() : spot.name.split(" · ")[0];
   b.setAttribute("aria-label", "查看" + spot.name);
   b.addEventListener("click", () => openSpot(spot.id));
   hotspotHost.append(b);
@@ -241,24 +263,24 @@ const markers = entries.map(({ spot, kind, i }) => {
   li.type = "button";
   li.className = "spot-button";
   li.dataset.spot = spot.id;
-  li.innerHTML = `<span>${spot.name}</span><small>${String(i + 1).padStart(2, "0")}</small>`;
+  const [role, name] = spot.name.split("·");
+  li.innerHTML = `<span class="stamp">${kind === "npc" ? (name?.at(-1) ?? role.at(-1)) : String(i + 1).padStart(2, "0")}</span><span><b>${kind === "npc" ? name || role : spot.name}</b>${kind === "npc" ? "<small>" + role + "</small>" : ""}</span>`;
   li.addEventListener("click", () => openSpot(spot.id));
   (kind === "npc" ? npcListHost : listHost).append(li);
-  // 人物的小铜印贴在人物头顶附近，给它一个独立高度，别压住屋檐上的风物路牌。
   const state = kind === "npc" ? life?.states.get(spot.id) : null;
-  const height =
-    state?.height ??
-    (kind === "npc" ? Math.max(0.55, spot.height - 0.9) : spot.height);
+  const height = state?.height ?? (kind === "npc" ? 1.02 : spot.height);
   return { spot, marker: b, row: li, kind, height, state };
 });
 
 // ── 入镇漫步：诗落凝不再只是镇口的陈列，而是能在石街、桥、矿场与湖岸走的角色 ─────
-// 原观景页仍是默认入口：旋转/缩放/点路牌看风物全保留；点「入镇漫步」后才接管人物。
 const roamMap = createTownRoam(townId, scene);
+hero.position.y = roamMap.groundAt(hero.position.x, hero.position.z);
 const roamToggle = $("#roam-toggle");
-const overviewHint = $(".town-foot").textContent;
+const scenery = townArt(scene, townId === "qinglan", roamMap);
+const overviewHint = "拖动旋转　右键平移　<kbd>Tab</kbd> 漫步";
 const roamHint =
-  "WASD / 方向键移动 · Shift 奔跑 · 点击地面行走 · 拖动旋转镜头 · 滚轮缩放";
+  "<kbd>WASD</kbd> 移动　<kbd>Shift</kbd> 跑　<kbd>Tab</kbd> 全景";
+$(".town-foot").innerHTML = overviewHint;
 const roamPrompt = document.createElement("button");
 roamPrompt.type = "button";
 roamPrompt.id = "roam-prompt";
@@ -323,7 +345,7 @@ function roamGoTo(x, z) {
   return true;
 }
 function nearestInteractable() {
-  if (!roaming || !hero) return null;
+  if (!roaming) return null;
   let best = null;
   for (const { spot, kind } of entries) {
     let x = spot.x,
@@ -346,14 +368,15 @@ function nearestInteractable() {
   return best;
 }
 function updateRoamPrompt() {
-  const near = roaming && card.hidden ? nearestInteractable() : null;
+  const near =
+    roaming && card.hidden && guide.panel.hidden ? nearestInteractable() : null;
   if (!near) {
     roamPrompt.hidden = true;
     return;
   }
   if (roamPrompt.dataset.spot !== near.id) {
     roamPrompt.dataset.spot = near.id;
-    roamPrompt.textContent = `E · ${near.name}`;
+    roamPrompt.innerHTML = `<kbd>E</kbd> ${near.kind === "npc" ? "交谈" : "查看"} · ${near.name.split("·").pop()}`;
     roamPrompt.setAttribute("aria-label", "查看" + near.name);
   }
   roamPrompt.hidden = false;
@@ -363,26 +386,23 @@ function enterRoam() {
   if (roaming || !hero) return;
   roaming = true;
   document.body.classList.add("roaming");
-  roamToggle.hidden = true;
+  guide.close();
   stopRoamPath();
   roamKeys.clear();
   roamNotice.hidden = true;
   closeSpot();
   focusGoal = null;
-  $(".town-foot").textContent = roamHint;
+  $(".town-foot").innerHTML = roamHint;
   controls.enablePan = false;
   controls.zoomToCursor = false;
-  controls.minDistance = 7;
-  controls.maxDistance = 45;
-  controls.minPolarAngle = 0.42;
-  controls.maxPolarAngle = 1.28;
+  controls.minZoom = 1.1;
+  setZoom(walkZoom());
   const ground = roamMap.groundAt(hero.position.x, hero.position.z);
   hero.position.y = ground;
   roamHalo.visible = true;
   roamGoalMark.visible = false;
-  const offset = camera.position.clone().sub(controls.target).normalize();
   controls.target.set(hero.position.x, ground + 0.68, hero.position.z);
-  camera.position.copy(controls.target).addScaledVector(offset, 23);
+  camera.position.copy(controls.target).add(offset);
   controls.update();
   updateRoamPrompt();
 }
@@ -390,22 +410,20 @@ function exitRoam() {
   if (!roaming) return;
   roaming = false;
   document.body.classList.remove("roaming");
-  roamToggle.hidden = false;
+  guide.close();
   roamKeys.clear();
   stopRoamPath();
   roamPrompt.hidden = true;
   roamNotice.hidden = true;
   roamHalo.visible = false;
   roamGoalMark.visible = false;
-  $(".town-foot").textContent = overviewHint;
+  $(".town-foot").innerHTML = overviewHint;
   closeSpot();
   focusGoal = null;
   controls.enablePan = true;
   controls.zoomToCursor = true;
-  controls.minDistance = cameraSpec.minDistance;
-  controls.maxDistance = cameraSpec.maxDistance;
-  controls.minPolarAngle = 0.38;
-  controls.maxPolarAngle = 1.38;
+  controls.minZoom = 0.22;
+  setZoom(overviewZoom());
   camera.position.copy(homePosition);
   controls.target.copy(homeTarget);
   controls.update();
@@ -414,7 +432,7 @@ function updateRoam(dt) {
   let right = 0,
     up = 0,
     moved = 0;
-  if (card.hidden) {
+  if (card.hidden && guide.panel.hidden) {
     right =
       (roamKeys.has("KeyD") || roamKeys.has("ArrowRight") ? 1 : 0) -
       (roamKeys.has("KeyA") || roamKeys.has("ArrowLeft") ? 1 : 0);
@@ -465,7 +483,14 @@ roamPrompt.addEventListener("click", () => {
   if (near) openSpot(near.id);
 });
 addEventListener("keydown", (e) => {
-  if (interiorPage.active || !roaming || e.ctrlKey || e.metaKey || e.altKey)
+  if (
+    interiorPage.active ||
+    !guide.panel.hidden ||
+    !roaming ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey
+  )
     return;
   if (e.code === "KeyE" && !e.repeat) {
     if (!card.hidden) return;
@@ -498,6 +523,10 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => roamKeys.delete(e.code));
 addEventListener("blur", () => roamKeys.clear());
 renderer.domElement.addEventListener("pointerdown", (e) => {
+  if (!guide.panel.hidden) {
+    guide.close();
+    return;
+  }
   if (!roaming || !card.hidden || e.button !== 0) return;
   roamPointer = { x: e.clientX, y: e.clientY, id: e.pointerId };
 });
@@ -517,6 +546,10 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   );
   roamRaycaster.setFromCamera(roamNdc, camera);
   if (!roamRaycaster.ray.intersectPlane(roamPlane, roamHit)) return;
+  // 桥上和木栈高于地面，第二次求交把点击位置落在脚下的高度。
+  roamPlane.constant = -roamMap.groundAt(roamHit.x, roamHit.z);
+  roamRaycaster.ray.intersectPlane(roamPlane, roamHit);
+  roamPlane.constant = 0;
   roamGoTo(roamHit.x, roamHit.z);
 });
 renderer.domElement.addEventListener(
@@ -556,7 +589,7 @@ for (const room of Object.values(townInteriors)) {
   button.type = "button";
   button.className = "spot-button interior-button";
   button.dataset.interior = room.id;
-  button.innerHTML = `<span>${room.name}</span><small>入屋 ›</small>`;
+  button.innerHTML = `<span class="stamp" style="color:${room.accent || "var(--accent)"}">${room.seal}</span><span><b>${room.name}</b><small>${room.keeper} · ${room.role}</small></span>`;
   button.title = `${room.keeper} · ${room.badgeNote}`;
   button.addEventListener("click", () => enterTownInterior(room.id));
   interiorListHost.append(button);
@@ -582,16 +615,18 @@ const barkNpcMarkers = markers.filter((entry) => entry.kind === "npc");
 const barkSeen = new Map();
 const barkPoint = new T.Vector3();
 function updateTownBarks(sec) {
-  const enabled = card.hidden && document.body.classList.contains("ready");
+  const enabled =
+    card.hidden &&
+    guide.panel.hidden &&
+    !hotspotHost.hidden &&
+    document.body.classList.contains("ready");
   if (!enabled) {
     barkSeen.clear();
     barkDirector.update(sec, barkSeen, { enabled: false });
     barkLayer.hide();
     return;
   }
-  const panel = $(".town-panel")?.getBoundingClientRect();
-  // 还要给气泡本身的宽度留出位置，不能只保证“尾巴尖”在面板右边。
-  const leftLimit = innerWidth > 900 && panel ? panel.right + 24 + 140 : 105;
+  const leftLimit = 100;
   const observer = roaming && hero ? hero.position : controls.target;
   barkSeen.clear();
   for (const entry of barkNpcMarkers) {
@@ -655,6 +690,7 @@ function updateTownBarks(sec) {
 }
 function enterTownInterior(id) {
   if (!interiorPage || !Object.hasOwn(townInteriors, id)) return false;
+  guide.close();
   barkDirector.clear();
   barkLayer.hide();
   if (roaming) {
@@ -676,6 +712,7 @@ function drawCard() {
     town.name + (activeKind === "npc" ? " · 镇上的人" : " · 风物志");
   $("#spot-title").textContent = activeSpot.name;
   $("#spot-speaker").textContent = who || "";
+  $("#spot-speaker").hidden = !who || who === activeSpot.name;
   $("#spot-text").textContent = line || "";
   $("#page-count").textContent = `${page + 1} / ${activeSpot.pages.length}`;
   $("#prev-page").disabled = page === 0;
@@ -695,6 +732,7 @@ function openSpot(id) {
     town.spots.find((s) => s.id === id) ||
     (town.npcs || []).find((s) => s.id === id);
   if (!hit) return;
+  guide.close();
   activeSpot = hit;
   activeKind = (town.npcs || []).some((s) => s.id === id) ? "npc" : "spot";
   page = 0;
@@ -711,10 +749,16 @@ function openSpot(id) {
   if (roaming && hero) {
     // 漫步时点导览 = 让诗落凝走过去；观景时仍是原来的镜头缓移。
     focusGoal = null;
-    roamGoTo(tx, tz);
-  } else focusGoal = new T.Vector3(tx, 1.25, tz);
+    if (nearestInteractable()?.id !== id) roamGoTo(tx, tz);
+  } else
+    focusGoal = {
+      point: new T.Vector3(hit.focusX ?? tx, 1.06, tz),
+      state,
+      zoom: Math.max(camera.zoom, 1.78),
+    };
 }
 function closeSpot() {
+  focusGoal = null;
   activeSpot = null;
   card.hidden = true;
   for (const m of markers) {
@@ -742,6 +786,26 @@ addEventListener("keydown", (e) => {
     if (interiorPage.keydown(e)) e.preventDefault();
     return;
   }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (
+    e.code === "Tab" &&
+    !e.shiftKey &&
+    (document.activeElement === document.body ||
+      e.target === renderer.domElement)
+  ) {
+    e.preventDefault();
+    if (!e.repeat) roaming ? exitRoam() : enterRoam();
+    return;
+  }
+  if (e.code === "KeyM" && !e.repeat) {
+    closeSpot();
+    guide.toggle("spot");
+    return;
+  }
+  if (!guide.panel.hidden) {
+    if (e.key === "Escape") guide.close();
+    return;
+  }
   if (!activeSpot) {
     if (e.key === "Escape" && roaming) exitRoam();
     return;
@@ -759,14 +823,30 @@ addEventListener("keydown", (e) => {
 // 镜头拖拽时停下自动移焦，让玩家接管。
 controls.addEventListener("start", () => (focusGoal = null));
 
-// 回望全镇。天气保留玩家当前选的，不强制切回默认。
-$("#reset-view").addEventListener("click", () => {
-  if (roaming) return exitRoam();
+for (const button of $$("[data-guide]"))
+  button.addEventListener("click", () => {
+    closeSpot();
+    roamKeys.clear();
+  });
+$("#overview").onclick = exitRoam;
+$("#zoom-in").onclick = () => {
   focusGoal = null;
+  setZoom(camera.zoom * 1.28);
+};
+$("#zoom-out").onclick = () => {
+  focusGoal = null;
+  setZoom(camera.zoom / 1.28);
+};
+$("#reset-view").onclick = () => {
+  guide.close();
   closeSpot();
-  camera.position.copy(homePosition);
-  controls.target.copy(homeTarget);
+  if (!roaming) controls.target.copy(homeTarget);
+  camera.position.copy(controls.target).add(offset);
+  setZoom(roaming ? walkZoom() : overviewZoom());
   controls.update();
+};
+$("#town-hud").addEventListener("click", (e) => {
+  if (e.detail > 0) document.activeElement?.blur();
 });
 
 // ── 投影路牌与镜头约束 ───────────────────────────────────────────────────────
@@ -785,22 +865,32 @@ function clampTarget() {
   t.z = nz;
 }
 function updateMarkers() {
-  for (const { spot, marker, height, state } of markers) {
+  if (hotspotHost.hidden) return;
+  const taken = [];
+  for (const { spot, kind, marker, height, state } of markers) {
     projected
       .set(state?.x ?? spot.x, state?.height ?? height, state?.z ?? spot.z)
       .project(camera);
-    const x = (projected.x * 0.5 + 0.5) * innerWidth,
-      y = (-projected.y * 0.5 + 0.5) * innerHeight;
+    const x = Math.round(((projected.x + 1) * innerWidth) / 2),
+      y = Math.round(((1 - projected.y) * innerHeight) / 2);
+    const half = marker.textContent.length * 8 + 13;
     const on =
       projected.z > -1 &&
       projected.z < 1 &&
-      x > -40 &&
-      x < innerWidth + 40 &&
-      y > -30 &&
-      y < innerHeight + 30;
+      x > half &&
+      x < innerWidth - half &&
+      y > 40 &&
+      y < innerHeight - 78 &&
+      !(y < 102 && (x < 245 + half || x > innerWidth - 270 - half)) &&
+      (kind === "spot" || camera.zoom > 0.93 || spot === activeSpot) &&
+      !taken.some(
+        ([u, v, w]) => Math.abs(x - u) < w + half + 5 && Math.abs(y - v) < 42,
+      );
     marker.hidden = !on;
-    if (on)
-      marker.style.transform = `translate(-50%, -100%) translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    if (on) {
+      taken.push([x, y, half]);
+      marker.style.transform = `translate(-50%,-100%) translate(${x}px,${y}px)`;
+    }
   }
 }
 
@@ -840,11 +930,21 @@ function animate(now) {
     roamMoved = 0;
   } else {
     if (focusGoal) {
-      delta.copy(focusGoal).sub(controls.target).multiplyScalar(0.09);
-      if (delta.lengthSq() < 0.0009) {
-        delta.copy(focusGoal).sub(controls.target);
-        focusGoal = null;
+      const { point, state, zoom } = focusGoal;
+      if (state) {
+        point.x = state.x;
+        point.z = state.z;
       }
+      const ease = 1 - Math.exp(-5 * dt);
+      delta.copy(point).sub(controls.target).multiplyScalar(ease);
+      if (Math.abs(camera.zoom - zoom) > 0.001)
+        setZoom(camera.zoom + (zoom - camera.zoom) * ease);
+      if (
+        !state &&
+        delta.lengthSq() < 0.000001 &&
+        Math.abs(camera.zoom - zoom) < 0.002
+      )
+        focusGoal = null;
       controls.target.add(delta);
       camera.position.add(delta);
       controls.update();
@@ -856,7 +956,21 @@ function animate(now) {
   life?.update(sec);
   const wheel = scene.userData.qlWheel;
   if (wheel) wheel.rotation.z = sec * 0.42;
-  renderer.render(scene, camera);
+  sun.target.position.set(controls.target.x, 0, controls.target.z);
+  sun.position.set(-32, 52, 22).add(sun.target.position);
+  const extent = camera.zoom < 1 ? 54 : 24;
+  if (sun.shadow.camera.right !== extent) {
+    Object.assign(sun.shadow.camera, {
+      left: -extent,
+      right: extent,
+      top: extent,
+      bottom: -extent,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+  }
+  frameCard(dt);
+  scenery(sec, camera, weatherId === "night", roaming ? hero : null);
+  paint(scene, camera);
   updateMarkers();
   updateTownBarks(sec);
   updateRoamPrompt();
@@ -866,13 +980,15 @@ function animate(now) {
 requestAnimationFrame(animate);
 
 addEventListener("resize", () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
+  resizeCamera();
+  measureCard();
+  camera.clearViewOffset();
+  viewOffset.set(0, 0);
   renderer.setSize(innerWidth, innerHeight);
 });
 
 // 验收直达：qinglan.html?interior=qinglanInn、linjiang.html?interior=tingchao 等。
+if (params.get("roam") !== "0") enterRoam();
 const requestedInterior = params.get("interior");
 if (requestedInterior && Object.hasOwn(townInteriors, requestedInterior))
   enterTownInterior(requestedInterior);
-if (params.get("roam") === "1" && !interiorPage.active) enterRoam();

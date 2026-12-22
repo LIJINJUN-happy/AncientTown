@@ -53,7 +53,7 @@ export function roads(scene, hero) {
     if (obj.userData.house) {
       const { x, z, w, d, angle } = obj.userData.house;
       add(x, z, w + 0.13, d + 0.15, angle);
-    } else if (obj.isSprite && obj.scale.y > 2)
+    } else if (obj.userData.trunk)
       add(obj.position.x, obj.position.z, 0.22, 0.22);
   }
   for (const rect of extraBlocks) add(...rect);

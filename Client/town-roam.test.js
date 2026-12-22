@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Scene } from "three";
 import { otherTownById } from "./othertowns.js";
-import { linjiangLandscape, qinglanLandscape } from "./townpages.js";
+import {
+  islandWalk,
+  linjiangLandscape,
+  qinglanLandscape,
+} from "./townpages.js";
 import { createTownRoam } from "./town-roam.js";
 
 function setup(id) {
@@ -79,4 +83,13 @@ test("入镇漫步寻路：穿过南水巷、湖岸和木栈可上落星岛，�
   // 石桥与岛岸连通，能到达岛的南岸落脚处；但岛亭中心本身是障碍。
   assert.equal(map.pass(100.25, 33.5, 0.15), true);
   assert.equal(map.pass(100, 35.8, 0), false);
+});
+
+test("落星岛每块栈板中心都能落脚，木栈模型与步行高度一致", () => {
+  const map = setup("linjiang");
+  for (let i = 0; i < 48; i++) {
+    const { x, z, y } = islandWalk((i + 0.5) / 48);
+    assert.ok(map.pass(x, z, 0.15), `第 ${i + 1} 块木板`);
+    assert.ok(Math.abs(map.groundAt(x, z) - y) < 0.01);
+  }
 });

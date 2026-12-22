@@ -3,7 +3,19 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { addSnowShader } from "./season-material.js";
 let seed = 193;
 export const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// 纯装饰层的增删不应改变后续树木的坐标和通行地图。
+export function withModelSeed(value, build) {
+  const previous = seed;
+  seed = value;
+  try {
+    return build();
+  } finally {
+    seed = previous;
+  }
+}
 const parts = [];
+const roofs = [];
+const lanterns = [];
 export const paint = new T.MeshStandardMaterial({
   vertexColors: true,
   flatShading: true,
@@ -56,6 +68,8 @@ function add(g, c, x, y, z, angle = 0) {
 export function flush(parent, x = 0, y = 0, z = 0) {
   const m = new T.Mesh(mergeGeometries(parts), paint);
   parts.length = 0;
+  if (lanterns.length) m.userData.lanterns = lanterns.splice(0);
+  if (roofs.length) m.userData.roofs = roofs.splice(0);
   m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = true;
   parent.add(m);
@@ -76,6 +90,7 @@ const beam = "#693d2b",
   ink = "#435457",
   edge = "#9ca698";
 export function lantern(x, y, z) {
+  lanterns.push([x,y,z]);
   cone(gold, x, y - 0.24, z, 0.025, 0.24, 0.025);
   cone(red, x, y, z, 0.115, 0.26, 0.115);
   cone(gold, x, y + 0.14, z, 0.08, 0.04, 0.08);
@@ -83,16 +98,22 @@ export function lantern(x, y, z) {
 }
 // Curved tile courses meet at upturned hip ridges.
 // palette 可换瓦色/压脊色：云溪用默认墨瓦，青岚用山青石瓦，临江用青蓝筒瓦。
-export function roof(y, w, d, h, palette = {}) {
+export function roof(y, w, d, h, palette) {
+  roofAt(0, 0, y, w, d, h, palette);
+}
+// 亭子和门楼常和别的陈设合并在同一网格内，瓦面、飞檐和脊饰必须一起对齐柱子。
+export function roofAt(x, z, y, w, d, h, palette = {}) {
+  // 合并后仍保留每座屋顶的局部覆盖范围，含 0.065 的翘脊。
+  roofs.push({ x, z, hw: w / 2 + 0.065, hd: d / 2 + 0.065 });
   const ridge = Math.max(0.04, w - d);
   const tileColor = palette.ink || ink,
     rim = palette.edge || edge,
     drip = palette.drip || "#303e3d";
   function pt(u, v, t) {
     return new T.Vector3(
-      (u * (w * (1 - t) + ridge * t)) / 2,
+      x + (u * (w * (1 - t) + ridge * t)) / 2,
       y + h * t * t + 0.36 * Math.pow(Math.abs(u * v), 5) * (1 - t) ** 3,
-      (v * d * (1 - t)) / 2,
+      z + (v * d * (1 - t)) / 2,
     );
   }
   const coords = [],
@@ -108,7 +129,7 @@ export function roof(y, w, d, h, palette = {}) {
       const p = (a, t) => {
         let v = side ? pt(sign, a, t) : pt(a, sign, t);
         v.tile = [
-          0.02 + 0.96 * ((side ? v.z / d : v.x / w) + 0.5),
+          0.02 + 0.96 * ((side ? (v.z - z) / d : (v.x - x) / w) + 0.5),
           0.02 + t * 0.96,
         ];
         return v;
@@ -146,7 +167,7 @@ export function roof(y, w, d, h, palette = {}) {
   for (let i = 0; i < pos.count; i++)
     tile.attributes.color.setXYZ(i, 0.9, 0.95, 1);
 
-  box(rim, 0, y + h, 0, ridge + 0.32, 0.12, 0.13);
+  box(rim, x, y + h, z, ridge + 0.32, 0.12, 0.13);
 }
 function rod(c, a, b, r) {
   const diff = b.clone().sub(a),

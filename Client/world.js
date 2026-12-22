@@ -16,7 +16,7 @@ import {
 } from "./bark-lines.js";
 import { walking, portraits } from "./walking.js";
 import { revival } from "./revival.js";
-import { buildUpgrades, levelName } from "./upgrades.js";
+import { levelName } from "./upgrades.js";
 import { explorePlaces } from "./worldmap.js";
 import { seasonLook } from "./seasons.js";
 import { seasonWeather } from "./season-weather.js";
@@ -57,7 +57,7 @@ export function world(select, time, follow, app) {
   sun.shadow.normalBias = 0.035;
   sun.shadow.bias = -0.00025;
   scene.add(sun, sky);
-  const town = landscape(scene);
+  const town = landscape(scene, app.levels);
   const paint = inkPass(renderer),
     foliage = grove(scene);
   surfaces(scene);
@@ -205,11 +205,6 @@ export function world(select, time, follow, app) {
     faces[6] = portraits(renderer, [walker.player], 0)[0];
   }
   const develop = revival(scene, town, app.hero);
-  const upgrade = buildUpgrades(scene, {
-    spotX: (i) => spots[i][0],
-    spotZ: (i) => spots[i][2],
-    levels: app.levels,
-  });
   const weatherView = seasonWeather(scene);
   const animals = wildlife(scene, walker.pass);
   const nocturnal = nightWildlife(scene, camera);
@@ -450,7 +445,7 @@ export function world(select, time, follow, app) {
     );
     walker.update(now / 1000);
     develop(t);
-    upgrade(app.levels?.());
+    town.upgrade(app.levels?.());
     refreshLevelLabels();
     sun.target.position.set(controls.target.x, 0, controls.target.z);
     sun.position.set(-16, 26, 11).add(sun.target.position);
@@ -509,7 +504,7 @@ export function world(select, time, follow, app) {
     locals.update(dt, ambientTime, hour.clock);
     if (visiting >= hour.pop) follow(0);
     if (visiting !== -1) followStep();
-    foliage.update(light, look);
+    foliage.update(light, look, camera);
     const quality = innerWidth < 760 ? 0.5 : innerWidth < 1100 ? 0.78 : 1;
     const sceneryLook =
       rainState.amount > 0

@@ -275,6 +275,69 @@ export function buildQinglanQinglouInterior() {
     border: "#bd965b",
     seal: false,
   });
+  // 戏台后挂绛纱帷幔，避开台口和歌者。
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const x = -4.28 + side * (1.64 + i * 0.099);
+      addBox(
+        shell,
+        i % 2 ? p.red : p.redDark,
+        0.114,
+        3.3,
+        0.125,
+        x,
+        2.21,
+        -4.66 + (i % 2) * 0.071,
+      );
+      addBox(
+        shell,
+        p.brass,
+        0.116,
+        0.045,
+        0.13,
+        x,
+        0.68,
+        -4.65 + (i % 2) * 0.071,
+      );
+    }
+    for (let i = 0; i < 9; i++) {
+      const x = -4.28 + side * (i + 0.5) * 0.19;
+      const h = 0.31 + 0.4 * Math.sin(i * 0.352);
+      addBox(
+        shell,
+        i % 2 ? p.redDark : p.red,
+        0.196,
+        h,
+        0.185,
+        x,
+        3.91 - h * 0.5,
+        -4.57,
+      );
+      addBox(shell, p.gold, 0.2, 0.036, 0.19, x, 3.91 - h, -4.57);
+    }
+  }
+  // 靠墙陈设的三扇花鸟屏。
+  for (let i = 0; i < 3; i++) {
+    const x = 1.12 + i * 1.28;
+    addBox(shell, p.woodDark, 1.26, 2.33, 0.13, x, 1.23, -4.65);
+    addBox(shell, p.paper, 1.11, 1.99, 0.1, x, 1.29, -4.554);
+    const art = viewTexture("lotus");
+    if (art) {
+      art.repeat.x = 1 / 3;
+      art.offset.x = i / 3;
+      addPlane(
+        shell,
+        new T.MeshStandardMaterial({ map: art }),
+        1.04,
+        1.89,
+        x,
+        1.29,
+        -4.498,
+      );
+    }
+    addBox(shell, p.brass, 1.25, 0.042, 0.15, x, 2.31, -4.64);
+  }
+  addPottedPlant(shell, p, 5.84, -4.11, 1.48, p.red);
   // 一层茶桌与花架。
   addRoundTeaTable(shell, p, -4.72, 0.44, 0.82);
   addRoundTeaTable(shell, p, -1.95, 0.62, 0.8);
@@ -2636,6 +2699,41 @@ export function buildLinjiangLanternShopInterior() {
     [3.45, 2.8, -3.74, 0.44, 0xffcf8d],
   ])
     addHangingLamp(shell, p, x, y, z, s, color);
+  // 成品船灯：两层木架、翘起的船头、纸舱与灯芯。
+  for (const x of [1.05, 4.66]) {
+    for (const z of [-1.47, -0.73])
+      addBox(shell, p.woodDark, 0.09, 1.98, 0.09, x, 0.99, z);
+  }
+  const paperColors = [0xe67c45, 0xffcb70, 0xd85a3c].map((color) =>
+    mat(color, { emissive: color, emissiveIntensity: 0.32 }),
+  );
+  for (let row = 0; row < 2; row++) {
+    const y = 0.62 + row * 1.02;
+    addBox(shell, p.wood, 3.84, 0.097, 0.96, 2.85, y, -1.1);
+    addBox(shell, p.gold, 3.79, 0.033, 0.047, 2.85, y, -0.607);
+    for (let col = 0; col < 3; col++) {
+      const x = 1.63 + col * 1.21;
+      const shade = paperColors[(row + col) % 3];
+      addBox(shell, p.woodDark, 0.85, 0.12, 0.35, x, y + 0.115, -1.1);
+      for (const side of [-1, 1])
+        addBox(
+          shell,
+          p.wood,
+          0.24,
+          0.12,
+          0.34,
+          x + side * 0.436,
+          y + 0.177,
+          -1.1,
+        ).rotation.z = side * 0.54;
+      addBox(shell, shade, 0.43, 0.36, 0.29, x, y + 0.35, -1.1);
+      addBox(shell, p.woodDark, 0.56, 0.043, 0.36, x, y + 0.55, -1.1);
+      for (const u of [-0.19, 0, 0.19])
+        addBox(shell, p.brass, 0.022, 0.36, 0.025, x + u, y + 0.35, -0.949);
+      addSphere(shell, p.gold, x, y + 0.616, -1.1, 0.055, 0.065, 0.055, false);
+    }
+  }
+  addPottedPlant(shell, p, 6.31, 3.92, 1.08, p.gold);
   // 船灯架与工作台。
   addBox(shell, p.woodDark, 3.0, 0.77, 1.0, -1.95, 0.42, -0.45);
   addBox(shell, p.wood, 3.16, 0.11, 1.1, -1.95, 0.85, -0.45);

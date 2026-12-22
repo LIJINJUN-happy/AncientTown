@@ -1,17 +1,38 @@
-import { box, cone, rock, flush, lantern, roof } from "./models.js";
+import { box, cone, flush, lantern, roof, roofAt } from "./models.js";
 
 // 云溪镇仍是粉墙黛瓦的江南水乡；两座新镇各有自己的做法：
 // 青岚镇是山居石木楼（石基、木楼、晒台、陡坡石瓦、望楼），
 // 临江镇是临湖商埠（马头墙、排门花窗、彩布雨棚、朱栏听潮楼）。
 // 这里只写外观；house 数据由各函数写回 mesh.userData.house，供 roads.js / 烤图同一套收集。
 
-const GLOW = "#f7be6d";
+const GLOW = "#f8c576";
 
 function windowAt(x, y, z, out, w, h, frame, glow = GLOW) {
   box(frame, x, y, z, w, h, 0.08);
   box(glow, x, y, z + out * 0.047, w * 0.78, h * 0.75, 0.032);
   box(frame, x, y, z + out * 0.068, 0.045, h * 0.86, 0.045);
   box(frame, x, y, z + out * 0.069, w * 0.84, 0.035, 0.045);
+  for (const side of [-1, 1]) {
+    box(
+      frame,
+      x + side * w * 0.245,
+      y,
+      z + out * 0.066,
+      0.023,
+      h * 0.79,
+      0.036,
+    );
+    box(
+      frame,
+      x,
+      y + side * h * 0.235,
+      z + out * 0.068,
+      w * 0.82,
+      0.018,
+      0.035,
+    );
+  }
+  box("#986f4b", x, y - h * 0.52, z + out * 0.055, w + 0.073, 0.045, 0.124);
 }
 
 function mountPalette() {
@@ -19,6 +40,69 @@ function mountPalette() {
 }
 function waterPalette() {
   return { ink: "#2d4959", edge: "#d0c6ab", drip: "#203541" };
+}
+
+// 檐下逐间出挑，梁头包铜，门边的坛罐压在石基上。
+function shopFront(w, d, top, mountain) {
+  const frame = mountain ? "#644734" : "#744331";
+  for (const side of [-1, 1]) {
+    for (let i = -4; i <= 4; i++) {
+      const x = i * w * 0.108,
+        z = side * (d / 2 + 0.18);
+      box(frame, x, top - 0.065, z, 0.068, 0.087, 0.45);
+      box("#d4aa69", x, top - 0.065, z + side * 0.226, 0.055, 0.056, 0.013);
+    }
+    box(frame, 0, top - 0.113, side * (d / 2 + 0.069), w + 0.13, 0.115, 0.108);
+    for (const end of [-1, 1]) {
+      const x = end * (w / 2 - 0.14);
+      box("#644130", x, top - 0.22, side * (d / 2 + 0.072), 0.095, 0.18, 0.094);
+      box("#a97447", x, top - 0.147, side * (d / 2 + 0.16), 0.225, 0.082, 0.22);
+    }
+  }
+  const x = w * 0.322,
+    z = d / 2 + 0.33;
+  for (let i = 0; i < 2; i++) {
+    const u = x - i * 0.339,
+      scale = i ? 0.73 : 1;
+    const body = mountain ? "#985535" : "#487570";
+    cone(body, u, 0.17 * scale, z, 0.123 * scale, 0.36 * scale, 0.213 * scale);
+    cone(
+      body,
+      u,
+      0.386 * scale,
+      z,
+      0.214 * scale,
+      0.104 * scale,
+      0.124 * scale,
+    );
+    cone(
+      "#533822",
+      u,
+      0.445 * scale,
+      z,
+      0.142 * scale,
+      0.046 * scale,
+      0.142 * scale,
+    );
+    cone(
+      i ? "#622f26" : "#c59a56",
+      u,
+      0.482 * scale,
+      z,
+      0.135 * scale,
+      0.036 * scale,
+      0.084 * scale,
+    );
+    cone(
+      "#c69454",
+      u,
+      0.261 * scale,
+      z,
+      0.193 * scale,
+      0.025 * scale,
+      0.195 * scale,
+    );
+  }
 }
 
 // ── 青岚镇：山居石木楼 ───────────────────────────────────────────────────────
@@ -216,14 +300,14 @@ export function mountainHouse(
   }
 
   box(beam, 0, top + 0.02, 0, w + 0.05, 0.1, d + 0.05);
+  shopFront(w, d, top, true);
   roof(top, w + 0.82, d + 0.92, 1.06, pal);
   // 后坡石烟囱与炊烟。
   box(stoneDark, w * 0.27, top + 0.65, -d * 0.16, 0.27, 0.85, 0.32);
   box("#77736a", w * 0.27, top + 1.1, -d * 0.16, 0.37, 0.07, 0.42);
-  rock("#c4c9bf", w * 0.29, top + 1.42, -d * 0.18, 0.1, 0.13, 0.1);
-  rock("#d2d5cc", w * 0.33, top + 1.66, -d * 0.2, 0.075, 0.1, 0.075);
-  lantern(-w * 0.34, top - 0.03, d / 2 + 0.4);
-  lantern(w * 0.34, top - 0.03, d / 2 + 0.4);
+  box("#50483b", w * 0.27, top + 1.14, -d * 0.16, 0.22, 0.025, 0.23);
+  lantern(-w * 0.34, top - 0.29, d / 2 + 0.36);
+  lantern(w * 0.34, top - 0.29, d / 2 + 0.36);
 
   // 青岚驿的望楼：四柱木楼 + 自己的小屋顶，站远也认得出。
   if (opts.watch) {
@@ -348,6 +432,11 @@ export function waterHouse(
         0.56,
       );
     box(accent, 0, ay - 0.075, d / 2 + 0.53, w * 0.82, 0.1, 0.045);
+    for (let i = 0; i < 11; i++) {
+      const x = (i - 5) * w * 0.074;
+      box(accent, x, ay - 0.133, d / 2 + 0.54, w * 0.072, 0.11, 0.05);
+      box("#edd29c", x, ay - 0.172, d / 2 + 0.569, w * 0.07, 0.021, 0.012);
+    }
     for (const sx of [-1, 1])
       box(woodDark, sx * w * 0.37, ay / 2, d / 2 + 0.5, 0.055, ay, 0.055);
   }
@@ -403,6 +492,7 @@ export function waterHouse(
     top = y0 + h1;
   }
   box(woodDark, 0, top + 0.02, 0, w + 0.06, 0.1, d + 0.06);
+  shopFront(w, d, top, false);
   roof(top, w + 0.92, d + 0.86, 1.0, pal);
 
   // 徽式马头墙：三级白墙挑出屋面，压深青瓦帽。这是临江镇最醒目的轮廓。
@@ -421,8 +511,8 @@ export function waterHouse(
       box(pal.ink, gx + sx * 0.1, gtop + 0.1, zc, 0.14, 0.07, len + 0.12);
     }
   }
-  lantern(-w * 0.32, top - 0.08, d / 2 + 0.38);
-  lantern(w * 0.32, top - 0.08, d / 2 + 0.38);
+  lantern(-w * 0.32, top - 0.39, d / 2 + 0.61);
+  lantern(w * 0.32, top - 0.39, d / 2 + 0.61);
 
   const m = flush(parent, x, 0, z);
   m.userData.house = { x, z, w, d, angle, floors };
@@ -455,8 +545,8 @@ export function waterTower(parent, x, z, w = 4.0, d = 2.6, angle = 0) {
     windowAt(sx * w * 0.3, y + 0.7, d / 2 + 0.025, 1, w * 0.21, 0.62, wood);
     windowAt(sx * w * 0.26, y + 0.72, -d / 2 - 0.025, -1, w * 0.19, 0.58, wood);
   }
-  lantern(-w / 2 + 0.35, y + 1.44, d / 2 + 0.32);
-  lantern(w / 2 - 0.35, y + 1.44, d / 2 + 0.32);
+  lantern(-w / 2 + 0.35, y + 1.03, d / 2 + 0.32);
+  lantern(w / 2 - 0.35, y + 1.03, d / 2 + 0.32);
   let top = y + 1.32;
   roof(top, w + 0.98, d + 0.98, 0.55, pal);
   y = top + 0.55;
@@ -595,7 +685,7 @@ export function styledArch(parent, a) {
     }
     box("#5e412f", a.x, 2.47, a.z, a.span + 0.55, 0.2, 0.3);
     box("#493126", a.x, 2.72, a.z, a.span + 0.23, 0.16, 0.24);
-    roof(2.86, a.span + 0.95, 0.86, 0.45, pal);
+    roofAt(a.x, a.z, 2.86, a.span + 0.95, 0.86, 0.45, pal);
     for (const s of [-1, 1])
       for (let i = 0; i < 3; i++)
         box(
@@ -618,7 +708,7 @@ export function styledArch(parent, a) {
     }
     box("#2f6a70", a.x, 2.33, a.z, a.span + 0.36, 0.17, 0.28);
     box("#d9af65", a.x, 2.6, a.z, a.span + 0.5, 0.09, 0.3);
-    roof(2.76, a.span + 1.05, 0.95, 0.44, pal);
+    roofAt(a.x, a.z, 2.76, a.span + 1.05, 0.95, 0.44, pal);
     lantern(a.x - 0.58, 2.22, a.z + 0.08);
     lantern(a.x + 0.58, 2.22, a.z + 0.08);
   } else {

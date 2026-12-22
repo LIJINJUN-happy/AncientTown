@@ -2,7 +2,17 @@ import { districts } from "./districts.js";
 import { outskirts } from "./outskirts.js";
 import { hinterland } from "./hinterland.js";
 import { crossings } from "./worldmap.js";
-import { box, cone, rock, house, rand, flush, lantern } from "./models.js";
+import {
+  box,
+  cone,
+  rock,
+  house,
+  rand,
+  flush,
+  lantern,
+  withModelSeed,
+} from "./models.js";
+import { buildUpgrades } from "./upgrades.js";
 export const spots = [
   [-10, 1, -2],
   [4, 4, -1],
@@ -12,7 +22,7 @@ export const spots = [
   [-6, 2, 9],
   ...districts.map((d) => d.at),
 ];
-export function landscape(scene) {
+export function landscape(scene, levels) {
   for (const s of [-1, 1]) {
     box("#a4b780", 0, -0.55, 4 + s * 80, 300, 1, 154);
     box("#928872", 0, -0.56, 4 + s * 3.1, 300, 1.05, 0.34);
@@ -158,15 +168,24 @@ export function landscape(scene) {
     [-10, -6.4, 3.2, 2, 2],
     [4, 10, 3.1, 2, 1, 3.14],
   ];
+  // 北街每户只隔 4.3，保留轻微错落，避免相邻翘角交叉。
   for (let i = -4; i <= 4; i++)
     buildings.push(
-      [i * 4.3, -10 - rand(), 3, 2, i % 3 ? 1 : 2, rand() * 0.5 - 0.25],
+      [i * 4.3, -10 - rand(), 3, 2, i % 3 ? 1 : 2, rand() * 0.08 - 0.04],
       [i * 4.3, 14, 3, 2, 1, 3.1],
     );
   for (const args of buildings) house(scene, ...args);
   outskirts(scene);
   hinterland(scene);
-  return { crops, bridge: span[1], stalls };
+  // 种树前先建齐各级屋檐，避免修缮时树木需要挪位。未解锁的层仍然隐藏。
+  const upgrade = withModelSeed(193, () =>
+    buildUpgrades(scene, {
+      spotX: (i) => spots[i][0],
+      spotZ: (i) => spots[i][2],
+      levels,
+    }),
+  );
+  return { crops, bridge: span[1], stalls, upgrade };
 }
 export function boat(scene) {
   box("#754123", 0, 0, 0, 2.6, 0.24, 0.86);

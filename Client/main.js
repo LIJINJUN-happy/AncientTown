@@ -334,15 +334,15 @@ function renderPanel() {
   if (tab === "houses") {
     heading = "云溪新去处";
     content =
-      "<p>这些是新添的可入屋之所：每处都有主理和会走动的伙计；点招牌或人物名牌都能说话。点「入屋」便进去坐坐。</p>" +
-      YUNXI_NEW_INTERIORS.map(
-        (room) =>
-          btn(
-            "enter-house:" + room.id,
-            room.name + "　·　" + room.subtitle + icon("ChevronRight"),
-            "",
-            "row",
-          ) + `<p>${room.footNote}</p>`,
+      "<p>点选招牌入屋，点人物名牌交谈。</p>" +
+      YUNXI_NEW_INTERIORS.map((room) =>
+        btn(
+          "enter-house:" + room.id,
+          `<span class="seal" style="background:${room.accent || "var(--green)"}">${room.seal}</span>
+         <span><b>${room.name}</b><small>${room.keeper} · ${room.subtitle}</small></span>${icon("ChevronRight")}`,
+          "",
+          "row room-entry",
+        ),
       ).join("");
   }
   if (tab === "help") {

@@ -78,7 +78,7 @@ function sceneColliders() {
     if (obj.userData.house) {
       const { x, z, w, d, angle } = obj.userData.house;
       add(x, z, w + 0.13, d + 0.15, angle);
-    } else if (obj.isSprite && obj.scale.y > 2) {
+    } else if (obj.userData.trunk) {
       add(obj.position.x, obj.position.z, 0.22, 0.22);
     }
   }
@@ -103,7 +103,7 @@ function sceneColliders() {
 
 const map = {
   id: "yunxi",
-  version: 3,
+  version: 4,
   source:
     "Client/land.js landscape + Client/garden.js grove + Client/roads.js colliders",
   bounds: limits,
@@ -157,6 +157,11 @@ const probes = [];
 const rand = seededRandom(20261222);
 const special = [
   [5.15, 6.74],
+  // 临街树木移栽前后的树干中心，防止留下看不见的碰撞。
+  [-2, -1],
+  [-1.28, -1],
+  [1.7, -5],
+  [1.28, -5],
   [0, 4],
   [0, 2.2],
   [0, 5.8],

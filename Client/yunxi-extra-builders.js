@@ -162,20 +162,62 @@ export function buildYunxiHotSpringInterior() {
   }
   addBox(shell, p.wood, 1.14, 0.13, 0.4, -3.1, 0.12, -2.92);
   addBox(shell, p.woodLight, 1.2, 0.045, 0.44, -3.1, 0.2, -2.92);
-  const steamMat = new T.MeshBasicMaterial({
-    color: 0xf5efe3,
-    transparent: true,
-    opacity: 0.23,
-    depthWrite: false,
+  // 池面上方的水汽随热气上浮、散开，不在汤池里摆固定的白球。
+  const haze = canvasTexture(128, 128, (c) => {
+    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "#fffdf0");
+    g.addColorStop(0.55, "#fffdf067");
+    g.addColorStop(1, "#fffdf000");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 128, 128);
   });
-  for (const [x, y, z, sx, sy, sz] of [
-    [-5.25, 0.84, -3.6, 0.25, 0.41, 0.22],
-    [-4.55, 1.03, -3.45, 0.34, 0.52, 0.26],
-    [-3.84, 0.9, -3.72, 0.29, 0.46, 0.22],
-    [-4.1, 1.36, -3.55, 0.22, 0.38, 0.2],
-  ]) {
-    addSphere(shell, steamMat, x, y, z, sx, sy, sz, false);
+  const steam = Array.from({ length: 14 }, (_, i) => {
+    const puff = new T.Sprite(
+      new T.SpriteMaterial({ map: haze, transparent: true, depthWrite: false }),
+    );
+    puff.position.set(-5.91 + (i % 7) * 0.46, 0.46, -3.76 + (i % 2) * 0.28);
+    shell.add(puff);
+    return puff;
+  });
+  // 右侧是备汤的药柜，伙计绕着中厅巡看。
+  addBox(shell, p.woodDark, 3.8, 1.14, 0.66, 2.75, 0.62, -4.68);
+  addBox(shell, p.woodLight, 3.98, 0.092, 0.75, 2.75, 1.21, -4.68);
+  for (let i = 0; i < 6; i++) {
+    const x = 1.235 + i * 0.605;
+    for (let j = 0; j < 3; j++) {
+      const y = 0.276 + j * 0.332;
+      addBox(shell, p.wood, 0.568, 0.302, 0.049, x, y, -4.323);
+      addSphere(shell, p.brass, x, y, -4.27, 0.051, 0.04, 0.04, false);
+    }
+    addCurio(
+      shell,
+      p,
+      x,
+      1.27,
+      -4.61,
+      "jar",
+      0.96 + (i % 3) * 0.22,
+      [p.jarBlue, p.jarBrown, p.celadon][i % 3],
+    );
   }
+  for (let i = 0; i < 4; i++) {
+    const x = -1.94 + i * 0.43;
+    addBox(shell, p.woodDark, 0.43, 2.22, 0.08, x, 1.16, -3.97);
+    addBox(
+      shell,
+      i % 2 ? p.green : p.greenLight,
+      0.385,
+      1.97,
+      0.095,
+      x,
+      1.2,
+      -3.97,
+    );
+    addBox(shell, p.gold, 0.36, 0.027, 0.108, x, 2.06, -3.97);
+  }
+  addPottedPlant(shell, p, 5.65, -4, 1.44, p.paper);
+  addPottedPlant(shell, p, -6.84, 3.8, 1.25, p.gold);
+  addRoundTeaTable(shell, p, -3.35, 0.51, 1.04);
   // 池边木牌、木桶与搭在架上的麻布巾。
   addBox(shell, p.woodDark, 0.07, 1.05, 0.07, -6.3, 0.6, -3.1);
   addBox(shell, p.paperLight, 0.34, 0.46, 0.06, -6.3, 0.95, -3.04);
@@ -238,7 +280,23 @@ export function buildYunxiHotSpringInterior() {
     ],
   });
   const actors = [owner, helper];
-  return { scene, camera, actors, update: makeExtraActors(actors) };
+  const animateActors = makeExtraActors(actors);
+  return {
+    scene,
+    camera,
+    actors,
+    update(time, talking) {
+      animateActors(time, talking);
+      steam.forEach((puff, i) => {
+        const t = (time * 0.4 + i * 0.383) % 1;
+        puff.position.y = 0.43 + t * 1.46;
+        puff.position.x =
+          -5.91 + (i % 7) * 0.46 + t * 0.16 * Math.sin(time + i);
+        puff.material.opacity = 0.37 * Math.sin(Math.PI * t);
+        puff.scale.set(0.47 + 0.55 * t, 0.52 + 1.06 * t, 1);
+      });
+    },
+  };
 }
 
 function addTextileLabel(parent, text, x, y, z) {

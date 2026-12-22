@@ -113,14 +113,14 @@ Enter 就是接管**：`epoch+1, last_seq=0`，旧会话立即失效；最后成
   `presence.go` 是跨进程位置存储；`directory.go` 只读 actor 的账号/存档最小视图。
 - 地图 `Server/src/movement/mapdata/yunxi.json` 由
   `node test/movement/bake_map.mjs` 从 `Client/land.js`、`garden.js`、`roads.js` 的真实场景生成：
-  439 个建筑/树/内置障碍盒、5 个开市后的摊位、河道缺口与码头区域、`walk=3.05`、
-  `run=5.8`、`max_substep=0.095`、`max_elapsed_ms=100`。地图 `version=3`，
+  359 个建筑/树/内置障碍盒、5 个开市后的摊位、河道缺口与码头区域、`walk=3.05`、
+  `run=5.8`、`max_substep=0.095`、`max_elapsed_ms=100`。地图 `version=4`，
   边界为 `west=-62, east=62, north=-58, south=52`（与 `Client/worldmap.js` 的 `limits` 一致）；
   跨河桥缺口 `crossings_abs_x=[13,26]`，`waters=[]`——青岚镇、临江镇已拆成独立页面，
   云溪这张地图不再包含它们和落星湖。
   禁止手改该生成文件。
 - `test/movement/map_parity.json` 是脚本从 `Client/roads.js roads(scene,hero).pass()` 得到的
-  golden 探针（448 点 × 4 个任务阶段）。`src/movement` 的测试逐点对照 Go 规则，防止两边漂移。
+  golden 探针（452 点 × 4 个任务阶段，含临街树木移栽前后的位置）。`src/movement` 的测试逐点对照 Go 规则，防止两边漂移。
   客户端以后改场景或碰撞后必须重新运行脚本并跑测试。
 - 云溪县衙、北衙街与南市新街的房屋仍通过 `house().userData.house` 收集；旧固定碰撞块、县衙院墙与
   云溪两座牌坊柱统一由 `Client/worldmap.js` 的 `extraBlocks` 提供，`roads.js` 与 `bake_map.mjs`
