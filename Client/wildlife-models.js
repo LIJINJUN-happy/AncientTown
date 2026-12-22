@@ -188,6 +188,141 @@ export function createDogModel(spec) {
   return root;
 }
 
+export const CAT_COATS = [
+  {
+    name: "橘座",
+    role: "wander",
+    species: "cat",
+    home: [1.6, 8.33],
+    roam: 3.4,
+    speed: 0.5,
+    coat: "#c88745",
+    belly: "#f5dfb9",
+    accent: "#8f522a",
+    stripe: "#9f612e",
+    ears: "perk",
+    facing: Math.PI / 2,
+    scale: 0.66,
+  },
+  {
+    name: "乌梅",
+    role: "wander",
+    species: "cat",
+    home: [7.4, 8.75],
+    roam: 3.1,
+    speed: 0.57,
+    coat: "#2e2c30",
+    belly: "#f2eadb",
+    accent: "#19181c",
+    ears: "perk",
+    facing: -Math.PI / 2,
+    scale: 0.62,
+  },
+];
+
+/** 流浪猫：尖耳、长尾、软肉垫，橘座有虎斑，乌梅是踏雪奶牛猫。 */
+export function createCatModel(spec) {
+  const root = new T.Group();
+  root.name = spec.name;
+  root.scale.setScalar(spec.scale);
+  const body = new T.Group();
+  root.add(body);
+  add(body, unitSphere, spec.coat, [0, 0.33, -0.02], [0.155, 0.135, 0.29]);
+  add(body, unitSphere, spec.belly, [0, 0.315, 0.16], [0.115, 0.11, 0.15]);
+  if (spec.stripe) {
+    for (const [z, w] of [
+      [-0.14, 0.095],
+      [-0.045, 0.12],
+      [0.055, 0.1],
+    ])
+      add(body, unitSphere, spec.stripe, [0, 0.435, z], [w, 0.024, 0.038]);
+  }
+
+  const head = new T.Group();
+  head.position.set(0, 0.445, 0.235);
+  body.add(head);
+  add(head, unitSphere, spec.coat, [0, 0.06, 0.08], [0.15, 0.135, 0.14]);
+  for (const side of [-1, 1]) {
+    add(
+      head,
+      unitSphere,
+      spec.belly,
+      [side * 0.05, 0.005, 0.195],
+      [0.064, 0.05, 0.06],
+    );
+    add(
+      head,
+      unitSphere,
+      "#2b2a22",
+      [side * 0.078, 0.09, 0.185],
+      [0.026, 0.032, 0.022],
+    );
+    add(
+      head,
+      unitCone,
+      spec.accent,
+      [side * 0.099, 0.215, 0.075],
+      [0.073, 0.165, 0.068],
+      [0, 0, -side * 0.2],
+    );
+    add(
+      head,
+      unitSphere,
+      "#d79b92",
+      [side * 0.101, 0.2, 0.127],
+      [0.032, 0.085, 0.023],
+      [0, 0, -side * 0.2],
+    );
+  }
+  add(head, unitSphere, "#cc9189", [0, 0.045, 0.248], [0.025, 0.019, 0.02]);
+  if (spec.stripe)
+    for (const x of [-0.08, 0, 0.08])
+      add(
+        head,
+        unitSphere,
+        spec.stripe,
+        [x, 0.172, 0.095],
+        [0.023, 0.016, 0.075],
+      );
+
+  const legs = [];
+  for (const [x, z] of [
+    [-0.095, 0.18],
+    [0.095, 0.18],
+    [-0.095, -0.2],
+    [0.095, -0.2],
+  ]) {
+    const leg = new T.Group();
+    leg.position.set(x, 0.24, z);
+    add(leg, unitCylinder, spec.coat, [0, -0.095, 0], [0.035, 0.19, 0.035]);
+    add(leg, unitSphere, spec.belly, [0, -0.205, 0.025], [0.05, 0.033, 0.065]);
+    body.add(leg);
+    legs.push(leg);
+  }
+
+  const tail = new T.Group();
+  tail.position.set(0, 0.37, -0.28);
+  const tailCurve = new T.CatmullRomCurve3([
+    new T.Vector3(0, 0, 0),
+    new T.Vector3(0, 0.11, -0.07),
+    new T.Vector3(0, 0.27, -0.055),
+    new T.Vector3(0, 0.4, 0.025),
+  ]);
+  add(
+    tail,
+    new T.TubeGeometry(tailCurve, 10, 0.033, 5, false),
+    spec.coat,
+    [0, 0, 0],
+    [1, 1, 1],
+  );
+  add(tail, unitSphere, spec.accent, [0, 0.405, 0.027], [0.043, 0.05, 0.043]);
+  body.add(tail);
+
+  root.userData.parts = { body, head, legs, tail };
+  root.userData.cat = spec;
+  return root;
+}
+
 // 天空里的鸟以单位翼展为 1 建模，根节点缩放决定它是小鸟、大雁还是老鹰。
 function wingGeometry(kind, sign) {
   const shape = {

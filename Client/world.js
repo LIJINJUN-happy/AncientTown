@@ -5,16 +5,19 @@ import { surfaces } from "./surfaces.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { landscape, boat, spots } from "./land.js";
-import { resident, walk, detailLevel, newcomers, pose } from "./villagers.js";
+import { resident, detailLevel } from "./villagers.js";
+import { crowdWanderers, localWanderers } from "./ambient-crowd.js";
 import { sites } from "./town.js";
 import { walking, portraits } from "./walking.js";
 import { revival } from "./revival.js";
 import { buildUpgrades, levelName } from "./upgrades.js";
-import { finished } from "./journey.js";
-import { crossings, explorePlaces } from "./worldmap.js";
+import { explorePlaces } from "./worldmap.js";
 import { seasonLook } from "./seasons.js";
 import { seasonWeather } from "./season-weather.js";
 import { wildlife } from "./wildlife.js";
+import { villageLife } from "./village-life.js";
+import { houseDoorways } from "./doorways.js";
+import { boatPose } from "./river-boats.js";
 export function world(select, time, follow, app) {
   const root = document.querySelector("#world"),
     scene = new T.Scene(),
@@ -196,6 +199,11 @@ export function world(select, time, follow, app) {
   });
   const weatherView = seasonWeather(scene);
   const animals = wildlife(scene, walker.pass);
+  const doors = houseDoorways(scene, walker.pass);
+  const routing = { routeFrom: walker.routeFrom, doors };
+  const village = villageLife(scene, walker.pass, Math.random, routing);
+  const crowd = crowdWanderers(people, walker.pass, Math.random, routing);
+  const locals = localWanderers(townsfolk, walker.pass);
   const move = navigation(
     camera,
     controls,
@@ -261,7 +269,6 @@ export function world(select, time, follow, app) {
     }
   }
   refreshLevelLabels();
-  let marketTime = null;
   let t = 0,
     ambientTime = 0,
     last = performance.now();
@@ -334,29 +341,23 @@ export function world(select, time, follow, app) {
     }
     waves.instanceMatrix.needsUpdate = true;
     boats.forEach((m, i) => {
-      let x = ((t * 0.65 + 37 + i * 27) % 124) - 62;
-      m.position.set(x, -0.22 + 0.03 * Math.sin(t * 3), 3.5 + i * 0.58);
-      m.visible =
-        Math.abs(x) > 2 &&
-        crossings.every((c) => Math.abs(Math.abs(x) - c) > 2);
+      const pose = boatPose(t, i);
+      m.position.set(pose.x, pose.y, pose.z);
+      m.rotation.y = pose.yaw;
     });
-    if (marketTime === null && finished(app.hero, "open")) marketTime = t;
+    for (let i = 0; i < 6; i++) people[i].visible = i < hour.pop;
+    crowd.update(dt, ambientTime, hour.pop);
     people.forEach((m, i) => {
-      m.visible = i < hour.pop;
-      if (m.visible) {
-        detailLevel(
-          m,
-          i,
-          visiting !== -1
-            ? i !== visiting
-            : (innerHeight * camera.zoom) / (2 * camera.top) < 75,
-        );
-        if (i >= 6 && i <= 8 && marketTime !== null)
-          newcomers(m, i, t - marketTime);
-        else if (i >= 6) walk(m, i, t, finished(app.hero, "repair"));
-      }
+      if (!m.visible) return;
+      detailLevel(
+        m,
+        i,
+        visiting !== -1
+          ? i !== visiting
+          : (innerHeight * camera.zoom) / (2 * camera.top) < 75,
+      );
     });
-    townsfolk.forEach(({ m, kind }) => pose(m, kind, t));
+    locals.update(dt, ambientTime);
     if (visiting >= hour.pop) follow(0);
     if (visiting !== -1) followStep();
     foliage.update(light, look);
@@ -369,6 +370,7 @@ export function world(select, time, follow, app) {
       innerWidth < 760 ? 0.5 : innerWidth < 1100 ? 0.78 : 1,
     );
     animals.update(dt, ambientTime, look, camera, app.hero, hour.clock);
+    village.update(dt, ambientTime);
     paint(scene, camera, visiting === -1 ? null : portrait);
     labels.forEach((b, i) => {
       p.set(...labelSpots[i]);

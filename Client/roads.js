@@ -121,17 +121,17 @@ export function roads(scene, hero) {
   }
   // Search the walkable grid up to interaction range, then remove intermediate
   // corners only where the entire straight segment is safe to walk.
-  function route(tx, tz, radius = reach - 0.2) {
-    if (Math.hypot(tx - hero.x, tz - hero.z) <= radius) return [];
+  function routeFrom(sx, sz, tx, tz, radius = reach - 0.2) {
+    if (Math.hypot(tx - sx, tz - sz) <= radius) return [];
     const prev = new Int32Array(width * height).fill(-1),
       queue = [];
     const start =
-      Math.round((hero.x - west) / spacing) +
-      Math.round((hero.z - north) / spacing) * width;
+      Math.round((sx - west) / spacing) +
+      Math.round((sz - north) / spacing) * width;
     for (let dz = -1; dz <= 1; dz++)
       for (let dx = -1; dx <= 1; dx++) {
         const i = start + dx + dz * width;
-        if (i >= 0 && i < prev.length && segment(hero.x, hero.z, ...point(i))) {
+        if (i >= 0 && i < prev.length && segment(sx, sz, ...point(i))) {
           prev[i] = i;
           queue.push(i);
         }
@@ -148,8 +148,8 @@ export function roads(scene, hero) {
           k = prev[k];
         }
         path.reverse();
-        let u = hero.x,
-          v = hero.z;
+        let u = sx,
+          v = sz;
         const out = [];
         for (let a = 0; a < path.length;) {
           let b = a;
@@ -170,5 +170,11 @@ export function roads(scene, hero) {
     }
     return null;
   }
-  return { move, pass, route };
+  return {
+    move,
+    pass,
+    route: (tx, tz, radius = reach - 0.2) =>
+      routeFrom(hero.x, hero.z, tx, tz, radius),
+    routeFrom,
+  };
 }

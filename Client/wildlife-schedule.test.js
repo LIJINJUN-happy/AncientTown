@@ -6,7 +6,7 @@ import {
   isDaylightHour,
   WILDLIFE_MEANS,
 } from "./wildlife-schedule.js";
-import { DOG_COATS } from "./wildlife-models.js";
+import { CAT_COATS, DOG_COATS } from "./wildlife-models.js";
 
 function seeded(seed) {
   let state = seed >>> 0;
@@ -28,6 +28,25 @@ test("四只狗里三只是街坊流浪狗，元宝固定在杂货铺门口", ()
     assert.ok(dog.scale > 0);
   }
   assert.equal(new Set(DOG_COATS.map((dog) => dog.name)).size, 4);
+});
+
+test("两只流浪猫各有街巷落脚点，不跟狗抢看门的位置", () => {
+  assert.equal(CAT_COATS.length, 2);
+  assert.deepEqual(
+    CAT_COATS.map((cat) => cat.name),
+    ["橘座", "乌梅"],
+  );
+  for (const cat of CAT_COATS) {
+    assert.equal(cat.role, "wander");
+    assert.equal(cat.species, "cat");
+    assert.ok(cat.roam > 2 && cat.speed > 0);
+    assert.ok(cat.home.every(Number.isFinite));
+    assert.ok(
+      !DOG_COATS.some(
+        (dog) => dog.home[0] === cat.home[0] && dog.home[1] === cat.home[1],
+      ),
+    );
+  }
 });
 
 test("偶现等待来自指数分布，不是固定时长", () => {

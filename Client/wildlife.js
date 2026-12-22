@@ -1,6 +1,8 @@
 import * as T from "three";
 import { ground } from "./roads.js";
 import {
+  CAT_COATS,
+  createCatModel,
   createDogModel,
   createFlyingBird,
   DOG_COATS,
@@ -31,7 +33,8 @@ function clearLine(pass, x, z, tx, tz, pad) {
 // 元宝固定守在云溪杂货铺门前，只在原地张望，不占玩家的碰撞也不参与寻路。
 function dogAt(spec, pass, random) {
   const [homeX, homeZ] = spec.home;
-  const model = createDogModel(spec);
+  const model =
+    spec.species === "cat" ? createCatModel(spec) : createDogModel(spec);
   const dog = {
     spec,
     model,
@@ -71,15 +74,16 @@ function chooseDogTarget(dog, pass, random) {
 function animateDog(dog, time) {
   const { body, head, legs, tail } = dog.model.userData.parts;
   const stepping = dog.moving;
+  const cat = dog.spec.species === "cat";
   for (let i = 0; i < legs.length; i++) {
     // 0/3 与 1/2 分别是两组对角腿：小跑时对角同相，另一边反相。
     legs[i].rotation.x =
       Math.sin(dog.stride + (i === 0 || i === 3 ? 0 : Math.PI)) *
-      0.5 *
+      (cat ? 0.3 : 0.5) *
       stepping;
   }
   body.position.y =
-    Math.abs(Math.sin(dog.stride)) * 0.025 * stepping +
+    Math.abs(Math.sin(dog.stride)) * (cat ? 0.014 : 0.025) * stepping +
     Math.sin(time * 1.5 + dog.phase) * 0.008 * (1 - stepping);
   head.rotation.x =
     -0.05 +
@@ -91,8 +95,8 @@ function animateDog(dog, time) {
       (0.2 * (1 - stepping) + 0.08 * stepping) +
     (dog.excite ? Math.sin(time * 2.2 + dog.phase) * 0.05 : 0);
   tail.rotation.z =
-    Math.sin(time * (dog.excite ? 8 : 3.2) + dog.phase) *
-      (dog.excite ? 0.46 : 0.22) +
+    Math.sin(time * (dog.excite ? 8 : cat ? 2.4 : 3.2) + dog.phase) *
+      (dog.excite ? 0.46 : cat ? 0.3 : 0.22) +
     Math.sin(dog.stride) * 0.08 * stepping;
 }
 
@@ -174,7 +178,8 @@ function skyPoint(nx, ny, height, camera, ray, plane, ndc, out) {
  */
 export function wildlife(scene, pass, random = Math.random) {
   const dogs = DOG_COATS.map((spec) => dogAt(spec, pass, random));
-  dogs.forEach((dog) => scene.add(dog.model));
+  const cats = CAT_COATS.map((spec) => dogAt(spec, pass, random));
+  [...dogs, ...cats].forEach((pet) => scene.add(pet.model));
 
   const schedule = createWildlifeSchedule(random);
   const active = new Map();
@@ -283,7 +288,7 @@ export function wildlife(scene, pass, random = Math.random) {
 
   function update(dt, time, look, camera, hero, hour) {
     const safeDt = Math.max(0, Math.min(0.1, dt));
-    for (const dog of dogs) {
+    for (const dog of [...dogs, ...cats]) {
       updateDog(dog, safeDt, time, hero, pass, random);
     }
     const busy = Object.fromEntries([...active.keys()].map((k) => [k, true]));
@@ -343,5 +348,5 @@ export function wildlife(scene, pass, random = Math.random) {
     }
   }
 
-  return { update, dogs, active };
+  return { update, dogs, cats, active };
 }

@@ -273,6 +273,7 @@ export function walking(scene, people, camera, controls, app) {
     },
     // 只读的可行走判断，供小狗等纯表现 NPC 在街道上选择落脚点。
     pass: grid.pass,
+    routeFrom: grid.routeFrom,
     setOutfit,
     travel,
     tapGround,
