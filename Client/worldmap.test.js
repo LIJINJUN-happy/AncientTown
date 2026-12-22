@@ -66,6 +66,19 @@ test("新地标都能走到、能引路，落星湖不可穿行且仍在边界�
       id + " should be the nearby interaction",
     );
   }
+
+  // 青岚镇与临江镇是独立建筑做法，不再复用云溪镇的粉墙黛瓦屋：
+  // 12 栋山居石木楼、9 栋临湖商埠屋、1 座听潮楼、1 座湖畔亭。
+  const built = scene.children.filter((o) => o.userData.style);
+  const count = (style) =>
+    built.filter((o) => o.userData.style === style).length;
+  assert.equal(count("qinglan-mountain"), 12);
+  assert.equal(count("linjiang-water"), 9);
+  assert.equal(count("linjiang-tower"), 1);
+  assert.equal(count("linjiang-pavilion"), 1);
+  for (const o of built)
+    if (o.userData.house)
+      assert.ok(o.userData.house.w > 0 && o.userData.house.d > 0);
 });
 
 test("县衙与牌坊的院墙、门柱挡路，但正门与各镇主街保持可通行", () => {

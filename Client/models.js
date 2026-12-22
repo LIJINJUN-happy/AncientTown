@@ -80,8 +80,12 @@ export function lantern(x, y, z) {
   cone(gold, x, y - 0.14, z, 0.08, 0.04, 0.08);
 }
 // Curved tile courses meet at upturned hip ridges.
-function roof(y, w, d, h) {
+// palette 可换瓦色/压脊色：云溪用默认墨瓦，青岚用山青石瓦，临江用青蓝筒瓦。
+export function roof(y, w, d, h, palette = {}) {
   const ridge = Math.max(0.04, w - d);
+  const tileColor = palette.ink || ink,
+    rim = palette.edge || edge,
+    drip = palette.drip || "#303e3d";
   function pt(u, v, t) {
     return new T.Vector3(
       (u * (w * (1 - t) + ridge * t)) / 2,
@@ -126,21 +130,21 @@ function roof(y, w, d, h) {
         }
         if (j === 0)
           for (let k = 0; k < 5; k++)
-            rod(edge, p(a, k / 5), p(a, (k + 1) / 5), 0.065);
-        rod("#303e3d", p(a, 0), p(b, 0), 0.047);
+            rod(rim, p(a, k / 5), p(a, (k + 1) / 5), 0.065);
+        rod(drip, p(a, 0), p(b, 0), 0.047);
       }
     }
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
   g.computeVertexNormals();
-  add(g, ink, 0, 0, 0);
+  add(g, tileColor, 0, 0, 0);
   const tile = parts.at(-1),
     pos = tile.attributes.position;
   tile.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
   for (let i = 0; i < pos.count; i++)
     tile.attributes.color.setXYZ(i, 0.9, 0.95, 1);
 
-  box(edge, 0, y + h, 0, ridge + 0.32, 0.12, 0.13);
+  box(rim, 0, y + h, 0, ridge + 0.32, 0.12, 0.13);
 }
 function rod(c, a, b, r) {
   const diff = b.clone().sub(a),

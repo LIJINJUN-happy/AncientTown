@@ -1,6 +1,13 @@
 import * as T from "three";
 import { box, cone, rock, house, flush, lantern } from "./models.js";
 import { arches, lake } from "./worldmap.js";
+import {
+  styledArch,
+  mountainHouse,
+  waterHouse,
+  waterTower,
+  waterPavilion,
+} from "./architecture.js";
 
 const STONE = "#cfc5aa",
   STONE_ALT = "#bfb498",
@@ -98,25 +105,6 @@ function houseRow(scene, list) {
   for (const [x, z, w, d, floors, angle, tower] of list)
     house(scene, x, z, w, d, floors, angle || 0, !!tower);
 }
-
-function buildArches(scene) {
-  for (const a of arches) {
-    for (const s of [-1, 1]) {
-      const x = a.x + (s * a.span) / 2;
-      box("#958b77", x, 0.08, a.z, 0.58, 0.3, 0.62);
-      box("#9e432c", x, 1.34, a.z, 0.19, 2.5, 0.19);
-      box("#6f3326", x, 2.58, a.z, 0.46, 0.12, 0.46);
-    }
-    box("#713727", a.x, 2.42, a.z, a.span + 0.6, 0.17, 0.25);
-    box("#9d422b", a.x, 2.85, a.z, a.span + 0.35, 0.2, 0.32);
-    box("#5b6c69", a.x, 3.08, a.z, a.span + 1.08, 0.13, 0.65);
-    for (const s of [-1, 1])
-      box("#7c8d87", a.x + s * (a.span / 2 + 0.5), 3.17, a.z, 0.34, 0.12, 0.78);
-    lantern(a.x, 2.35, a.z + 0.04);
-  }
-  flush(scene);
-}
-
 function buildYamen(scene) {
   // 北衙街与县衙广场。
   road(scene, 0, -28.8, 0, -33.0, 2.4);
@@ -203,7 +191,7 @@ function buildQinglan(scene) {
   road(scene, -82.1, -8.2, -82.1, -0.15, 1.3);
   road(scene, -86, -4.6, -86, -0.15, 1.2);
   flush(scene);
-  houseRow(scene, [
+  const houses = [
     [-104, -20.2, 3.2, 2.0, 1, 0.04],
     [-96, -20.4, 4.2, 2.2, 2, -0.02, true], // 青岚驿：带望楼的风灯客栈
     [-78.6, -20.2, 3.4, 2.0, 1, 0.03],
@@ -216,7 +204,12 @@ function buildQinglan(scene) {
     [-78.6, -27.4, 3.4, 2.0, 1, -0.03],
     [-93.3, -34.3, 3.2, 2.0, 1, 0],
     [-78.8, -34.3, 3.2, 2.0, 2, 0],
-  ]);
+  ];
+  for (const [x, z, w, d, floors, angle, watch] of houses)
+    mountainHouse(scene, x, z, w, d, floors, angle || 0, {
+      watch: !!watch,
+      balcony: floors > 1 || (Math.abs(x) > 70 && Math.abs(x) < 91),
+    });
   // 山货摊与晒场。
   for (const [x, z, color] of [
     [-99.5, -14.75, "#a24d31"],
@@ -240,7 +233,7 @@ function buildLinjiang(scene) {
   road(scene, 101, 8.35, 101, 16, 1.7);
   road(scene, 86, 24.8, 84.4, 26.1, 1.4);
   flush(scene);
-  houseRow(scene, [
+  const houses = [
     [73.6, 13.2, 3.4, 2.0, 1, 0.03],
     [93.0, 13.2, 3.4, 2.0, 1, -0.02],
     [106.2, 13.2, 3.4, 2.0, 2, 0.03],
@@ -251,7 +244,16 @@ function buildLinjiang(scene) {
     [95.8, 21.0, 4.0, 2.6, 2, 0, true], // 听潮楼
     [102.4, 22.0, 3.1, 2.0, 1, 0.03],
     [105.9, 19.9, 3.4, 2.0, 1, 0.02],
-  ]);
+  ];
+  const accents = ["#2e6a70", "#b44732", "#3c5878", "#ae7e3d"];
+  houses.forEach(([x, z, w, d, floors, angle, tower], i) => {
+    if (tower) return waterTower(scene, x, z, w, d, angle || 0);
+    waterHouse(scene, x, z, w, d, floors, angle || 0, {
+      accent: accents[i % accents.length],
+      balcony: floors > 1,
+      awning: i !== 2 && i !== 6,
+    });
+  });
   // 水乡码头：木栈与灯笼。
   for (let i = 0; i < 6; i++)
     box("#9b6a3d", 86 - 1.6, 0.05 + i * 0.02, 20.2 + i * 1.25, 0.18, 0.1, 1.22);
@@ -357,15 +359,8 @@ function buildLake(scene) {
     cone("#a5b26a", x + 0.15, h * 0.38, z + 0.1, 0.08, h * 0.76, 0.02);
     rock("#8f9684", x - 0.25, 0.1, z - 0.2, 0.28, 0.22, 0.3);
   }
-  for (const [x, z] of [[82.2, 28.0]]) {
-    box("#7c3c2b", x - 0.8, 1.02, z, 0.12, 2.05, 0.12);
-    box("#7c3c2b", x + 0.8, 1.02, z, 0.12, 2.05, 0.12);
-    box("#7c3c2b", x, 1.02, z - 0.68, 0.12, 2.05, 0.12);
-    box("#7c3c2b", x, 1.02, z + 0.68, 0.12, 2.05, 0.12);
-    box("#5c6d69", x, 2.25, z, 2.32, 0.15, 2.08);
-    cone("#536560", x, 2.55, z, 0.22, 0.64, 0.05);
-  }
   flush(scene);
+  waterPavilion(scene, 82.2, 28.0);
   // 舟子撑篙：湖心偏南一叶乌篷船。
   box("#6f4329", 0, 0.16, 0, 2.6, 0.22, 0.72);
   box("#8e5832", 0, 0.29, 0, 2.85, 0.1, 0.8);
@@ -513,6 +508,6 @@ export function hinterland(scene) {
   buildLinjiang(scene);
   buildLake(scene);
   buildBackdrop(scene);
-  buildArches(scene);
+  for (const arch of arches) styledArch(scene, arch);
   buildMeadow(scene);
 }

@@ -37,11 +37,11 @@ const oldBlocks = [
 
 // 三座新牌坊与两座旧牌坊。柱子是小而真实的障碍，中间保持可通行。
 export const arches = [
-  { x: 0, z: -30.95, span: 5.2 },
-  { x: 0, z: 35.95, span: 5.2 },
-  { x: -66.8, z: -16, span: 5.4 },
-  { x: 69.8, z: 16, span: 5.4 },
-  { x: -86, z: -36.1, span: 4.2 },
+  { x: 0, z: -30.95, span: 5.2, style: "town" },
+  { x: 0, z: 35.95, span: 5.2, style: "town" },
+  { x: -66.8, z: -16, span: 5.4, style: "mountain" },
+  { x: 69.8, z: 16, span: 5.4, style: "water" },
+  { x: -86, z: -36.1, span: 4.2, style: "mountain" },
 ];
 const archBlocks = arches.flatMap((a) => [
   [a.x - a.span / 2, a.z, 0.36, 0.4],
