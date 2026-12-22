@@ -5,6 +5,8 @@ import { inkPass } from "./ink.js";
 import { indoorActor } from "./interior-actors.js";
 import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
 import { indoorBarkLines } from "./bark-lines.js";
+import { YUNXI_EXTRA_INTERIORS } from "./yunxi-extra-interiors.js";
+import { YUNXI_EXTRA_BUILDERS } from "./yunxi-extra-builders.js";
 import {
   buildGeneralStoreInterior,
   buildGrainShopInterior,
@@ -16,7 +18,7 @@ import {
 // 可进入的室内场景。第一间是西市回春药铺：顾棠在收银台后候客。
 // 室内只是主游戏页面里的独立小场景（切走外景并暂停室外时钟），不新增页面加载、
 // 不把主角坐标改成室内坐标，也不改服务端移动地图或存档结构。
-export const INTERIORS = Object.freeze({
+const YUNXI_BASE_INTERIORS = Object.freeze({
   pharmacy: Object.freeze({
     id: "pharmacy",
     name: "回春药铺",
@@ -133,6 +135,10 @@ export const INTERIORS = Object.freeze({
     accent: "#4b6a80",
   }),
 });
+export const INTERIORS = Object.freeze({
+  ...YUNXI_BASE_INTERIORS,
+  ...YUNXI_EXTRA_INTERIORS,
+});
 
 /** 只有可进入的房屋才会走这套室内页。 */
 export function hasInterior(id) {
@@ -146,6 +152,7 @@ export const INTERIOR_BUILDERS = Object.freeze({
   teahouse: buildTeahouseInterior,
   silkShop: buildSilkShopInterior,
   general: buildGeneralStoreInterior,
+  ...YUNXI_EXTRA_BUILDERS,
 });
 
 const FONT = 'KaiTi, STKaiti, "Noto Serif SC", "Microsoft YaHei", serif';
@@ -1071,15 +1078,15 @@ export function createInteriorPage(handlers, registry = {}) {
     return controls;
   }
 
-  function makeTags(actors) {
-    return actors.map((actor) => {
-      const element = document.createElement(actor.primary ? "button" : "span");
+  const talkCounts = Object.create(null);
+  function makeTags(actors, id) {
+    return actors.map((actor, index) => {
+      const element = document.createElement("button");
       element.className = "interior-tag" + (actor.primary ? "" : " minor");
       element.textContent = `${actor.name} · ${actor.role}`;
-      if (actor.primary) {
-        element.type = "button";
-        element.dataset.inside = "talk";
-      }
+      element.type = "button";
+      element.dataset.inside = "talk";
+      element.dataset.talk = String(index);
       const box = new T.Box3().setFromObject(actor.model);
       return { actor, element, y: box.max.y + 0.06 };
     });
@@ -1090,14 +1097,21 @@ export function createInteriorPage(handlers, registry = {}) {
     const builder = builders[id];
     if (!builder) return null;
     const built = builder();
+    const roomConfig = rooms[id];
     const speakerLines = built.actors.map((actor, index) => ({
       id: index,
-      lines: indoorBarkLines(id, actor.name, actor.role),
+      lines: actor.primary
+        ? roomConfig.chatter?.length
+          ? roomConfig.chatter
+          : indoorBarkLines(id, actor.name, actor.role)
+        : actor.talkLines?.length
+          ? actor.talkLines
+          : indoorBarkLines(id, actor.name, actor.role),
     }));
     const entry = {
       ...built,
       controls: makeControls(built.camera),
-      tags: makeTags(built.actors),
+      tags: makeTags(built.actors, id),
       barks: createBarkDirector({
         speakers: speakerLines,
         nearRadius: 11,
@@ -1141,7 +1155,10 @@ export function createInteriorPage(handlers, registry = {}) {
     root.querySelector(".interior-badge-note").textContent = room.badgeNote;
     root.querySelector(".interior-talk-label").textContent =
       `与${room.keeper}说话`;
-    for (const button of shopButtons) button.textContent = room.shopLabel;
+    for (const button of shopButtons) {
+      button.textContent = room.shopLabel;
+      button.hidden = false;
+    }
     consultButton.hidden = !room.workLabel;
     consultButton.textContent = room.workLabel ?? "";
     root.querySelector(".interior-foot-kicker").textContent = room.footKicker;
@@ -1151,12 +1168,39 @@ export function createInteriorPage(handlers, registry = {}) {
     speaker.textContent = room.keeper;
   }
 
-  function openTalk() {
+  function openTalk(actorIndex) {
     if (!activeId) return;
     const room = rooms[activeId];
-    kicker.textContent = `${room.name} · ${room.role}`;
-    speaker.textContent = room.keeper;
-    line.textContent = "“" + room.greeting + "”";
+    const actors = activeEntry?.actors ?? [];
+    const primaryIndex = Math.max(
+      0,
+      actors.findIndex((actor) => actor.primary),
+    );
+    const chosen =
+      Number.isInteger(actorIndex) &&
+      actorIndex >= 0 &&
+      actorIndex < actors.length
+        ? actorIndex
+        : primaryIndex;
+    const actor = actors[chosen];
+    const primary = chosen === primaryIndex || !actor;
+    if (primary) {
+      kicker.textContent = `${room.name} · ${room.role}`;
+      speaker.textContent = room.keeper;
+      line.textContent = "“" + room.greeting + "”";
+    } else {
+      const lines = actor.talkLines?.length
+        ? actor.talkLines
+        : indoorBarkLines(activeId, actor.name, actor.role);
+      const key = `${activeId}:${chosen}`;
+      const round = talkCounts[key] ?? 0;
+      talkCounts[key] = round + 1;
+      kicker.textContent = `${room.name} · ${actor.role}`;
+      speaker.textContent = actor.name;
+      line.textContent = "“" + lines[round % lines.length] + "”";
+    }
+    consultButton.hidden = !primary || !room.workLabel;
+    for (const button of shopButtons) button.hidden = !primary;
     talk.hidden = false;
   }
 
@@ -1219,8 +1263,10 @@ export function createInteriorPage(handlers, registry = {}) {
     event.stopPropagation();
     const action = button.dataset.inside;
     if (action === "leave") handlers.onExit?.();
-    else if (action === "talk") openTalk();
-    else if (action === "close-talk") closeTalk();
+    else if (action === "talk") {
+      const speakerIndex = button.dataset.talk;
+      openTalk(speakerIndex === undefined ? undefined : Number(speakerIndex));
+    } else if (action === "close-talk") closeTalk();
     else if (action === "shop") {
       const message = handlers.onShop?.();
       if (typeof message === "string" && message) {

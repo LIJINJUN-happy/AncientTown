@@ -147,6 +147,17 @@ const btn = (cmd, label, symbol = "", cls = "") =>
   `<button class='${cls}' data-action='${cmd}'>${symbol ? icon(symbol) : ""}${label}</button>`;
 const tool = (cmd, label, symbol) =>
   `<button data-action='${cmd}' title='${label}' aria-label='${label}'>${icon(symbol)}</button>`;
+const LEGACY_SHOP_IDS = [
+  "pharmacy",
+  "smith",
+  "grainShop",
+  "teahouse",
+  "silkShop",
+  "general",
+];
+const YUNXI_NEW_INTERIORS = Object.values(INTERIORS).filter(
+  (room) => !LEGACY_SHOP_IDS.includes(room.id),
+);
 const signed = (x) => (x > 0 ? "+" + x : x);
 function render() {
   document.body.classList.toggle("playing", playing);
@@ -183,6 +194,7 @@ ${book.hud(playing)}
           ["town", "镇务", "Landmark"],
           ["folk", "百姓", "Users"],
           ["market", "市集", "Store"],
+          ["houses", "入屋", "Store"],
           ["job", "委托", "ScrollText"],
           ["log", "镇志", "BookOpen"],
         ]
@@ -318,6 +330,20 @@ function renderPanel() {
           "<p>" + x.replaceAll("&", "&amp;").replaceAll("<", "&lt;") + "</p>",
       )
       .join("");
+  }
+  if (tab === "houses") {
+    heading = "云溪新去处";
+    content =
+      "<p>这些是新添的可入屋之所：每处都有主理和会走动的伙计；点招牌或人物名牌都能说话。点「入屋」便进去坐坐。</p>" +
+      YUNXI_NEW_INTERIORS.map(
+        (room) =>
+          btn(
+            "enter-house:" + room.id,
+            room.name + "　·　" + room.subtitle + icon("ChevronRight"),
+            "",
+            "row",
+          ) + `<p>${room.footNote}</p>`,
+      ).join("");
   }
   if (tab === "help") {
     heading = "游镇指南";
@@ -487,12 +513,19 @@ function leaveInterior() {
   notify(`走出${room.name}，${room.exitLabel}`);
 }
 function openInteriorShop() {
-  if (insideId) show("bag", { key: insideId });
+  if (!insideId) return "";
+  if (LEGACY_SHOP_IDS.includes(insideId)) {
+    show("bag", { key: insideId });
+    return "";
+  }
+  return INTERIORS[insideId].shopReply ?? "";
 }
 function consultInterior() {
   if (!insideId) return "店铺里还没开张。";
+  const room = INTERIORS[insideId];
   const site = interiorWorkSites[insideId];
-  if (site === undefined || site < 0) return "今日先看看货架吧。";
+  if (site === undefined || site < 0)
+    return room.workReply ?? "今日先看看货架吧。";
   const message = act(s, "work", site);
   dirty = true;
   save();
@@ -549,15 +582,28 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   const [cmd, arg] = el.dataset.action.split(":");
   if (book.handle(cmd, arg)) return;
+  if (cmd === "enter-house") {
+    show("");
+    enterInterior(arg);
+    return;
+  }
   if (cmd === "visit") return visit(Number(arg));
   if (cmd === "next" || cmd === "prev")
     return visit((watching + (cmd === "next" ? 1 : 5)) % 6);
   if (cmd === "detail") return view.detail();
   if (cmd === "close") return show("");
   if (
-    ["atlas", "town", "market", "log", "folk", "help", "job", "site"].includes(
-      cmd,
-    )
+    [
+      "atlas",
+      "town",
+      "market",
+      "log",
+      "folk",
+      "help",
+      "job",
+      "site",
+      "houses",
+    ].includes(cmd)
   )
     return show(cmd, Number(arg));
   if (cmd === "eye") document.body.classList.toggle("quiet");

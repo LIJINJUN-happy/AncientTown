@@ -51,7 +51,7 @@
 - 春：树冠从偏疏到舒展，新叶转为嫩黄绿，早春残雪消融，少量春花细瓣；夏：树冠最盛、绿叶转浓转深；秋：部分叶色转金橙，最多二十多片小叶飘落，数量克制；冬：冷青树色、朝上表面覆雪，入冬大雪到冬末小雪逐渐变稀。粉色花树单独作为花木着色，不会在夏天被“绿 × 粉”染成脏棕色。
 - 实现：`garden.js` 的树冠缩放和分树种色调；`season-material.js` 给 `paint`/地面材质注入朝上表面的积雪（`models.js`、`surfaces.js`）；`season-weather.js` 负责降雪点、秋叶与春瓣 Sprite、镜头附近的范围与密度；`world.js` 每帧把 `day/hour` 交给 `seasonLook`，叠在原昼夜光照、雾色和夕阳色之上。全部表现只在读取游戏时间，不写存档、不参与碰撞，也不调用 `models.rand`。
 - **验收预览**（冻结日历、不把预览日期写回存档，仍可行走）：在常用地址后加 `?preview=spring` / `summer` / `autumn` / `winter`；可再用 `&day=27&hour=18` 指定某天时刻。例：`http://127.0.0.1:5173/?preview=winter`（入冬大雪），`?preview=winter&day=27&hour=15`（冬末小雪），`?preview=autumn`（秋叶）。预览时 HUD 的日期、季节与时辰按预览值显示，页面顶部有「验收预览」标记。移除 `preview` 参数即恢复正常计时。
-- 测试：`seasons.test.js` 覆盖 30 分钟日长、四季边界/跨年、视觉曲线连续与首尾衔接、春融雪/夏浓绿/秋叶/冬雪由盛转稀；`npm test` 共 113 项通过。旧的 `town.test.js` 继续验证经济与日期行为。
+- 测试：`seasons.test.js` 覆盖 30 分钟日长、四季边界/跨年、视觉曲线连续与首尾衔接、春融雪/夏浓绿/秋叶/冬雪由盛转稀；`npm test` 共 142 项通过。旧的 `town.test.js` 继续验证经济与日期行为。
 
 ## 春雨、夏雨与撑伞
 
@@ -98,6 +98,14 @@
 - **与云溪室内页共用**：`createInteriorPage(handlers, registry)` 现在可传入 `{rooms, builders}`；云溪 `main.js` 不传时仍用 `INTERIORS/INTERIOR_BUILDERS`，青岚/临江 `town-page.js` 传入自己的 `townInteriors/TOWN_INTERIOR_BUILDERS`。该页只做文字回话：`onShop/onConsult` 返回 `shopReply/workReply`，对话卡会显示当前屋里的回答（不会打开云溪 `#pack`，也不扣钱货）。`onShop` 返回字符串时保持对话打开并替换台词；返回空时沿用原来的收起行为。`interior.css` 的 `.house-interior .paper` 自给纸张表面，不依赖云溪主页面的 `.paper`；`town.css` 用 `body[data-town].inside` 收起镇页外景/面板/工具/卡片等所有浮层。
 - **暂停与恢复**：`town-page.js` 原 `animate()` 在 `interiorPage.active` 时跳过 `life.update`、外部 NPC/主角姿势与镇景渲染，仍继续预约下一帧；退出后自动恢复，镇页的天气/夜灯/镜头位置保持原样。`interior` 页只替 `body.classList` 加 `inside`，不改 URL、保存或两镇 NPC 位置。
 - **测试与实测**：`town-interiors.test.js` 检查两镇各 3 间、`spotId` 都对应原风物路牌且不与云溪内景撞名、配置字段/回话完整；逐间模拟 50 秒验证主理守位、至少一名伙计在界内走动并停下干活、六段骨骼、临江书场三名演员（说书先生固定）；旧的 `interior.test.js` / `interior-shops.test.js` 回归。浏览器实际走过：两镇左栏入口、风物卡「进入」按钮、`?interior=` 六条直达、对话内两条文字回话、Esc 先关对话再出门、E 再开对话、退出后镇页恢复可点；手机 390×844 下室内页对话与底栏无重叠。
+
+## 三镇新去处扩容（云溪九、青岚十一、临江七）
+
+- **云溪新九处**：底部导航新增「入屋」面板（`tab="houses"`），列 **云溪汤泉、瀑布观景台、云溪府衙（知府处）、云溪边哨（边界哨岗）、柳溪面馆、花满楼（隐士雅集）、云溪刑场、灯影阁（皮影戏楼）、恒通当铺**。最后两个是补想的：灯影阁有影幕、影人与学徒；恒通当铺有高架旧物、大“當”字和朝奉。另有 `?interior=yunxiHotSpring`、`yunxiWaterfall`、`yunxiPrefect`、`yunxiOutpost`、`yunxiNoodle`、`yunxiHuaman`、`yunxiExecutionGround`、`yunxiShadowPuppet`、`yunxiPawnshop` 直达。新屋内两项操作都返回文字回话（不扣钱货）；六家原铺仍开 `#pack`、仍走原镇务数值，互不影响。
+- **青岚新增十一家（含多层的倚翠楼）**：**青岚书院、倚翠楼、青岚戏院、聚福赌坊、青岚花坊、青岚画坊、青岚织坊、青岚牢狱、青岚酒楼、青岚山神庙、松烟墨坊**。山神庙和墨坊是补想的。**倚翠楼分三层**：一层听曲（苏婉、阿棠、小桃、芸娘），二层观舞（柳烟、素素），三层琴室（头牌**云舒**、青鸾，留了“带一盏不灭的灯来”的故事线钩子）；一层底部/对话里的「上二层」和二层「上三层」进入下一层，二/三层「下一层」返回，列表只显示一处「倚翠楼」。镇页入屋名册现在是 14 间（倚翠楼三层只显示一层入口）。
+- **临江新增七处（旧有临江鱼行即“鱼铺”）**：**临江城门、临江鱼集市、湖田售米处、临江粮饷仓、落星古庙、临江酒坊、临江船灯坊**。酒坊与船灯坊是补想的。旧三间加新七处共 10 间：`linjiangGate`、`linjiangFishMarket`、`linjiangRiceSale`、`linjiangGranary`、`linjiangRuinedTemple`、`linjiangWinery`、`linjiangLanternShop` 均有独立造景、主理招呼、两条回话和走动的伙计。临江鱼行仍是原“鱼铺”，新“鱼集市”是多个鱼摊、秤台与鱼贩的集市。
+- **人物可交流与动态**：`extra-room-kit.js` 的 `addExtraKeeper/addExtraWalker/addExtraFixed` 给每间屋配 1 位主理 + 至少 1 位走动伙计，部分屋有固定说书人/隐士/囚犯（花满楼三位隐士、倚翠楼各层姑娘、青岚石牢老唐）。**所有人物名牌都改成可点按钮**：点击主理就打开原来的工作/买卖操作；点击任意伙计/姑娘/客人，会在对话卡里显示其姓名、角色和 `talkLines`（点一次翻下一句），同时隐藏只属于主理的专属操作，保留「只是路过」。`getEntry()` 让主理环境短话取 `room.chatter`、其余人物取 `actor.talkLines`（旧 12 屋仍用 `INDOOR_BARKS`），无短句时才落回通用室内短话；会走动的人仍由 `SAFE_ROUTE` 巡走、停下干活。`interior.css` 的 `.house-interior .primary` 把云溪主页面板的 `.primary{width:100%}` 收窄，让主页面室内页的按钮也保持一行/自然宽度。
+- **收纳与测试**：`yunxi-extra-interiors.js` + `yunxi-extra-builders.js`（云溪 9 套）；`extra-room-kit.js` 为两镇新增的统一造景/人物工厂；`town-extra-interiors.js` + `town-extra-builders.js` + `qinglou-floor-rooms.js`（青岚 11 个地上名字、临江 7 处与倚翠楼 2 个楼层子场景）；`interior.js` 的 `INTERIORS` 是原六 + 九，`town-interiors.js` 的 `QINGLAN_INTERIORS/LINJIANG_INTERIORS` 是原三 + 新表。测试 `interior-shops.test.js` 对云溪 15 个内景逐间验主理/走动/固定人物不位移与 `chatter`，`town-interiors.test.js` 对青岚 16 个条目/临江 10 个条目逐项验楼层字段、守位与走动；`bark-lines.test.js` 改为旧十二屋维持 `INDOOR_BARKS`、新屋用 `chatter/talkLines`。浏览器已实走：云溪「入屋」面板九项、热汤泉内点击阿萍说话、点白露看/听回话；青岚倚翠楼三层上下与各层名单、青岚/临江名册、全部 29 条 `?interior=` 直达（标题/名牌/按钮/控制台）与截图；旧的云溪药铺室内与阿苓对话回归。
 
 ## 小狗与天空偶现
 

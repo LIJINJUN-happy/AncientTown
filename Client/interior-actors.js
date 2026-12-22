@@ -130,6 +130,15 @@ export function workGesture(model, kind, time, seed = 0) {
       head.rotation.x += 0.05 + Math.sin(time * 2.4 + seed) * 0.04;
       break;
     }
+    case "play": {
+      const sway = Math.sin(time * 2.2 + seed);
+      rightArm.rotation.x = -0.9 + sway * 0.1;
+      rightArm.rotation.z = -0.04 - sway * 0.08;
+      leftArm.rotation.x = -0.86 - sway * 0.08;
+      leftArm.rotation.z = 0.05 + sway * 0.05;
+      head.rotation.x += 0.06 + Math.sin(time * 1.2 + seed) * 0.035;
+      break;
+    }
     default:
       break;
   }

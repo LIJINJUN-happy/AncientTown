@@ -251,7 +251,7 @@ const markers = entries.map(({ spot, kind, i }) => {
   return { spot, marker: b, row: li, kind, height, state };
 });
 
-// ── 可进入的特色屋子（青岚三间、临江三间） ───────────────────────────────────
+// ── 可进入的特色屋子（青岚十四间、临江十间，其中倚翠楼分三层） ───────────────
 const townInteriors = interiorsForTown(townId);
 const interiorBySpot = Object.fromEntries(
   Object.values(townInteriors)
@@ -261,13 +261,24 @@ const interiorBySpot = Object.fromEntries(
 const interiorPage = createInteriorPage(
   {
     onExit: () => interiorPage.exit(),
-    onShop: () => townInteriors[interiorPage.active]?.shopReply ?? "",
-    onConsult: () => townInteriors[interiorPage.active]?.workReply ?? "",
+    onShop: () => {
+      const room = townInteriors[interiorPage.active];
+      if (room?.prevFloor && interiorPage.enter(room.prevFloor))
+        return townInteriors[room.prevFloor].greeting;
+      return room?.shopReply ?? "";
+    },
+    onConsult: () => {
+      const room = townInteriors[interiorPage.active];
+      if (room?.nextFloor && interiorPage.enter(room.nextFloor))
+        return townInteriors[room.nextFloor].greeting;
+      return room?.workReply ?? "";
+    },
   },
   { rooms: townInteriors, builders: TOWN_INTERIOR_BUILDERS },
 );
 const interiorListHost = $("#interior-list");
 for (const room of Object.values(townInteriors)) {
+  if (room.floorParent) continue;
   const button = document.createElement("button");
   button.type = "button";
   button.className = "spot-button interior-button";

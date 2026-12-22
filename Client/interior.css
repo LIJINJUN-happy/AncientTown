@@ -172,6 +172,7 @@ body.inside #arrival {
   white-space: nowrap;
   box-shadow: 0 3px 10px #2b201033;
   pointer-events: auto;
+  cursor: pointer;
 }
 .interior-tag.minor {
   padding: 4px 9px 5px;
@@ -181,7 +182,7 @@ body.inside #arrival {
   color: #536257;
   font-size: 11px;
   font-weight: 600;
-  pointer-events: none;
+  pointer-events: auto;
   box-shadow: 0 2px 7px #2b20102b;
 }
 .interior-tag.minor::after {
@@ -258,6 +259,11 @@ body.inside #arrival {
   border-color: var(--interior-accent, #28574e);
   background: var(--interior-accent, #285b51);
   color: #fff5da;
+}
+/* 云溪主页的 .primary 是整行面板按钮；室内页只把它当强调色用。 */
+.house-interior .primary {
+  width: auto;
+  margin: 0;
 }
 .interior-actions button:hover,
 .interior-talk-options button:hover {

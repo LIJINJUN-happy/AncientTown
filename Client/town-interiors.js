@@ -6,11 +6,16 @@ import {
   buildQinglanStoneShopInterior,
   buildTingchaoInterior,
 } from "./town-interior-rooms.js";
+import {
+  LINJIANG_EXTRA_INTERIORS,
+  QINGLAN_EXTRA_INTERIORS,
+} from "./town-extra-interiors.js";
+import { TOWN_EXTRA_BUILDERS } from "./town-extra-builders.js";
 
 // 青岚、临江两镇各三间可进入的特色屋子。
 // 这里的 id 与云溪的 INTERIORS 分开，只挂到各自 town-page.js 的室内页上；
 // spotId 对应 othertowns.js 里已有的风物路牌，点开那块路牌即可「进入」。
-export const QINGLAN_INTERIORS = Object.freeze({
+const QINGLAN_BASE_INTERIORS = Object.freeze({
   qinglanInn: Object.freeze({
     id: "qinglanInn",
     townId: "qinglan",
@@ -88,7 +93,7 @@ export const QINGLAN_INTERIORS = Object.freeze({
   }),
 });
 
-export const LINJIANG_INTERIORS = Object.freeze({
+const LINJIANG_BASE_INTERIORS = Object.freeze({
   tingchao: Object.freeze({
     id: "tingchao",
     townId: "linjiang",
@@ -166,6 +171,15 @@ export const LINJIANG_INTERIORS = Object.freeze({
   }),
 });
 
+export const QINGLAN_INTERIORS = Object.freeze({
+  ...QINGLAN_BASE_INTERIORS,
+  ...QINGLAN_EXTRA_INTERIORS,
+});
+export const LINJIANG_INTERIORS = Object.freeze({
+  ...LINJIANG_BASE_INTERIORS,
+  ...LINJIANG_EXTRA_INTERIORS,
+});
+
 export const TOWN_INTERIORS = Object.freeze({
   ...QINGLAN_INTERIORS,
   ...LINJIANG_INTERIORS,
@@ -178,6 +192,7 @@ export const TOWN_INTERIOR_BUILDERS = Object.freeze({
   tingchao: buildTingchaoInterior,
   hudongXiu: buildHudongEmbroideryInterior,
   yuhang: buildLinjiangFishHouseInterior,
+  ...TOWN_EXTRA_BUILDERS,
 });
 
 export function interiorsForTown(townId) {

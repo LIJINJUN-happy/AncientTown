@@ -8,19 +8,47 @@ import {
 } from "./town-interiors.js";
 import { INTERIORS } from "./interior.js";
 
-const expected = {
+const oldRooms = {
   qinglan: ["qinglanInn", "qinglanMill", "qinglanStoneShop"],
   linjiang: ["tingchao", "hudongXiu", "yuhang"],
 };
+const expected = {
+  qinglan: [
+    ...oldRooms.qinglan,
+    "qinglanAcademy",
+    "qinglanQinglou",
+    "qinglanOpera",
+    "qinglanCasino",
+    "qinglanFlowerShop",
+    "qinglanPaintingShop",
+    "qinglanWeavingShop",
+    "qinglanPrison",
+    "qinglanRestaurant",
+    "qinglanMountainShrine",
+    "qinglanInkWorkshop",
+    "qinglanQinglou2",
+    "qinglanQinglou3",
+  ],
+  linjiang: [
+    ...oldRooms.linjiang,
+    "linjiangGate",
+    "linjiangFishMarket",
+    "linjiangRiceSale",
+    "linjiangGranary",
+    "linjiangRuinedTemple",
+    "linjiangWinery",
+    "linjiangLanternShop",
+  ],
+};
 
-test("青岚、临江各有三间可入屋，挂在各自已有的风物路牌上且不与云溪内景撞名", () => {
+test("青岚 14 处、临江 10 处可入屋；老路牌与新增名册齐全，不与云溪内景撞名", () => {
   assert.deepEqual(Object.keys(TOWN_INTERIORS), [
     ...expected.qinglan,
     ...expected.linjiang,
   ]);
   assert.deepEqual(
-    Object.keys(TOWN_INTERIOR_BUILDERS),
-    Object.keys(TOWN_INTERIORS),
+    Object.keys(TOWN_INTERIOR_BUILDERS).sort(),
+    Object.keys(TOWN_INTERIORS).sort(),
   );
   for (const [townId, ids] of Object.entries(expected)) {
     assert.deepEqual(Object.keys(interiorsForTown(townId)), ids);
@@ -29,10 +57,11 @@ test("青岚、临江各有三间可入屋，挂在各自已有的风物路牌�
       const room = TOWN_INTERIORS[id];
       assert.equal(room.id, id);
       assert.equal(room.townId, townId);
-      assert.ok(
-        town.spots.some((spot) => spot.id === room.spotId),
-        `${id} spotId`,
-      );
+      if (room.spotId)
+        assert.ok(
+          town.spots.some((spot) => spot.id === room.spotId),
+          `${id} spotId`,
+        );
       assert.equal(Object.hasOwn(INTERIORS, id), false);
       for (const key of [
         "name",
@@ -54,23 +83,31 @@ test("青岚、临江各有三间可入屋，挂在各自已有的风物路牌�
         "accent",
       ])
         assert.ok(room[key], `${id}.${key}`);
+      assert.ok(room.greeting.length > 10, `${id}.greeting`);
+      if (!oldRooms[townId].includes(id)) {
+        assert.ok(room.chatter.length >= 2, `${id}.chatter`);
+        assert.ok(Array.isArray(room.helper?.lines), `${id}.helper.lines`);
+      }
     }
   }
+  for (const old of [...oldRooms.qinglan, ...oldRooms.linjiang])
+    assert.ok(TOWN_INTERIORS[old].spotId);
   assert.deepEqual(interiorsForTown("unknown"), {});
   assert.equal(TOWN_INTERIORS.qinglanInn.keeper, "柳伯");
   assert.equal(TOWN_INTERIORS.tingchao.keeper, "潮生");
-  assert.deepEqual(
-    Object.values(TOWN_INTERIORS)
-      .filter((room) => room.townId === "qinglan")
-      .map((room) => room.keeper),
-    ["柳伯", "甘泉", "石凿"],
-  );
-  assert.deepEqual(
-    Object.values(TOWN_INTERIORS)
-      .filter((room) => room.townId === "linjiang")
-      .map((room) => room.keeper),
-    ["潮生", "秀英", "老周"],
-  );
+  assert.equal(TOWN_INTERIORS.qinglanAcademy.keeper, "裴清远");
+  assert.equal(TOWN_INTERIORS.linjiangGate.keeper, "程渡");
+  assert.equal(TOWN_INTERIORS.qinglanQinglou.helper.name, "阿棠");
+  assert.ok(TOWN_INTERIORS.qinglanQinglou.women.length >= 6);
+  // 倚翠楼三层用楼层字段串起来；二层、三层不出现在镇页的入屋列表里。
+  assert.equal(TOWN_INTERIORS.qinglanQinglou.nextFloor, "qinglanQinglou2");
+  assert.equal(TOWN_INTERIORS.qinglanQinglou2.floorParent, "qinglanQinglou");
+  assert.equal(TOWN_INTERIORS.qinglanQinglou2.prevFloor, "qinglanQinglou");
+  assert.equal(TOWN_INTERIORS.qinglanQinglou2.nextFloor, "qinglanQinglou3");
+  assert.equal(TOWN_INTERIORS.qinglanQinglou3.floorParent, "qinglanQinglou");
+  assert.equal(TOWN_INTERIORS.qinglanQinglou3.prevFloor, "qinglanQinglou2");
+  assert.equal(TOWN_INTERIORS.qinglanQinglou3.keeper, "云舒");
+  assert.match(TOWN_INTERIORS.qinglanQinglou3.role, /头牌/);
 });
 
 for (const id of Object.keys(TOWN_INTERIORS)) {
@@ -97,7 +134,7 @@ for (const id of Object.keys(TOWN_INTERIORS)) {
     let maxTravel = 0;
     for (let i = 0; i < 1000; i++) {
       entry.update(i * 0.05, false);
-      walkers.forEach((actor, j) => {
+      walkers.forEach((actor) => {
         if (actor.walking) walked = true;
         else worked = true;
         maxTravel = Math.max(
@@ -125,6 +162,12 @@ for (const id of Object.keys(TOWN_INTERIORS)) {
       assert.equal(entry.actors.length, 3);
       assert.ok(
         entry.actors.some((actor) => actor.fixed && actor.name === "闻声"),
+      );
+    }
+    if (id === "qinglanQinglou") {
+      assert.ok(entry.actors.length >= 4);
+      assert.ok(
+        entry.actors.every((actor) => actor.talkLines?.length || actor.primary),
       );
     }
   });

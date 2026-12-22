@@ -2457,3 +2457,17 @@ export function buildLinjiangFishHouseInterior() {
   const actors = [owner, helper];
   return { scene, camera, actors, update: makeActorsUpdate(actors) };
 }
+
+// 新增的云溪/青岚/临江特色内景共用这些室内造景与人物工厂。
+export {
+  addRoundTeaTable,
+  addRoundView,
+  addTeaPot,
+  addViewWindow,
+  buildTownRoom,
+  linjiangPalette,
+  qinglanPalette,
+  viewTexture,
+};
+
+export { addFish, fishTub };

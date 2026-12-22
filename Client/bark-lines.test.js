@@ -46,7 +46,7 @@ test("环境短句：青岚 11 位与临江 14 位镇民逐人覆盖，短句不
   assert.deepEqual(townBarkLines("qinglan", "nobody"), []);
 });
 
-test("环境短句：云溪六铺、青岚三屋、临江三屋的室内人物全有专属短句", () => {
+test("环境短句：旧十二屋继续用 INDOOR_BARKS，新内景由 chatter 与人物 talkLines 供给", () => {
   const expected = {
     pharmacy: ["顾棠", "阿苓"],
     smith: ["铁山", "阿炭"],
@@ -65,8 +65,14 @@ test("环境短句：云溪六铺、青岚三屋、临江三屋的室内人物�
     Object.keys(INDOOR_BARKS).sort(),
     Object.keys(expected).sort(),
   );
-  for (const id of [...Object.keys(INTERIORS), ...Object.keys(TOWN_INTERIORS)])
-    assert.ok(expected[id], id);
+  const allRooms = { ...INTERIORS, ...TOWN_INTERIORS };
+  for (const [id, room] of Object.entries(allRooms)) {
+    if (expected[id]) continue;
+    // 本轮新增的云溪九处、青岚十一处和临江七处，由室内页直接取
+    // room.chatter（主理）与 actor.talkLines（其余人物），不重复维护一份 INDOOR_BARKS。
+    assert.ok(room.chatter?.length >= 2, `${id} chatter`);
+    assert.ok(Array.isArray(room.helper?.lines), `${id} helper lines`);
+  }
   for (const [roomId, names] of Object.entries(expected)) {
     assert.deepEqual(
       Object.keys(INDOOR_BARKS[roomId]).sort(),
