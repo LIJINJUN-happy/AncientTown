@@ -15,6 +15,7 @@ import { explorePlaces } from "./worldmap.js";
 import { seasonLook } from "./seasons.js";
 import { seasonWeather } from "./season-weather.js";
 import { wildlife } from "./wildlife.js";
+import { nightWildlife } from "./night-wildlife.js";
 import { villageLife } from "./village-life.js";
 import { houseDoorways } from "./doorways.js";
 import { boatPose } from "./river-boats.js";
@@ -199,6 +200,7 @@ export function world(select, time, follow, app) {
   });
   const weatherView = seasonWeather(scene);
   const animals = wildlife(scene, walker.pass);
+  const nocturnal = nightWildlife(scene, camera);
   const doors = houseDoorways(scene, walker.pass);
   const routing = { routeFrom: walker.routeFrom, doors };
   const village = villageLife(scene, walker.pass, Math.random, routing);
@@ -370,6 +372,7 @@ export function world(select, time, follow, app) {
       innerWidth < 760 ? 0.5 : innerWidth < 1100 ? 0.78 : 1,
     );
     animals.update(dt, ambientTime, look, camera, app.hero, hour.clock);
+    nocturnal.update(dt, hour.clock, look, ambientTime, camera);
     village.update(dt, ambientTime);
     paint(scene, camera, visiting === -1 ? null : portrait);
     labels.forEach((b, i) => {
