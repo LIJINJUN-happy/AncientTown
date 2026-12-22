@@ -14,6 +14,7 @@ import { finished } from "./journey.js";
 import { crossings, explorePlaces } from "./worldmap.js";
 import { seasonLook } from "./seasons.js";
 import { seasonWeather } from "./season-weather.js";
+import { wildlife } from "./wildlife.js";
 export function world(select, time, follow, app) {
   const root = document.querySelector("#world"),
     scene = new T.Scene(),
@@ -194,6 +195,7 @@ export function world(select, time, follow, app) {
     levels: app.levels,
   });
   const weatherView = seasonWeather(scene);
+  const animals = wildlife(scene, walker.pass);
   const move = navigation(
     camera,
     controls,
@@ -366,6 +368,7 @@ export function world(select, time, follow, app) {
       camera,
       innerWidth < 760 ? 0.5 : innerWidth < 1100 ? 0.78 : 1,
     );
+    animals.update(dt, ambientTime, look, camera, app.hero, hour.clock);
     paint(scene, camera, visiting === -1 ? null : portrait);
     labels.forEach((b, i) => {
       p.set(...labelSpots[i]);
