@@ -27,6 +27,7 @@ if %doCmd% EQU 2 (
     protoc -I . --go_out=../   ./test.proto
     protoc -I . --go_out=../   ./client_broadcast.proto
     protoc -I . --go_out=../   ./game.proto
+    protoc -I . --go_out=../   ./movement.proto
 	
 	rem 开始提取协议和协议号内容
 	cd ../../../

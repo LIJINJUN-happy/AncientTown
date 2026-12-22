@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"strings"
 	"sync"
@@ -15,9 +16,9 @@ import (
 
 	"google.golang.org/protobuf/proto"
 	pb "mixture/proto/mutual_pb/pb"
-	"mixture/src/common/printer"
 	rules "mixture/src/game"
 	"mixture/src/gateway_server"
+	movement "mixture/src/movement"
 )
 
 const (
@@ -63,6 +64,7 @@ type Service struct {
 	now      func() time.Time
 	sessions map[SessionKey]sessionInfo
 	records  map[string]*cachedRecord
+	presence movement.PresenceStore
 }
 
 // NewService 创建业务服务。now 为 nil 时使用 time.Now（测试可注入假时钟）。
@@ -75,11 +77,17 @@ func NewService(store Store, now func() time.Time) *Service {
 		now:      now,
 		sessions: make(map[SessionKey]sessionInfo),
 		records:  make(map[string]*cachedRecord),
+		presence: movement.NewMemoryPresenceStore(),
 	}
 }
 
-// NewMongoService 创建使用 MongoDB 的生产服务。
-func NewMongoService() *Service { return NewService(MongoStore{}, nil) }
+// NewMongoService 创建使用 MongoDB 的生产服务。位置权威是 interactive_server
+// 维护的 player_presence；业务存档中的 hero.x/z/angle 只是快照/初始出生兜底。
+func NewMongoService() *Service {
+	svc := NewService(MongoStore{}, nil)
+	svc.presence = movement.MongoPresenceStore{}
+	return svc
+}
 
 var errRecordMissing = errors.New("game: save record missing")
 
@@ -302,11 +310,43 @@ func (s *Service) recordFromDoc(doc *SaveDocument) (*cachedRecord, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &cachedRecord{Doc: doc, State: st}, nil
+	rec := &cachedRecord{Doc: doc, State: st}
+	if err := s.refreshPosition(rec); err != nil {
+		return nil, err
+	}
+	return rec, nil
+}
+
+// refreshPosition 用 interactive_server 的权威位置覆盖存档中的坐标缓存。
+// 尚无移动记录（玩家还没 C2SMoveEnter）时沿用 actor 自己保存的初始位置。
+// 读取失败必须让本次业务失败，不能悄悄退回可能过时的本地坐标。
+func (s *Service) refreshPosition(rec *cachedRecord) error {
+	if s.presence == nil {
+		return nil
+	}
+	presence, err := s.presence.LoadPresence(rec.Doc.ID)
+	if err != nil {
+		return fmt.Errorf("game: load authoritative position: %w", err)
+	}
+	if presence == nil {
+		return nil
+	}
+	if presence.PlayerID != rec.Doc.PlayerID || presence.Slot != rec.Doc.Slot {
+		return errors.New("game: authoritative position belongs to another save")
+	}
+	if math.IsNaN(presence.X) || math.IsNaN(presence.Z) || math.IsNaN(presence.Angle) ||
+		math.IsInf(presence.X, 0) || math.IsInf(presence.Z, 0) || math.IsInf(presence.Angle, 0) {
+		return errors.New("game: authoritative position is not finite")
+	}
+	rec.State.Hero.X, rec.State.Hero.Z, rec.State.Hero.Angle = presence.X, presence.Z, presence.Angle
+	return nil
 }
 
 func (s *Service) getRecordLocked(info sessionInfo) (*cachedRecord, error) {
 	if rec, ok := s.records[info.Key]; ok {
+		if err := s.refreshPosition(rec); err != nil {
+			return nil, err
+		}
 		return rec, nil
 	}
 	doc, err := s.store.LoadSave(info.Key)
@@ -342,7 +382,7 @@ func (s *Service) evictRecordsLocked() {
 func (s *Service) reloadRecord(rec *cachedRecord) bool {
 	doc, err := s.store.LoadSave(rec.Doc.ID)
 	if err != nil {
-		printer.TextError("GameReloadRecord", "id", rec.Doc.ID, "err", err)
+		gameLogError("GameReloadRecord", "id", rec.Doc.ID, "err", err)
 		return false
 	}
 	if doc == nil {
@@ -350,7 +390,7 @@ func (s *Service) reloadRecord(rec *cachedRecord) bool {
 	}
 	fresh, err := s.recordFromDoc(doc)
 	if err != nil {
-		printer.TextError("GameReloadDecode", "id", rec.Doc.ID, "err", err)
+		gameLogError("GameReloadDecode", "id", rec.Doc.ID, "err", err)
 		return false
 	}
 	*rec = *fresh
@@ -361,7 +401,7 @@ func (s *Service) reloadRecord(rec *cachedRecord) bool {
 func encodeState(rec *cachedRecord) bool {
 	data, err := json.Marshal(&rec.State)
 	if err != nil {
-		printer.TextError("GameEncodeState", "err", err)
+		gameLogError("GameEncodeState", "err", err)
 		return false
 	}
 	rec.Doc.StateJSON = string(data)
@@ -414,7 +454,7 @@ func (s *Service) settleAndSaveLocked(rec *cachedRecord, nowMs int64) []string {
 		}
 		matched, err := s.store.UpdateSave(rec.Doc, rec.Doc.Version)
 		if err != nil {
-			printer.TextError("GameSettleSave", "id", rec.Doc.ID, "err", err)
+			gameLogError("GameSettleSave", "id", rec.Doc.ID, "err", err)
 			return events
 		}
 		if matched {
@@ -436,7 +476,7 @@ func (s *Service) persistSettledLocked(rec *cachedRecord, nowMs int64) bool {
 	}
 	matched, err := s.store.UpdateSave(rec.Doc, rec.Doc.Version)
 	if err != nil {
-		printer.TextError("GamePersist", "id", rec.Doc.ID, "err", err)
+		gameLogError("GamePersist", "id", rec.Doc.ID, "err", err)
 		return false
 	}
 	if matched {
@@ -467,7 +507,7 @@ func appendReceipt(doc *SaveDocument, receipt Receipt) {
 func replayReceipt(receipt *Receipt, requestID string) *pb.S2CGameState {
 	out := new(pb.S2CGameState)
 	if err := proto.Unmarshal(receipt.ResponsePB, out); err != nil {
-		printer.TextError("GameReceiptDecode", "request_id", requestID, "err", err)
+		gameLogError("GameReceiptDecode", "request_id", requestID, "err", err)
 		return failState(&pb.S2CGameState{RequestId: requestID}, pb.GameCode_GAME_CODE_INTERNAL, "幂等回执损坏")
 	}
 	out.RequestId = requestID
@@ -509,7 +549,7 @@ func (s *Service) Enter(session SessionKey, req *pb.C2SGameEnter) *pb.S2CGameSta
 	hash := tokenHash(token)
 	player, err := s.store.LoadPlayer(hash)
 	if err != nil {
-		printer.TextError("GameEnterLoadPlayer", "err", err)
+		gameLogError("GameEnterLoadPlayer", "err", err)
 		return failState(resp, pb.GameCode_GAME_CODE_INTERNAL, "读取玩家账号失败")
 	}
 	if player == nil {
@@ -520,7 +560,7 @@ func (s *Service) Enter(session SessionKey, req *pb.C2SGameEnter) *pb.S2CGameSta
 		player = &PlayerDocument{ID: hash, PlayerID: pid, CreatedAtMs: nowMs}
 		if cerr := s.store.CreatePlayer(player); cerr != nil {
 			if !errors.Is(cerr, ErrDuplicateKey) {
-				printer.TextError("GameEnterCreatePlayer", "err", cerr)
+				gameLogError("GameEnterCreatePlayer", "err", cerr)
 				return failState(resp, pb.GameCode_GAME_CODE_INTERNAL, "创建玩家账号失败")
 			}
 			// 并发创建：改为读取已有账号。
@@ -533,7 +573,7 @@ func (s *Service) Enter(session SessionKey, req *pb.C2SGameEnter) *pb.S2CGameSta
 	key := saveKey(player.PlayerID, slot)
 	doc, err := s.store.LoadSave(key)
 	if err != nil {
-		printer.TextError("GameEnterLoadSave", "err", err, "key", key)
+		gameLogError("GameEnterLoadSave", "err", err, "key", key)
 		return failState(resp, pb.GameCode_GAME_CODE_INTERNAL, "读取存档失败")
 	}
 	if doc == nil {
@@ -551,7 +591,7 @@ func (s *Service) Enter(session SessionKey, req *pb.C2SGameEnter) *pb.S2CGameSta
 		}
 		if cerr := s.store.CreateSave(doc); cerr != nil {
 			if !errors.Is(cerr, ErrDuplicateKey) {
-				printer.TextError("GameEnterCreateSave", "err", cerr)
+				gameLogError("GameEnterCreateSave", "err", cerr)
 				return failState(resp, pb.GameCode_GAME_CODE_INTERNAL, "创建存档失败")
 			}
 			doc, err = s.store.LoadSave(key)
@@ -562,7 +602,7 @@ func (s *Service) Enter(session SessionKey, req *pb.C2SGameEnter) *pb.S2CGameSta
 	}
 	rec, err := s.recordFromDoc(doc)
 	if err != nil {
-		printer.TextError("GameEnterDecode", "err", err, "key", key)
+		gameLogError("GameEnterDecode", "err", err, "key", key)
 		return failState(resp, pb.GameCode_GAME_CODE_INTERNAL, "存档数据损坏，无法读取")
 	}
 	s.records[key] = rec
@@ -646,7 +686,7 @@ func (s *Service) Command(session SessionKey, req *pb.C2SGameCommand) *pb.S2CGam
 		if errors.Is(err, errRecordMissing) {
 			return failState(resp, pb.GameCode_GAME_CODE_NOT_FOUND, "存档不存在，请重新进入游戏")
 		}
-		printer.TextError("GameCommandLoad", "err", err)
+		gameLogError("GameCommandLoad", "err", err)
 		return failState(resp, pb.GameCode_GAME_CODE_INTERNAL, "读取存档失败")
 	}
 	// 幂等：先查回执，再做版本校验（重试请求携带的 expected_version 往往已经过期）。
@@ -706,7 +746,7 @@ func (s *Service) Command(session SessionKey, req *pb.C2SGameCommand) *pb.S2CGam
 
 	matched, uerr := s.store.UpdateSave(rec.Doc, oldVersion)
 	if uerr != nil {
-		printer.TextError("GameCommandSave", "id", rec.Doc.ID, "err", uerr)
+		gameLogError("GameCommandSave", "id", rec.Doc.ID, "err", uerr)
 		if s.reloadRecord(rec) {
 			s.fillSnapshot(resp, rec, nowMs, nil)
 		}
@@ -737,81 +777,8 @@ func (s *Service) Command(session SessionKey, req *pb.C2SGameCommand) *pb.S2CGam
 }
 
 // ---------------------------------------------------------------------------
-// Move / Clock / Sync
+// Clock / Sync
 // ---------------------------------------------------------------------------
-
-func validPosition(x, z, angle float64) bool {
-	if math.IsNaN(x) || math.IsNaN(z) || math.IsNaN(angle) || math.IsInf(x, 0) || math.IsInf(z, 0) || math.IsInf(angle, 0) {
-		return false
-	}
-	return x >= rules.Limits.West && x <= rules.Limits.East &&
-		z >= rules.Limits.North && z <= rules.Limits.South
-}
-
-// Move 同步林川位置（客户端预测，服务端只做有限值与舆图边界校验）。
-// 位置不消耗版本号；响应带回当前版本与权威坐标。
-func (s *Service) Move(session SessionKey, req *pb.C2SGameMove) *pb.S2CGameAck {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	nowMs := s.nowMs()
-	ack := &pb.S2CGameAck{RequestId: req.GetRequestId()}
-	info, entered := s.sessions[session]
-	if !entered {
-		ack.Code = pb.GameCode_GAME_CODE_NOT_ENTERED
-		ack.Message = "请先进入游戏（C2SGameEnter）"
-		return ack
-	}
-	if !validPosition(req.GetX(), req.GetZ(), req.GetAngle()) {
-		ack.Code = pb.GameCode_GAME_CODE_INVALID_REQUEST
-		ack.Message = "坐标不合法"
-		return ack
-	}
-	rec, err := s.getRecordLocked(info)
-	if err != nil {
-		if errors.Is(err, errRecordMissing) {
-			ack.Code = pb.GameCode_GAME_CODE_NOT_FOUND
-			ack.Message = "存档不存在，请重新进入游戏"
-		} else {
-			printer.TextError("GameMoveLoad", "err", err)
-			ack.Code = pb.GameCode_GAME_CODE_INTERNAL
-			ack.Message = "读取存档失败"
-		}
-		return ack
-	}
-	ok := false
-	for attempt := 0; attempt < 2; attempt++ {
-		_ = s.settle(rec, nowMs)
-		rec.State.Hero.X = req.GetX()
-		rec.State.Hero.Z = req.GetZ()
-		rec.State.Hero.Angle = req.GetAngle()
-		rec.Doc.UpdatedAtMs = nowMs
-		if !encodeState(rec) {
-			break
-		}
-		matched, uerr := s.store.UpdateSave(rec.Doc, rec.Doc.Version)
-		if uerr != nil {
-			printer.TextError("GameMoveSave", "err", uerr)
-			break
-		}
-		if matched {
-			ok = true
-			break
-		}
-		if !s.reloadRecord(rec) {
-			break
-		}
-	}
-	if !ok {
-		ack.Code = pb.GameCode_GAME_CODE_INTERNAL
-		ack.Message = "位置同步失败"
-		return ack
-	}
-	ack.Code = pb.GameCode_GAME_CODE_OK
-	ack.Version = uint32(rec.Doc.Version)
-	ack.ServerTimeMs = nowMs
-	ack.X, ack.Z, ack.Angle = rec.State.Hero.X, rec.State.Hero.Z, rec.State.Hero.Angle
-	return ack
-}
 
 // Clock 设置/同步服务端时钟。sync_only 或再次提交相同 running 状态时可作为心跳。
 func (s *Service) Clock(session SessionKey, req *pb.C2SGameClock) *pb.S2CGameState {
@@ -832,7 +799,7 @@ func (s *Service) Clock(session SessionKey, req *pb.C2SGameClock) *pb.S2CGameSta
 		if errors.Is(err, errRecordMissing) {
 			return failState(resp, pb.GameCode_GAME_CODE_NOT_FOUND, "存档不存在，请重新进入游戏")
 		}
-		printer.TextError("GameClockLoad", "err", err)
+		gameLogError("GameClockLoad", "err", err)
 		return failState(resp, pb.GameCode_GAME_CODE_INTERNAL, "读取存档失败")
 	}
 	if req.GetExpectedVersion() != 0 && uint64(req.GetExpectedVersion()) != rec.Doc.Version {
@@ -879,7 +846,7 @@ func (s *Service) Sync(session SessionKey, req *pb.C2SGameSync) *pb.S2CGameState
 		if errors.Is(err, errRecordMissing) {
 			return failState(resp, pb.GameCode_GAME_CODE_NOT_FOUND, "存档不存在，请重新进入游戏")
 		}
-		printer.TextError("GameSyncLoad", "err", err)
+		gameLogError("GameSyncLoad", "err", err)
 		return failState(resp, pb.GameCode_GAME_CODE_INTERNAL, "读取存档失败")
 	}
 	events := s.settleAndSaveLocked(rec, nowMs)
@@ -905,7 +872,7 @@ func (s *Service) Log(session SessionKey, req *pb.C2SGameLog) *pb.S2CGameLogPage
 			resp.Code = pb.GameCode_GAME_CODE_NOT_FOUND
 			resp.Message = "存档不存在，请重新进入游戏"
 		} else {
-			printer.TextError("GameLogLoad", "err", err)
+			gameLogError("GameLogLoad", "err", err)
 			resp.Code = pb.GameCode_GAME_CODE_INTERNAL
 			resp.Message = "读取存档失败"
 		}

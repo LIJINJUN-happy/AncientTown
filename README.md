@@ -31,5 +31,6 @@ npm run dev -- --host 127.0.0.1
 | [验收手册](docs/验收手册.md) | 实机路线、解谜提示、老档兼容、回归检查 |
 | [客户端说明](Client/README.md) | 原有地标、经营规则及场景模块 |
 | [服务端游戏业务设计](Server/docs/game_server.md) | 行囊、主线、镇务的服务端规则、`game.proto` 协议、MongoDB 存档、时钟与测试 |
+| [服务端权威移动设计](Server/docs/movement_server.md) | interactive_server 的地图碰撞、输入校验、预测校正、跨实例所有权及接入顺序 |
 
 在 `Client` 目录执行 `npm test` 运行规则和通行测试，执行 `npm run build` 生成 `dist`。

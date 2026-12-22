@@ -96,7 +96,17 @@ func handleMove(data []byte, gateID int, sessionID uint32) {
 		deliver(gateID, sessionID, "S2CGameAck", &pb.S2CGameAck{Code: pb.GameCode_GAME_CODE_INVALID_REQUEST, Message: "C2SGameMove 解码失败"})
 		return
 	}
-	deliver(gateID, sessionID, "S2CGameAck", svc.Move(SessionKey{GateID: gateID, SessionID: sessionID}, req))
+	// 旧协议允许客户端直接改坐标，已经永久停用。保留回执只是为了让旧客户端
+	// 得到明确错误而不是一直等超时；新客户端只使用 interactive_server 的移动协议。
+	deliver(gateID, sessionID, "S2CGameAck", rejectLegacyMove(req))
+}
+
+func rejectLegacyMove(req *pb.C2SGameMove) *pb.S2CGameAck {
+	return &pb.S2CGameAck{
+		Code:      pb.GameCode_GAME_CODE_INVALID_REQUEST,
+		Message:   "C2SGameMove 已停用，请使用 interactive_server 的 C2SMoveEnter / C2SMoveInput",
+		RequestId: req.GetRequestId(),
+	}
 }
 
 func handleClock(data []byte, gateID int, sessionID uint32) {

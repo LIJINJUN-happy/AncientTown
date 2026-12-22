@@ -5,6 +5,10 @@
 > **云溪镇游戏业务**：背包、主线剧情、镇务经营、服务端时钟和两册存档已实现在 `actor_server` 的 `game` 模块中
 > （协议 `proto/mutual_pb/pb_src/game.proto`，规则域 `src/game/`，服务层 `src/actor_server/game/`）。
 > 规则来源、协议表、动作参数、一致性设计和启动/测试方法见 [docs/game_server.md](docs/game_server.md)。
+> **服务器权威移动**已实现在 `interactive_server/movement`（地图数据/规则在 `src/movement`）：
+> 客户端只发方向/序号，服务器推进坐标并校验速率和碰撞；`player_presence` 是权威位置，
+> 多台 interactive_server 以 `epoch+revision` 条件写栅栏。协议 13–16、接入顺序与测试见
+> [docs/movement_server.md](docs/movement_server.md)。旧 `C2SGameMove{x,z}` 已停用并只返回拒绝。
 
 ---
 

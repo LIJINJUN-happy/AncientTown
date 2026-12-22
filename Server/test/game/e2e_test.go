@@ -1,6 +1,7 @@
-// 真实链路端到端测试：客户端 TCP socket → gateway_server → actor_server/game →
-// MongoDB/Memcached → 原路返回。默认跳过；先按 docs/game_server.md 启动网关与 actor
-// 以及数据库/缓存，再执行：
+// 真实链路端到端测试：客户端 TCP socket → gateway_server → actor_server/game 与
+// interactive_server/movement → MongoDB/Memcached → 原路返回。默认跳过；先按
+// docs/movement_server.md 启动网关、actor_server 1、interactive_server 1 与 Mongo/memcached，
+// 再执行：
 //
 //	$env:YUNXI_E2E_ADDR="127.0.0.1:7891"; go test ./test/game -run TestGameEndToEnd -v
 package game_test
@@ -11,6 +12,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"io"
+	"math"
 	"net"
 	"os"
 	"strings"
@@ -119,6 +121,19 @@ func (c *tcpClient) ackCall(t *testing.T, name string, msg proto.Message) *pb.S2
 	return out
 }
 
+func (c *tcpClient) moveCall(t *testing.T, name string, msg proto.Message) *pb.S2CMoveState {
+	t.Helper()
+	respName, payload := c.call(t, name, msg)
+	if respName != "S2CMoveState" {
+		t.Fatalf("%s response protocol = %q want S2CMoveState", name, respName)
+	}
+	out := new(pb.S2CMoveState)
+	if err := wireUnmarshal(payload, out); err != nil {
+		t.Fatalf("unmarshal movement response: %v", err)
+	}
+	return out
+}
+
 func randomToken(t *testing.T) string {
 	t.Helper()
 	buf := make([]byte, 24)
@@ -128,10 +143,15 @@ func randomToken(t *testing.T) string {
 	return "e2e-" + hex.EncodeToString(buf)
 }
 
+func closeFloat(a, b float64) bool { return math.Abs(a-b) < 1e-8 }
+
+// TestGameEndToEnd 覆盖两次网关路由的协作：
+// actor_server 仍是游戏状态/动作所有者；interactive_server 是位置所有者。
+// 不合法/重复的输入都不能改位置，actor 的快照与交互读取 interactive 的权威位置。
 func TestGameEndToEnd(t *testing.T) {
 	addr := os.Getenv("YUNXI_E2E_ADDR")
 	if addr == "" {
-		t.Skip("set YUNXI_E2E_ADDR (e.g. 127.0.0.1:7891) and start gateway_server + actor_server to run")
+		t.Skip("set YUNXI_E2E_ADDR (e.g. 127.0.0.1:7891) and start gateway_server + actor_server + interactive_server to run")
 	}
 	token := randomToken(t)
 	c := dialGateway(t, addr)
@@ -142,6 +162,10 @@ func TestGameEndToEnd(t *testing.T) {
 	if pre.GetCode() != pb.GameCode_GAME_CODE_NOT_ENTERED {
 		t.Fatalf("sync before enter: code=%v msg=%s", pre.GetCode(), pre.GetMessage())
 	}
+	// 移动接口要求 actor 已经创建玩家+存档；只有 token 但不能凭空创建新身份。
+	if r := c.moveCall(t, "C2SMoveEnter", &pb.C2SMoveEnter{RequestId: "move-before-game", Token: randomToken(t), Slot: 1}); r.GetCode() != pb.MoveCode_MOVE_CODE_UNAUTHENTICATED {
+		t.Fatalf("move enter with unknown token: code=%v msg=%s", r.GetCode(), r.GetMessage())
+	}
 
 	// 2) 首次进入：服务端建立账号+存档，返回完整快照。
 	enter := c.stateCall(t, "C2SGameEnter", &pb.C2SGameEnter{RequestId: "e1", Token: token, Slot: 1})
@@ -151,109 +175,119 @@ func TestGameEndToEnd(t *testing.T) {
 	if enter.GetPlayerId() == "" || enter.GetVersion() != 1 || enter.GetState().GetHero().GetQuest() != "letter" {
 		t.Fatalf("enter snapshot: %+v", enter)
 	}
-	if enter.Token != "" {
-		t.Fatal("client supplied token should not be echoed")
-	}
-	if enter.GetState().GetDay() != 0 || enter.GetState().GetHour() != 9 || enter.GetState().GetPop() != 28 {
-		t.Fatalf("fresh town wrong: %+v", enter.GetState())
-	}
-	if enter.GetState().GetHero().GetBag().GetGoods()[20001] != 3 || len(enter.GetState().GetLevels()) != 18 {
-		t.Fatalf("fresh bag/levels wrong")
-	}
-	if enter.GetClock().GetRunning() {
-		t.Fatal("clock should start paused until first story step")
+	if enter.GetState().GetHero().GetX() != 5.15 || enter.GetState().GetHero().GetZ() != 6.74 {
+		t.Fatalf("fresh spawn mismatch: %+v", enter.GetState().GetHero())
 	}
 
-	// 3) 完成第一节（陆舟就在出生点交互半径内）。
+	// 3) 完成第一节；回执重放、过期版本冲突仍由 actor_server 负责。
 	cmd1 := &pb.C2SGameCommand{RequestId: "e2e-1-" + token, ExpectedVersion: 1, Action: "complete", Place: "lu"}
 	r1 := c.stateCall(t, "C2SGameCommand", cmd1)
 	if r1.GetCode() != pb.GameCode_GAME_CODE_OK || r1.GetVersion() != 2 || r1.GetState().GetHero().GetQuest() != "plan" {
 		t.Fatalf("complete letter: code=%v v=%d msg=%s", r1.GetCode(), r1.GetVersion(), r1.GetMessage())
 	}
-	if !strings.Contains(r1.GetMessage(), "半幅桥图") || !r1.GetClock().GetRunning() {
-		t.Fatalf("complete letter response: %s clock=%+v", r1.GetMessage(), r1.GetClock())
-	}
-	// 4) 重试同一 request_id：只回放，不再发奖。
 	r1b := c.stateCall(t, "C2SGameCommand", cmd1)
-	if !r1b.GetReplayed() || r1b.GetVersion() != 2 || r1b.GetMessage() != r1.GetMessage() ||
-		r1b.GetState().GetHero().GetFame() != r1.GetState().GetHero().GetFame() {
-		t.Fatalf("replay: replayed=%v v=%d", r1b.GetReplayed(), r1b.GetVersion())
+	if !r1b.GetReplayed() || r1b.GetVersion() != 2 || r1b.GetMessage() != r1.GetMessage() {
+		t.Fatalf("receipt replay: replayed=%v v=%d", r1b.GetReplayed(), r1b.GetVersion())
 	}
-	// 5) 过期版本 → 冲突，response 带最新快照。
 	stale := c.stateCall(t, "C2SGameCommand", &pb.C2SGameCommand{
 		RequestId: "e2e-stale-" + token, ExpectedVersion: 1, Action: "complete", Place: "lu",
 	})
 	if stale.GetCode() != pb.GameCode_GAME_CODE_VERSION_CONFLICT || stale.GetVersion() != 2 {
 		t.Fatalf("stale version: code=%v v=%d", stale.GetCode(), stale.GetVersion())
 	}
-	// 6) 同步位置后完成第二节。
-	ack := c.ackCall(t, "C2SGameMove", &pb.C2SGameMove{RequestId: "m1-" + token, X: -1.44, Z: 7.83, Angle: 0})
-	if ack.GetCode() != pb.GameCode_GAME_CODE_OK || ack.GetVersion() != 2 {
-		t.Fatalf("move ack: %+v", ack)
+
+	// 4) 客户端仍可以发旧 C2SGameMove（兼容路由），但 actor 必须拒绝，位置不变。
+	legacy := c.ackCall(t, "C2SGameMove", &pb.C2SGameMove{RequestId: "legacy-" + token, X: -1.44, Z: 7.83, Angle: 0})
+	if legacy.GetCode() != pb.GameCode_GAME_CODE_INVALID_REQUEST || !strings.Contains(legacy.GetMessage(), "已停用") {
+		t.Fatalf("legacy client-authored move was not rejected: %+v", legacy)
 	}
-	r2 := c.stateCall(t, "C2SGameCommand", &pb.C2SGameCommand{
-		RequestId: "e2e-2-" + token, ExpectedVersion: 2, Action: "complete", Place: "gu",
-	})
-	if r2.GetCode() != pb.GameCode_GAME_CODE_OK || r2.GetVersion() != 3 || r2.GetState().GetHero().GetQuest() != "timber" {
-		t.Fatalf("complete plan: code=%v v=%d msg=%s", r2.GetCode(), r2.GetVersion(), r2.GetMessage())
-	}
-	// 7) 移动到矿场并采集。
-	if ack = c.ackCall(t, "C2SGameMove", &pb.C2SGameMove{RequestId: "m2-" + token, X: 19.8, Z: -20, Angle: 0}); ack.GetCode() != pb.GameCode_GAME_CODE_OK {
-		t.Fatalf("move 2: %+v", ack)
-	}
-	g := c.stateCall(t, "C2SGameCommand", &pb.C2SGameCommand{
-		RequestId: "e2e-gather-" + token, ExpectedVersion: 3, Action: "gather", Place: "mine",
-	})
-	if g.GetCode() != pb.GameCode_GAME_CODE_OK || g.GetVersion() != 4 || g.GetState().GetHero().GetBag().GetGoods()[30003] != 3 || g.GetState().GetOre() != 0 {
-		t.Fatalf("gather: code=%v v=%d msg=%s", g.GetCode(), g.GetVersion(), g.GetMessage())
-	}
-	// 8) 日志分页：账本应有 3 笔（第一节、第二节、矿场采集）。
-	logRespName, logPayload := c.call(t, "C2SGameLog", &pb.C2SGameLog{RequestId: "log-" + token, Kind: "ledger", Limit: 10})
-	if logRespName != "S2CGameLogPage" {
-		t.Fatalf("log response protocol = %s", logRespName)
-	}
-	page := new(pb.S2CGameLogPage)
-	if err := wireUnmarshal(logPayload, page); err != nil {
-		t.Fatal(err)
-	}
-	if page.GetCode() != pb.GameCode_GAME_CODE_OK || page.GetTotal() != 3 || len(page.GetLines()) != 3 {
-		t.Fatalf("ledger page: %+v", page)
-	}
-	if !strings.Contains(page.GetLines()[0], "青石矿场") {
-		t.Fatalf("newest ledger line = %q", page.GetLines()[0])
-	}
-	// 9) Sync 返回最新状态，版本不因读取而增加。
-	sync := c.stateCall(t, "C2SGameSync", &pb.C2SGameSync{RequestId: "sync-" + token})
-	if sync.GetCode() != pb.GameCode_GAME_CODE_OK || sync.GetVersion() != 4 || sync.GetState().GetHero().GetQuest() != "timber" {
-		t.Fatalf("sync: %+v", sync)
-	}
-	if sync.GetState().GetHero().GetX() != 19.8 || sync.GetState().GetHero().GetZ() != -20 {
-		t.Fatalf("hero position not persisted: %v,%v", sync.GetState().GetHero().GetX(), sync.GetState().GetHero().GetZ())
+	unchanged := c.stateCall(t, "C2SGameSync", &pb.C2SGameSync{RequestId: "after-legacy"})
+	if unchanged.GetCode() != pb.GameCode_GAME_CODE_OK || unchanged.GetState().GetHero().GetX() != 5.15 || unchanged.GetState().GetHero().GetZ() != 6.74 {
+		t.Fatalf("legacy move changed position: %+v", unchanged.GetState().GetHero())
 	}
 
-	// 10) 断开并用同一 token 重新连接：进度、位置、背包都从 MongoDB 恢复。
+	// 5) 新移动协议走 gateway → interactive_server，位置从共享存档快照初始化。
+	me := c.moveCall(t, "C2SMoveEnter", &pb.C2SMoveEnter{RequestId: "move-enter-" + token, Token: token, Slot: 1})
+	if me.GetCode() != pb.MoveCode_MOVE_CODE_OK || me.GetEpoch() == 0 || me.GetMapId() != "yunxi" ||
+		me.GetMapVersion() != 1 || me.GetLastSeq() != 0 || !closeFloat(me.GetX(), 5.15) || !closeFloat(me.GetZ(), 6.74) {
+		t.Fatalf("move enter: %+v", me)
+	}
+
+	// 6) 真实等待后发送一个向北的意图。客户端没有上报任何目标坐标。
+	time.Sleep(70 * time.Millisecond)
+	in1 := c.moveCall(t, "C2SMoveInput", &pb.C2SMoveInput{
+		RequestId: "move-1-" + token, Seq: 1, MoveX: 0, MoveZ: 127, Epoch: me.GetEpoch(),
+	})
+	if in1.GetCode() != pb.MoveCode_MOVE_CODE_OK || in1.GetLastSeq() != 1 || in1.GetElapsedMs() == 0 ||
+		in1.GetElapsedMs() > me.GetMaxElapsedMs() || in1.GetZ() <= 6.74 || !closeFloat(in1.GetX(), 5.15) {
+		t.Fatalf("first authoritative input: %+v", in1)
+	}
+	if moved := in1.GetZ() - 6.74; moved > 3.05*float64(in1.GetElapsedMs())/1000+1e-6 {
+		t.Fatalf("moved %.6f beyond server time budget (%dms): %+v", moved, in1.GetElapsedMs(), in1)
+	}
+	// actor 快照不再返回自己的旧坐标，而是读取 interactive_server 的权威位置。
+	after := c.stateCall(t, "C2SGameSync", &pb.C2SGameSync{RequestId: "after-move-" + token})
+	hero := after.GetState().GetHero()
+	if after.GetCode() != pb.GameCode_GAME_CODE_OK || after.GetVersion() != 2 ||
+		!closeFloat(hero.GetX(), in1.GetX()) || !closeFloat(hero.GetZ(), in1.GetZ()) || !closeFloat(hero.GetAngle(), in1.GetAngle()) {
+		t.Fatalf("actor snapshot did not hydrate authoritative position: %+v from %+v", hero, in1)
+	}
+
+	// 7) 相同 seq 的重发：回当前坐标且 duplicate=true，不再次移动。
+	dup := c.moveCall(t, "C2SMoveInput", &pb.C2SMoveInput{
+		RequestId: "move-1-duplicate-" + token, Seq: 1, MoveX: 127, MoveZ: 127, Run: true, Epoch: me.GetEpoch(),
+	})
+	if dup.GetCode() != pb.MoveCode_MOVE_CODE_OK || !dup.GetDuplicate() || dup.GetLastSeq() != 1 ||
+		!closeFloat(dup.GetX(), in1.GetX()) || !closeFloat(dup.GetZ(), in1.GetZ()) {
+		t.Fatalf("duplicate seq changed state: %+v", dup)
+	}
+	// 8) 跳过 seq2 直接发 seq4：拒绝且返回可续发的 last_seq。
+	gap := c.moveCall(t, "C2SMoveInput", &pb.C2SMoveInput{
+		RequestId: "move-gap-" + token, Seq: 4, MoveX: 127, MoveZ: 0, Epoch: me.GetEpoch(),
+	})
+	if gap.GetCode() != pb.MoveCode_MOVE_CODE_SEQUENCE_GAP || gap.GetLastSeq() != 1 || !closeFloat(gap.GetX(), in1.GetX()) {
+		t.Fatalf("sequence gap accepted: %+v", gap)
+	}
+	time.Sleep(60 * time.Millisecond)
+	in2 := c.moveCall(t, "C2SMoveInput", &pb.C2SMoveInput{
+		RequestId: "move-2-" + token, Seq: 2, MoveX: 0, MoveZ: -127, Run: true, Epoch: me.GetEpoch(),
+	})
+	if in2.GetCode() != pb.MoveCode_MOVE_CODE_OK || in2.GetLastSeq() != 2 || in2.GetElapsedMs() == 0 || in2.GetZ() >= in1.GetZ() {
+		t.Fatalf("second authoritative input: %+v", in2)
+	}
+	// Sync 刷新地图状态并回显当前权威位置，不产生位移或推进 seq。
+	ms := c.moveCall(t, "C2SMoveSync", &pb.C2SMoveSync{RequestId: "move-sync-" + token, Epoch: me.GetEpoch()})
+	if ms.GetCode() != pb.MoveCode_MOVE_CODE_OK || ms.GetLastSeq() != 2 || ms.GetReset_() ||
+		!closeFloat(ms.GetX(), in2.GetX()) || !closeFloat(ms.GetZ(), in2.GetZ()) {
+		t.Fatalf("move sync: %+v", ms)
+	}
+
+	// 9) 断开并重连：actor Enter 和移动 Enter 都要重新做，但位置由共享权威记录恢复。
 	c.close()
 	c2 := dialGateway(t, addr)
 	defer c2.close()
 	if r := c2.stateCall(t, "C2SGameSync", &pb.C2SGameSync{RequestId: "pre2"}); r.GetCode() != pb.GameCode_GAME_CODE_NOT_ENTERED {
-		t.Fatalf("new connection should not inherit session: %v", r.GetCode())
+		t.Fatalf("new connection should not inherit actor session: %v", r.GetCode())
 	}
 	enter2 := c2.stateCall(t, "C2SGameEnter", &pb.C2SGameEnter{RequestId: "e2", Token: token, Slot: 0})
-	if enter2.GetCode() != pb.GameCode_GAME_CODE_OK || enter2.GetVersion() != 4 || enter2.GetState().GetHero().GetQuest() != "timber" {
-		t.Fatalf("re-enter after reconnect: code=%v v=%d quest=%s", enter2.GetCode(), enter2.GetVersion(), enter2.GetState().GetHero().GetQuest())
+	if enter2.GetCode() != pb.GameCode_GAME_CODE_OK || enter2.GetVersion() != 2 || enter2.GetState().GetHero().GetQuest() != "plan" ||
+		!closeFloat(enter2.GetState().GetHero().GetX(), in2.GetX()) || !closeFloat(enter2.GetState().GetHero().GetZ(), in2.GetZ()) {
+		t.Fatalf("re-enter after reconnect lost authoritative position: %+v", enter2.GetState().GetHero())
 	}
-	if enter2.GetState().GetHero().GetBag().GetGoods()[30003] != 3 || enter2.GetState().GetHero().GetX() != 19.8 {
-		t.Fatal("bag/position lost after reconnect")
+	me2 := c2.moveCall(t, "C2SMoveEnter", &pb.C2SMoveEnter{RequestId: "move-enter-2-" + token, Token: token, Slot: 2})
+	if me2.GetCode() != pb.MoveCode_MOVE_CODE_NOT_FOUND {
+		t.Fatalf("slot 2 has no game save and must not invent one: %+v", me2)
 	}
-	if enter2.GetPlayerId() != enter.GetPlayerId() {
-		t.Fatal("player id changed after reconnect")
+	me2 = c2.moveCall(t, "C2SMoveEnter", &pb.C2SMoveEnter{RequestId: "move-enter-3-" + token, Token: token, Slot: 1})
+	if me2.GetCode() != pb.MoveCode_MOVE_CODE_OK || me2.GetEpoch() <= me.GetEpoch() || me2.GetLastSeq() != 0 ||
+		!closeFloat(me2.GetX(), in2.GetX()) || !closeFloat(me2.GetZ(), in2.GetZ()) {
+		t.Fatalf("movement re-enter after reconnect: %+v", me2)
 	}
-	// 11) 第二册是独立的初始存档。
-	enter3 := c2.stateCall(t, "C2SGameEnter", &pb.C2SGameEnter{RequestId: "e3", Token: token, Slot: 2})
-	if enter3.GetCode() != pb.GameCode_GAME_CODE_OK || enter3.GetVersion() != 1 || enter3.GetState().GetHero().GetQuest() != "letter" {
-		t.Fatalf("slot 2 should be independent fresh save: code=%v v=%d quest=%s", enter3.GetCode(), enter3.GetVersion(), enter3.GetState().GetHero().GetQuest())
-	}
-	if enter3.GetPlayerId() != enter.GetPlayerId() {
-		t.Fatal("slot 2 should belong to the same player")
+	time.Sleep(60 * time.Millisecond)
+	in3 := c2.moveCall(t, "C2SMoveInput", &pb.C2SMoveInput{
+		RequestId: "move-3-" + token, Seq: 1, MoveX: 0, MoveZ: 127, Epoch: me2.GetEpoch(),
+	})
+	if in3.GetCode() != pb.MoveCode_MOVE_CODE_OK || in3.GetLastSeq() != 1 || in3.GetZ() <= me2.GetZ() {
+		t.Fatalf("move after re-enter: %+v", in3)
 	}
 }

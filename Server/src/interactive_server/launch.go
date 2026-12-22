@@ -3,6 +3,7 @@ package interactive_server
 import (
 	"mixture/src/common/printer"
 	"mixture/src/common/server_common"
+	movement "mixture/src/interactive_server/movement"
 	"os"
 	"strconv"
 	"sync"
@@ -28,9 +29,10 @@ func Run() {
 	//加载模块功能（模块关闭同步）
 	var modWaitGroup sync.WaitGroup
 
-	//xxx系统
-	xxxMod := server_common.CreateMod("interactiveSerxxx", 2048, func() error { return nil }, func() error { return nil }, &modWaitGroup)
-	xxxMod.RegisterProtoHandleCaller("C2STestxxx", func(data []byte, gateId int, sessionID uint32) { return })
+	//服务器权威移动：只接收移动意图，位置/碰撞/输入速率由服务器决定。
+	//详见 docs/movement_server.md。
+	movementMod := server_common.CreateMod("movement", 4096, movement.ModInit, movement.ServerDown, &modWaitGroup)
+	movement.Register(movementMod)
 
 	modWaitGroup.Wait()
 }

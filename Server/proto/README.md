@@ -48,13 +48,17 @@
 | `S2CBroadcast` | 3 | 客户端协议 | `gateway_server` | 最终下发给客户端的广播封装 |
 | `C2SGameEnter` | 4 | 客户端协议 | `actor_server` | 进入游戏、新建/恢复玩家与存档 |
 | `C2SGameCommand` | 5 | 客户端协议 | `actor_server` | 提交一个业务动作（背包/主线/镇务） |
-| `C2SGameMove` | 6 | 客户端协议 | `actor_server` | 同步林川位置（不消耗版本号） |
+| `C2SGameMove` | 6 | 客户端协议 | `actor_server` | 已废弃；固定回 `INVALID_REQUEST` 的兼容入口，不写位置 |
 | `C2SGameClock` | 7 | 客户端协议 | `actor_server` | 设置/同步服务端时钟 |
 | `C2SGameSync` | 8 | 客户端协议 | `actor_server` | 拉取最新快照（心跳） |
 | `C2SGameLog` | 9 | 客户端协议 | `actor_server` | 分页读取镇志 / 随身账簿 |
 | `S2CGameState` | 10 | 客户端协议 | `gateway_server` | 游戏快照（所有 Enter/Command/Clock/Sync 的响应） |
-| `S2CGameAck` | 11 | 客户端协议 | `gateway_server` | 位置同步回执 |
+| `S2CGameAck` | 11 | 客户端协议 | `gateway_server` | 旧 Move 的兼容拒绝回执 |
 | `S2CGameLogPage` | 12 | 客户端协议 | `gateway_server` | 镇志 / 账簿分页响应 |
+| `C2SMoveEnter` | 13 | 客户端协议 | `interactive_server` | 认证并取得/接管权威移动所有权 |
+| `C2SMoveInput` | 14 | 客户端协议 | `interactive_server` | 提交方向/奔跑意图和连续序号；服务器推进位置 |
+| `C2SMoveSync` | 15 | 客户端协议 | `interactive_server` | 读取当前位置并刷新任务机关 |
+| `S2CMoveState` | 16 | 客户端协议 | `gateway_server` | 移动 Enter/Input/Sync 的统一响应 |
 | `S2SHotFixModularizedSerSettings` | 10000 | 内部协议 | `modularized_server` | modularized 热更配置 |
 | `S2SHotFixInteractiveSerSettings` | 15000 | 内部协议 | `interactive_server` | interactive 热更配置 |
 | `S2SHotFixWebSerSettings` | 20000 | 内部协议 | `web_server` | web 热更配置 |
@@ -81,6 +85,18 @@
 - 快照 `GameSave.history` 与 `GameBag.ledger` 在状态推送中恒为空，完整日志用 `C2SGameLog` 分页读取，
   保证每个业务载荷不超过 4092 B。
 - 修改 `game.proto` 后同样执行 `script/win/protobuf.bat`（或 Unix 脚本）；它们已包含 `game.proto`。
+
+### 权威移动协议（`pb_src/movement.proto`）
+
+移动协议与游戏协议共用 `pb` 包，但由 `interactive_server/movement` 处理，定义见
+`mutual_pb/pb_src/movement.proto`、生成代码 `mutual_pb/pb/movement.pb.go`。协议号 13–15
+路由到 `interactive_server`，16 的路由目标为 `gateway_server`（由网关投递给客户端）。
+客户端只提交方向意图与 `seq/epoch`，不提交坐标；`MoveCode` 定义成功、重复、跳号、被新
+Enter 接管、存储冲突等返回码。字段语义、预测校正与跨实例设置见
+[docs/movement_server.md](../docs/movement_server.md)。
+
+当前 `_Version_` 为 `20261222MoveV1`（两份 `allprotocol.json` 同步）。协议生成脚本同时
+包含 `game.proto` 与 `movement.proto`。
 
 ## 业务代码中的使用方式
 

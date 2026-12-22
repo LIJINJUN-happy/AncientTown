@@ -12,6 +12,7 @@ import (
 	pb "mixture/proto/mutual_pb/pb"
 	rules "mixture/src/game"
 	"mixture/src/gateway_server"
+	movement "mixture/src/movement"
 )
 
 type testClock struct{ now time.Time }
@@ -34,6 +35,38 @@ func enterMust(t *testing.T, svc *Service, key SessionKey, token string, slot ui
 		t.Fatalf("Enter failed: %v %s", resp.GetCode(), resp.GetMessage())
 	}
 	return resp
+}
+
+// placeHero 模拟 interactive_server 的权威位置已经更新。actor 测试直接写
+// 共享位置存储来准备场景，和客户端没有任何“上报坐标”的接口对应。
+func placeHero(t *testing.T, svc *Service, playerID string, slot uint32, x, z, angle float64) {
+	t.Helper()
+	presence, ok := svc.presence.(*movement.MemoryPresenceStore)
+	if !ok {
+		t.Fatal("actor unit tests require the in-memory presence store")
+	}
+	id := fmt.Sprintf("%s:%d", playerID, slot)
+	doc, err := presence.LoadPresence(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if doc == nil {
+		doc = &movement.Presence{
+			ID: id, PlayerID: playerID, Slot: slot, MapID: "yunxi", MapVersion: 1,
+			X: x, Z: z, Angle: angle, Epoch: 1, Revision: 1, OwnerID: "actor-test",
+		}
+		if err := presence.CreatePresence(doc); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	oldEpoch, oldRevision := doc.Epoch, doc.Revision
+	doc.X, doc.Z, doc.Angle = x, z, angle
+	doc.Revision++
+	matched, err := presence.UpdatePresence(doc, oldEpoch, oldRevision)
+	if err != nil || !matched {
+		t.Fatalf("place hero: matched=%v err=%v", matched, err)
+	}
 }
 
 func TestEnterCreatesPlayerAndSlotsAreIndependent(t *testing.T) {
@@ -193,17 +226,14 @@ func TestCommandFlowIdempotencyAndVersion(t *testing.T) {
 		t.Fatalf("sync changed version: %d", s.Version)
 	}
 
-	// 走到顾青处完成 plan。
-	ack := svc.Move(testSession, &pb.C2SGameMove{RequestId: "m1", X: -1.44, Z: 7.83, Angle: 0})
-	if ack.GetCode() != pb.GameCode_GAME_CODE_OK || ack.Version != 2 {
-		t.Fatalf("move: %+v", ack)
-	}
+	// 走到顾青处完成 plan（位置由 authoritative presence 更新，客户端不能上报）。
+	placeHero(t, svc, e.PlayerId, 1, -1.44, 7.83, 0)
 	r3 := svc.Command(testSession, &pb.C2SGameCommand{RequestId: "c2", ExpectedVersion: 2, Action: "complete", Place: "gu"})
 	if r3.GetCode() != pb.GameCode_GAME_CODE_OK || r3.Version != 3 || r3.State.Hero.Quest != "timber" {
 		t.Fatalf("complete plan: code=%v v=%d msg=%s", r3.GetCode(), r3.Version, r3.Message)
 	}
 	// 采集：成功 +1 版本；同日重复被拒且版本不变。
-	svc.Move(testSession, &pb.C2SGameMove{X: 19.8, Z: -20})
+	placeHero(t, svc, e.PlayerId, 1, 19.8, -20, 0)
 	g := svc.Command(testSession, &pb.C2SGameCommand{RequestId: "g1", ExpectedVersion: 3, Action: "gather", Place: "mine"})
 	if g.GetCode() != pb.GameCode_GAME_CODE_OK || g.Version != 4 || g.State.Hero.Bag.Goods[30003] != 3 || g.State.Ore != 0 {
 		t.Fatalf("gather: code=%v v=%d goods=%v ore=%d", g.GetCode(), g.Version, g.State.Hero.Bag.Goods, g.State.Ore)
@@ -326,7 +356,7 @@ func TestPersistenceRestartAndReceiptReplay(t *testing.T) {
 	if far.GetCode() != pb.GameCode_GAME_CODE_RULE_REJECTED || far.Version != 2 {
 		t.Fatalf("remote after restart: %v v=%d", far.GetCode(), far.Version)
 	}
-	svc2.Move(testSession, &pb.C2SGameMove{X: -1.44, Z: 7.83})
+	placeHero(t, svc2, e.PlayerId, 1, -1.44, 7.83, 0)
 	ok := svc2.Command(testSession, &pb.C2SGameCommand{RequestId: "c2b", ExpectedVersion: 2, Action: "complete", Place: "gu"})
 	if ok.GetCode() != pb.GameCode_GAME_CODE_OK || ok.Version != 3 {
 		t.Fatalf("after move: %v %s", ok.GetCode(), ok.Message)
@@ -347,26 +377,30 @@ func TestPersistenceRestartAndReceiptReplay(t *testing.T) {
 	}
 }
 
-func TestMoveValidationAndLogPaging(t *testing.T) {
+func TestLegacyMoveRejectedAndLogPaging(t *testing.T) {
 	svc, _, _ := newTestEnv()
 	e := enterMust(t, svc, testSession, "", 1)
-	if r := svc.Move(SessionKey{GateID: 1, SessionID: 123}, &pb.C2SGameMove{X: 0, Z: 0}); r.GetCode() != pb.GameCode_GAME_CODE_NOT_ENTERED {
-		t.Fatalf("move not entered: %v", r.GetCode())
-	}
+	// 旧 Move 接口一律拒绝，即使坐标看起来在合法范围内；actor 不能再改位置。
 	for _, req := range []*pb.C2SGameMove{
-		{X: math.NaN(), Z: 0}, {X: 100, Z: 0}, {X: 0, Z: -100}, {X: math.Inf(1), Z: 0},
+		{RequestId: "legacy", X: 1.25, Z: 2.5, Angle: 0.75},
+		{X: math.NaN(), Z: 0}, {X: 19.8, Z: -20},
 	} {
-		if r := svc.Move(testSession, req); r.GetCode() != pb.GameCode_GAME_CODE_INVALID_REQUEST {
-			t.Fatalf("bad move %+v accepted: %v", req, r.GetCode())
+		ack := rejectLegacyMove(req)
+		if ack.GetCode() != pb.GameCode_GAME_CODE_INVALID_REQUEST || ack.GetRequestId() != req.GetRequestId() {
+			t.Fatalf("legacy move %+v was not rejected: %+v", req, ack)
 		}
 	}
-	ack := svc.Move(testSession, &pb.C2SGameMove{RequestId: "m", X: 1.25, Z: 2.5, Angle: 0.75})
-	if ack.GetCode() != pb.GameCode_GAME_CODE_OK || ack.Version != 1 || ack.X != 1.25 || ack.Z != 2.5 || ack.Angle != 0.75 {
-		t.Fatalf("move ack: %+v", ack)
+	before := svc.Sync(testSession, &pb.C2SGameSync{RequestId: "before"})
+	if before.GetState().GetHero().GetX() != 5.15 || before.GetState().GetHero().GetZ() != 6.74 || before.Version != 1 {
+		t.Fatalf("legacy move changed authoritative position: %+v", before.GetState().GetHero())
+	}
+	// 只为日志分页测试准备记录。
+	rec := svc.records[e.PlayerId+":1"]
+	if rec.State.Hero.X != 5.15 {
+		t.Fatal("unexpected cached position")
 	}
 
 	// 直接构造长日志，验证分页、倒序与字节预算。
-	rec := svc.records[e.PlayerId+":1"]
 	rec.State.History = make([]string, 25)
 	for i := range rec.State.History {
 		rec.State.History[i] = fmt.Sprintf("history-%02d", i)
@@ -416,6 +450,56 @@ func TestMoveValidationAndLogPaging(t *testing.T) {
 	}
 	if len(pbPage.Lines) >= 20 || used > logPageByteLimit {
 		t.Fatalf("byte budget not applied: lines=%d bytes=%d", len(pbPage.Lines), used)
+	}
+}
+
+// failingPresenceReader 模拟共享位置存储暂时不可用：actor 不能退回旧坐标继续放行交互。
+type failingPresenceReader struct{}
+
+func (failingPresenceReader) LoadPresence(string) (*movement.Presence, error) {
+	return nil, fmt.Errorf("injected presence read failure")
+}
+func (failingPresenceReader) CreatePresence(*movement.Presence) error {
+	return fmt.Errorf("unavailable")
+}
+func (failingPresenceReader) UpdatePresence(*movement.Presence, uint64, uint64) (bool, error) {
+	return false, fmt.Errorf("unavailable")
+}
+
+func TestActorReadsAuthoritativePresenceAndFailsClosed(t *testing.T) {
+	svc, _, _ := newTestEnv()
+	e := enterMust(t, svc, testSession, "", 1)
+	// 完成第一节后到达顾青的位置由 interactive_server 记录，actor 只读。
+	if r := svc.Command(testSession, &pb.C2SGameCommand{RequestId: "letter", ExpectedVersion: 1, Action: "complete", Place: "lu"}); r.GetCode() != pb.GameCode_GAME_CODE_OK {
+		t.Fatalf("complete letter: %v %s", r.GetCode(), r.Message)
+	}
+	if r := svc.Command(testSession, &pb.C2SGameCommand{RequestId: "too-far", ExpectedVersion: 2, Action: "complete", Place: "gu"}); r.GetCode() != pb.GameCode_GAME_CODE_RULE_REJECTED {
+		t.Fatalf("should be too far before authoritative move: %v", r.GetCode())
+	}
+	placeHero(t, svc, e.PlayerId, 1, -1.44, 7.83, 0.4)
+	s := svc.Sync(testSession, &pb.C2SGameSync{RequestId: "at-gu"})
+	if s.GetCode() != pb.GameCode_GAME_CODE_OK || s.State.Hero.X != -1.44 || s.State.Hero.Z != 7.83 || s.State.Hero.Angle != 0.4 {
+		t.Fatalf("snapshot did not read authoritative presence: %+v", s.State.GetHero())
+	}
+	if s.Version != 2 {
+		t.Fatalf("reading presence must not change version: %d", s.Version)
+	}
+	if r := svc.Command(testSession, &pb.C2SGameCommand{RequestId: "at-gu-now", ExpectedVersion: 2, Action: "complete", Place: "gu"}); r.GetCode() != pb.GameCode_GAME_CODE_OK {
+		t.Fatalf("command at authoritative position: %v %s", r.GetCode(), r.Message)
+	}
+	// 原始 game_saves 中的坐标可能因其它请求的 CAS 保存而较旧；下一次读取仍要由
+	// presence 覆盖，不能用旧存档的快照放行或把客户端拉回旧地点。
+	doc, _ := svc.store.LoadSave(e.PlayerId + ":1")
+	if doc == nil || !strings.Contains(doc.StateJSON, `"x":-1.44`) {
+		t.Fatalf("latest persisted game save should carry last refreshed position: %s", doc.StateJSON)
+	}
+	// presence 读取失败时同步直接失败，不沿用内存里的旧坐标。
+	svc.presence = failingPresenceReader{}
+	if failed := svc.Sync(testSession, &pb.C2SGameSync{RequestId: "presence-down"}); failed.GetCode() != pb.GameCode_GAME_CODE_INTERNAL {
+		t.Fatalf("presence outage must fail closed: %v", failed.GetCode())
+	}
+	if failed := svc.Command(testSession, &pb.C2SGameCommand{RequestId: "presence-down-cmd", ExpectedVersion: 3, Action: "gather", Place: "mine"}); failed.GetCode() != pb.GameCode_GAME_CODE_INTERNAL {
+		t.Fatalf("command during presence outage must fail closed: %v", failed.GetCode())
 	}
 }
 
@@ -490,10 +574,7 @@ func TestFullChapterThroughServiceAndPacketBudget(t *testing.T) {
 					if !ok {
 						t.Fatalf("unknown place %s", id)
 					}
-					ack := svc.Move(testSession, &pb.C2SGameMove{X: pl.X, Z: pl.Z, Angle: 0})
-					if ack.GetCode() != pb.GameCode_GAME_CODE_OK {
-						t.Fatalf("move %s: %v %s", id, ack.GetCode(), ack.Message)
-					}
+					placeHero(t, svc, e.PlayerId, 1, pl.X, pl.Z, 0)
 					cmdNo++
 					cmd := &pb.C2SGameCommand{
 						RequestId: fmt.Sprintf("play-%s-%d", route, cmdNo), ExpectedVersion: version,

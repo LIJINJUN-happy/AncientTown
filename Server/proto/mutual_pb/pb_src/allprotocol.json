@@ -11,5 +11,9 @@
   "S2CGameState": 10,
   "S2CGameAck": 11,
   "S2CGameLogPage": 12,
-  "_Version_": "20261222GameV1"
+  "C2SMoveEnter": 13,
+  "C2SMoveInput": 14,
+  "C2SMoveSync": 15,
+  "S2CMoveState": 16,
+  "_Version_": "20261222MoveV1"
 }

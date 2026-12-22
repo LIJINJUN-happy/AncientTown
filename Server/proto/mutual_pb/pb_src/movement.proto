@@ -1,0 +1,74 @@
+syntax = "proto3";
+package movement;
+option go_package = "/pb";
+
+// ============================================================================
+// 云溪镇服务器权威移动协议（客户端 <-> interactive_server）
+//
+// 客户端只提交意图（方向、是否奔跑）与输入序号，不能提交自己的坐标/朝向。
+// 位置、输入速率与碰撞由 interactive_server 计算；角色交互仍由 actor_server
+// 的 game 模块处理。协议定义与 JSON 映射共用，JSON 模式下不区分大小写地接受
+// snake_case / lowerCamelCase（标准 protojson）。
+// ============================================================================
+
+enum MoveCode {
+  MOVE_CODE_OK = 0;
+  MOVE_CODE_INVALID_REQUEST = 1;  // 参数、输入向量、序号或 epoch 格式错误
+  MOVE_CODE_UNAUTHENTICATED = 2;  // Enter 的玩家令牌不存在或格式错误
+  MOVE_CODE_NOT_ENTERED = 3;      // 当前连接还没有成功执行 C2SMoveEnter
+  MOVE_CODE_NOT_FOUND = 4;        // 还没有游戏存档；先调用 C2SGameEnter
+  MOVE_CODE_REPLACED = 5;         // 同一存档被新的 Enter 接管，旧 epoch 已失效
+  MOVE_CODE_SEQUENCE_GAP = 6;     // 跳过了输入序号；返回当前 last_seq 供客户端续发
+  MOVE_CODE_CONFLICT = 7;         // 并发写冲突，未修改位置；重新 Sync/Enter 后再试
+  MOVE_CODE_INTERNAL = 8;         // 存储等内部错误
+}
+
+// 进入权威移动。只接受已有的玩家令牌（先用 actor_server 的 C2SGameEnter 建号/建档）。
+// 每次成功 Enter 都会把该存档的移动所有权切到当前会话：epoch+1、last_seq 归零。
+// 同一会话重试相同 request_id 不会再次切换所有权。
+message C2SMoveEnter {
+  string request_id = 1;
+  string token = 2;
+  uint32 slot = 3;                  // 0 视为 1；只接受 1 或 2
+}
+
+// 一个 20Hz 左右（每 50ms）的移动输入。seq 从 1 开始连续递增，重发必须使用相同 seq。
+// move_x/move_z 取值 -127..127，按数字摇杆处理（模长 > 127 时先归一化）。
+message C2SMoveInput {
+  string request_id = 1;            // 仅回显，不用于幂等；seq 才是输入幂等键
+  uint64 seq = 2;
+  int32 move_x = 3;
+  int32 move_z = 4;
+  bool run = 5;                     // 移动意图；服务器按规则决定允许的速度
+  uint64 epoch = 6;                 // C2SMoveEnter 返回的所有权 epoch
+}
+
+// 无位移地读取服务器当前位置，并让服务器刷新地图机关（任务推进后调用一次）。
+message C2SMoveSync {
+  string request_id = 1;
+  uint64 epoch = 2;
+}
+
+// Enter / Input / Sync 的统一响应。x/z/angle 只以本响应的值为准；
+// 收到 REPLACED 或 SEQUENCE_GAP 时客户端应以 last_seq 重新对齐输入。
+message S2CMoveState {
+  MoveCode code = 1;
+  string message = 2;
+  string request_id = 3;
+  string player_id = 4;
+  uint32 slot = 5;
+  uint64 epoch = 6;
+  string map_id = 7;
+  uint32 map_version = 8;
+  double x = 9;
+  double z = 10;
+  double angle = 11;
+  uint64 last_seq = 12;             // 已处理的最大输入序号
+  uint64 revision = 13;             // 权威位置记录的修订号（诊断/并发栅栏）
+  bool duplicate = 14;              // true：该 seq 已处理过，本次未再移动或推进时间
+  bool blocked = 15;                // true：本次位移有碰撞，实际位移小于请求的位移
+  uint32 elapsed_ms = 16;           // 本次实际结算的毫秒数（0..100）
+  int64 server_time_ms = 17;
+  uint32 max_elapsed_ms = 18;       // 服务器单次允许结算的最大时长，客户端可据此节流
+  bool reset = 19;                  // true：原位置已不合法（例如机关关闭），服务器已送回出生点
+}

@@ -107,7 +107,9 @@ message C2SGameCommand {
   string note_id = 12;               // 家书 ID（read_note）
 }
 
-// 同步林川位置。移动由客户端预测，仅用于交互距离与重启恢复；不消耗版本号。
+// 已废弃：旧接口信任客户端上报的坐标，不能再用于更新位置。
+// 仅保留协议号与解码兼容，actor_server 会返回 GAME_CODE_INVALID_REQUEST；
+// 新客户端必须走 interactive_server 的 C2SMoveEnter / C2SMoveInput / C2SMoveSync。
 message C2SGameMove {
   string request_id = 1;
   double x = 2;
@@ -160,7 +162,7 @@ message S2CGameState {
   string protocol_version = 17;      // allprotocol.json 的 _Version_
 }
 
-// 位置同步的轻量回执。
+// 旧 C2SGameMove 的兼容拒绝回执；权威位置见 movement.S2CMoveState。
 message S2CGameAck {
   GameCode code = 1;
   string message = 2;

@@ -24,6 +24,7 @@ mutualProtocol(){
   protoc -I . --go_out=../   ./test.proto
   protoc -I . --go_out=../   ./client_broadcast.proto
   protoc -I . --go_out=../   ./game.proto
+  protoc -I . --go_out=../   ./movement.proto
 
   cd ../../../
   cd proto

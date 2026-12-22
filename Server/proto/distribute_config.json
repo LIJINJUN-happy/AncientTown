@@ -13,6 +13,9 @@
   ],
 
   "CS_interactive_server": [
+    "C2SMoveEnter",
+    "C2SMoveInput",
+    "C2SMoveSync"
   ],
 
   "CS_gateway_server": [
@@ -20,7 +23,8 @@
     "S2CBroadcast",
     "S2CGameState",
     "S2CGameAck",
-    "S2CGameLogPage"
+    "S2CGameLogPage",
+    "S2CMoveState"
   ],
 
   "CS_web_server": [
