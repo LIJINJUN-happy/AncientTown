@@ -39,6 +39,10 @@ test("镇里新增牵牛、牵羊、赶驴、骑马和结伴的老少街坊", ()
   for (const actor of village.actors) {
     assert.ok(actor.animal || actor.members?.length > 0);
     assert.ok(["herder", "rider", "stroller"].includes(actor.type));
+    if (actor.type === "herder") {
+      assert.ok(actor.animalRoot && actor.tow && actor.rope);
+      assert.ok(!actor.root.children.includes(actor.animal));
+    }
   }
 });
 
@@ -112,7 +116,7 @@ test("所有新增行走角色的路线随随机种子变化，不再固定同�
   assert.ok(pa.some((x, i) => Math.abs(x - pb[i]) > 0.2));
 });
 
-test("偶现的牲畜队伍从屋门出来，到点后走到屋门才隐去", () => {
+test("牵牲畜的队伍从屋门出来，领路人先进门、牲畜沿足迹跟到门口才隐去", () => {
   const doors = [
     { x: 0, z: 0 },
     { x: 10, z: 0 },
@@ -128,27 +132,108 @@ test("偶现的牲畜队伍从屋门出来，到点后走到屋门才隐去", ()
     village.update(0.05, steps * 0.05);
   assert.ok(village.activeAnimal >= 0);
   const entry = village.actors[village.activeAnimal];
+  assert.equal(entry.type, "herder");
   assert.equal(entry.root.visible, true);
   assert.equal(entry.arriving, true, "should enter from a doorway first");
-  let guard = 0;
-  while (entry.arriving && guard++ < 2000) village.update(0.05, steps++ * 0.05);
-  assert.equal(entry.arriving, false);
-  assert.equal(entry.root.visible, true);
-  while (!entry.leaving && guard++ < 2000) village.update(0.05, steps++ * 0.05);
-  assert.equal(entry.leaving, true);
-  assert.equal(
-    entry.root.visible,
-    true,
-    "must stay visible while leaving the street",
-  );
-  let exitFrames = 0;
-  while (entry.root.visible && exitFrames++ < 2000)
+  let sawLeaving = false,
+    sawLeaderGone = false,
+    sawTow = false,
+    guard = 0;
+  while (village.activeAnimal >= 0 && guard++ < 6000) {
     village.update(0.05, steps++ * 0.05);
+    if (entry.tow.visible) sawTow = true;
+    if (entry.leaving) {
+      sawLeaving = true;
+      if (entry.leaderGone) {
+        sawLeaderGone = true;
+        assert.equal(entry.root.visible, false);
+        assert.equal(entry.animalRoot.visible, true);
+      } else assert.equal(entry.root.visible, true);
+    }
+  }
+  assert.equal(village.activeAnimal, -1);
+  assert.ok(sawLeaving && sawLeaderGone && sawTow);
   assert.equal(entry.root.visible, false);
-  assert.ok(exitFrames > 1, "should walk to the doorway before hiding");
+  assert.equal(entry.animalRoot.visible, false);
   assert.ok(
     Math.min(
       ...doors.map((d) => Math.hypot(d.x - entry.actor.x, d.z - entry.actor.z)),
     ) < 0.3,
   );
+  assert.ok(
+    Math.min(
+      ...doors.map((d) => Math.hypot(d.x - entry.tow.x, d.z - entry.tow.z)),
+    ) < 0.3,
+  );
+});
+
+test("四组带牲畜队伍在真实路线里只有前进时才改朝向，没有原地转整组的帧", () => {
+  const village = villageLife(new Scene(), () => true, seeded(4));
+  let previous = null,
+    activeIndex = -1,
+    changedHeading = 0,
+    turnedInPlace = 0,
+    sawHerder = false,
+    behindChecks = 0,
+    aheadChecks = 0,
+    ropeChecked = false;
+  for (let frame = 0; frame < 18000; frame++) {
+    village.update(0.05, frame * 0.05);
+    if (village.activeAnimal < 0) {
+      previous = null;
+      activeIndex = -1;
+      continue;
+    }
+    const entry = village.actors[village.activeAnimal];
+    if (entry.type === "herder") sawHerder = true;
+    if (entry.type === "herder" && entry.root.visible && entry.tow.visible) {
+      const gx = entry.tow.x - entry.actor.x,
+        gz = entry.tow.z - entry.actor.z,
+        gap = Math.hypot(gx, gz);
+      if (gap > 0.15) {
+        const dot =
+          (gx * Math.sin(entry.actor.heading) +
+            gz * Math.cos(entry.actor.heading)) /
+          gap;
+        behindChecks++;
+        if (dot > 0.35) aheadChecks++;
+      }
+      if (!ropeChecked && entry.rope.visible) {
+        assert.ok(
+          Array.from(entry.rope.geometry.attributes.position.array).every(
+            Number.isFinite,
+          ),
+        );
+        ropeChecked = true;
+      }
+    }
+    if (activeIndex === village.activeAnimal && previous) {
+      const moved = Math.hypot(
+        entry.actor.x - previous.x,
+        entry.actor.z - previous.z,
+      );
+      const dh = Math.abs(
+        Math.atan2(
+          Math.sin(entry.actor.heading - previous.heading),
+          Math.cos(entry.actor.heading - previous.heading),
+        ),
+      );
+      if (dh > 0.015) {
+        changedHeading++;
+        if (moved < 0.0005) turnedInPlace++;
+      }
+    }
+    previous = {
+      x: entry.actor.x,
+      z: entry.actor.z,
+      heading: entry.actor.heading,
+    };
+    activeIndex = village.activeAnimal;
+  }
+  assert.ok(sawHerder);
+  assert.ok(changedHeading > 20, "should have made guided turns");
+  assert.equal(turnedInPlace, 0, "heading should only change while moving");
+  assert.ok(behindChecks > 100, "follower should trail for a meaningful time");
+  assert.equal(aheadChecks, 0, "livestock should follow behind its leader");
+  assert.equal(ropeChecked, true, "dynamic rope should be positioned");
 });

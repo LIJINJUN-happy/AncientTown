@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clearWalkPath, createRoamer, stepRoamer } from "./roaming.js";
+import {
+  clearWalkPath,
+  createRoamer,
+  stepRoamer,
+  stepSteerRoamer,
+  steerToward,
+} from "./roaming.js";
 
 function seeded(seed) {
   let state = seed >>> 0;
@@ -83,4 +89,53 @@ test("随机抽到的目标必须整段可行走，牵着牲畜时还要校验�
     }),
     false,
   );
+});
+
+test("带牲畜的领路人边前进边转向，被打断时不会留在原地摆头", () => {
+  const random = seeded(15);
+  const roamer = createRoamer({
+    homeX: 0,
+    homeZ: 0,
+    radius: 5,
+    speed: 0.4,
+    pad: 0,
+    restMin: 0.1,
+    restMax: 0.25,
+    startRadius: 0.3,
+    heading: 0,
+    turnRate: 1.2,
+    forwardMinDot: -0.1,
+    pass: () => true,
+    random,
+  });
+  let prev = { x: roamer.x, z: roamer.z, heading: roamer.heading };
+  let turnWithoutMove = 0;
+  let turns = 0;
+  for (let frame = 0; frame < 2400; frame++) {
+    stepSteerRoamer(roamer, 0.05, () => true, random);
+    const moved = Math.hypot(roamer.x - prev.x, roamer.z - prev.z);
+    const turned = Math.abs(roamer.heading - prev.heading);
+    if (turned > 0.01) turns++;
+    if (turned > 0.01 && moved < 0.0005) turnWithoutMove++;
+    assert.ok(turned <= 1.2 * 0.05 + 1e-9);
+    prev = { x: roamer.x, z: roamer.z, heading: roamer.heading };
+  }
+  assert.ok(turns > 30);
+  assert.equal(turnWithoutMove, 0);
+  const blocked = {
+    x: 0,
+    z: 0,
+    heading: 0.5,
+    speed: 1,
+    pad: 0.1,
+    turnRate: 2,
+    stride: 0,
+    moving: 1,
+  };
+  assert.equal(
+    steerToward(blocked, 2, 0, 0.05, () => false),
+    "blocked",
+  );
+  assert.equal(blocked.heading, 0.5);
+  assert.equal(blocked.x, 0);
 });

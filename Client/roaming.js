@@ -57,6 +57,8 @@ export function createRoamer({
   restMax = 5,
   startRadius = 1.25,
   heading = null,
+  turnRate = 1.8,
+  forwardMinDot = -0.15,
   pass = () => true,
   random = Math.random,
 }) {
@@ -70,6 +72,8 @@ export function createRoamer({
     tailPad,
     restMin,
     restMax,
+    turnRate,
+    forwardMinDot,
     x: homeX,
     z: homeZ,
     heading: heading ?? random() * TAU,
@@ -105,14 +109,29 @@ function passFootprint(pass, x, z, heading, trail, pad, tailPad) {
   return true;
 }
 
-export function pickRoamTarget(roamer, pass, random = Math.random) {
+export function pickRoamTarget(
+  roamer,
+  pass,
+  random = Math.random,
+  { minDot = -1 } = {},
+) {
   for (const scale of [1, 0.55]) {
     for (let attempt = 0; attempt < 34; attempt++) {
       const a = random() * TAU;
       const r = Math.sqrt(random()) * roamer.radius * scale;
       const tx = roamer.homeX + Math.sin(a) * r,
         tz = roamer.homeZ + Math.cos(a) * r;
-      if (Math.hypot(tx - roamer.x, tz - roamer.z) < 0.8) continue;
+      const dx = tx - roamer.x,
+        dz = tz - roamer.z,
+        distance = Math.hypot(dx, dz);
+      if (distance < 0.8) continue;
+      if (
+        minDot > -1 &&
+        (dx * Math.sin(roamer.heading) + dz * Math.cos(roamer.heading)) /
+          distance <
+          minDot
+      )
+        continue;
       if (
         !clearWalkPath(pass, roamer.x, roamer.z, tx, tz, {
           pad: roamer.pad,
@@ -218,4 +237,92 @@ export function stepRoamer(roamer, dt, pass, random = Math.random) {
   );
   roamer.stride += stepLength * 10;
   roamer.moving += (1 - roamer.moving) * Math.min(1, step * 5);
+}
+
+/**
+ * 朝目标“开着走”的一步：只能一边前进一边转，角速度有上限，越偏越慢。
+ * 返回 arrived/blocked/moving，供队伍与带路马匹使用；绝不会原地旋转。
+ */
+export function steerToward(
+  roamer,
+  tx,
+  tz,
+  dt,
+  pass,
+  { turnRate = roamer.turnRate ?? 1.8, pad = roamer.pad } = {},
+) {
+  const step = Math.max(0, Math.min(0.1, dt));
+  const dx = tx - roamer.x,
+    dz = tz - roamer.z,
+    left = Math.hypot(dx, dz);
+  if (left < 0.06) {
+    roamer.moving += (0 - roamer.moving) * Math.min(1, step * 6);
+    return "arrived";
+  }
+  const desired = Math.atan2(dx, dz);
+  const diff = angleDelta(desired, roamer.heading);
+  const previousHeading = roamer.heading;
+  roamer.heading =
+    previousHeading +
+    Math.sign(diff) * Math.min(Math.abs(diff), turnRate * step);
+  const error = Math.abs(angleDelta(desired, roamer.heading));
+  const slow = Math.max(0.16, Math.cos(Math.min(error, Math.PI / 2)));
+  const stepLength = Math.min(left, roamer.speed * slow * step);
+  const nx = roamer.x + Math.sin(roamer.heading) * stepLength,
+    nz = roamer.z + Math.cos(roamer.heading) * stepLength;
+  if (!pass(nx, nz, pad)) {
+    // 没走成就不留下原地摆头的半帧。
+    roamer.heading = previousHeading;
+    roamer.moving += (0 - roamer.moving) * Math.min(1, step * 6);
+    return "blocked";
+  }
+  roamer.x = nx;
+  roamer.z = nz;
+  roamer.stride += stepLength * 10;
+  roamer.moving += (1 - roamer.moving) * Math.min(1, step * 5);
+  return "moving";
+}
+
+/**
+ * 带牲畜的领路人与骑手用的随机漫游。没有原地 turn 状态：
+ * 选到目标后直接弧线转过去，且优先选身前方向的目标，避免无意义的 180° 调头。
+ */
+export function stepSteerRoamer(roamer, dt, pass, random = Math.random) {
+  const step = Math.max(0, Math.min(0.1, dt));
+  if (roamer.mode === "rest") {
+    roamer.moving += (0 - roamer.moving) * Math.min(1, step * 6);
+    roamer.timer -= step;
+    if (roamer.timer <= 0) {
+      let target = pickRoamTarget(roamer, pass, random, {
+        minDot: roamer.forwardMinDot,
+      });
+      if (!target) target = pickRoamTarget(roamer, pass, random);
+      if (target) {
+        roamer.target = target;
+        roamer.mode = "walk";
+      } else roamer.timer = between(random, 0.4, 1.2);
+    }
+    return;
+  }
+  if (!roamer.target) {
+    roamer.mode = "rest";
+    roamer.timer = between(random, 0.2, 0.8);
+    return;
+  }
+  const result = steerToward(
+    roamer,
+    roamer.target.x,
+    roamer.target.z,
+    step,
+    pass,
+    { turnRate: roamer.turnRate },
+  );
+  if (result !== "moving") {
+    roamer.mode = "rest";
+    roamer.target = null;
+    roamer.timer =
+      result === "blocked"
+        ? between(random, 0.2, 0.7)
+        : between(random, roamer.restMin, roamer.restMax);
+  }
 }

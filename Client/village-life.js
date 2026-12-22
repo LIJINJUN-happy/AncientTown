@@ -9,11 +9,14 @@ import {
   createSheepModel,
 } from "./livestock-models.js";
 import {
+  angleDelta,
   createRoamer,
   scatterRoamer,
   stepRoamer,
-  turnToward,
+  stepSteerRoamer,
+  steerToward,
 } from "./roaming.js";
+import { recordTrail, sampleTrailBehind } from "./herd-trail.js";
 
 // 镇里原本的乡民都是脚力步行的大人。这里添一些真正“过日子”的街景：
 // 牵牛、牵羊、赶驴、骑马，以及带拐杖的老者、牵在一起的阿婆和孙儿、跑着玩的小孩。
@@ -38,20 +41,31 @@ function simpleMaterial(color) {
   return m;
 }
 const sphere = new T.SphereGeometry(1, 10, 7);
-const ropeMaterial = simpleMaterial("#5b3d2b");
+const ROPE_POINTS = 12;
+const ropeMaterial = new T.LineBasicMaterial({ color: "#5b3726" });
 
-function addRope(root, from, to) {
-  const mid = new T.Vector3(
-    (from.x + to.x) / 2,
-    Math.min(from.y, to.y) - 0.1,
-    (from.z + to.z) / 2,
+function makeRope(scene) {
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute(
+    "position",
+    new T.BufferAttribute(new Float32Array((ROPE_POINTS + 1) * 3), 3),
   );
-  const curve = new T.CatmullRomCurve3([from, mid, to]);
-  const rope = new T.Mesh(
-    new T.TubeGeometry(curve, 10, 0.014, 4, false),
-    ropeMaterial,
-  );
-  root.add(rope);
+  const line = new T.Line(geometry, ropeMaterial);
+  line.frustumCulled = false;
+  line.visible = false;
+  line.renderOrder = 4;
+  scene.add(line);
+  return line;
+}
+
+// heading 与 Three 的 rotation.y 同向：局部 +Z 是身前，+X 是右手边。
+function worldOffset(x, z, heading, local) {
+  const c = Math.cos(heading),
+    s = Math.sin(heading);
+  return {
+    x: x + local[0] * c + local[2] * s,
+    z: z - local[0] * s + local[2] * c,
+  };
 }
 
 function placeGroup(root, actor) {
@@ -159,40 +173,57 @@ function makeHerder(scene, config, random, pass) {
   const person = resident(config.kind);
   person.name = config.name;
   root.add(person);
+  // 牲畜从领路人的 root 中拆出来：它有自己的位置、朝向和步态，只跟着足迹走。
+  const animalRoot = new T.Group();
+  animalRoot.name = config.animalName ?? "牲畜";
+  animalRoot.visible = false;
+  scene.add(animalRoot);
   const animal = config.animal();
-  root.add(animal);
-  animal.position.set(0, 0, config.behind);
-  addRope(
-    root,
-    new T.Vector3(0.16, 0.35, 0.02),
-    new T.Vector3(
-      config.ropeTo[0],
-      config.ropeTo[1],
-      config.behind + config.ropeTo[2],
-    ),
-  );
+  animalRoot.add(animal);
+  const rope = makeRope(scene);
   const actor = createRoamer({
     homeX: config.home[0],
     homeZ: config.home[1],
     radius: config.radius,
     speed: between(random, config.speed[0], config.speed[1]),
     pad: config.pad ?? 0.18,
-    trail: -config.behind,
-    tailPad: 0.16,
     restMin: config.restMin ?? 1.2,
     restMax: config.restMax ?? 4.2,
     startRadius: config.startRadius ?? 1.1,
+    turnRate: config.turnRate ?? 1.35,
+    forwardMinDot: -0.1,
     random,
     pass,
   });
+  const tow = {
+    x: actor.x,
+    z: actor.z,
+    heading: actor.heading,
+    speed: actor.speed * 1.04,
+    stride: random() * TAU,
+    moving: 0,
+    visible: false,
+  };
   return {
     type: "herder",
     root,
     person,
+    animalRoot,
     animal,
+    rope,
     actor,
     seed: config.kind,
     phase: random() * TAU,
+    lag: -config.behind,
+    ropeFrom: [0.16, 0.35, 0.02],
+    ropeTo: config.ropeTo,
+    trail: [],
+    tow,
+    leaderGone: false,
+    arriving: false,
+    leaving: false,
+    path: null,
+    exit: null,
   };
 }
 
@@ -215,6 +246,8 @@ function makeRider(scene, config, random, pass) {
     restMin: config.restMin ?? 1.2,
     restMax: config.restMax ?? 4.2,
     startRadius: config.startRadius ?? 1.1,
+    turnRate: config.turnRate ?? 1.55,
+    forwardMinDot: -0.1,
     random,
     pass,
   });
@@ -283,6 +316,7 @@ export function villageLife(
         name: "牛伯",
         kind: 0,
         animal: createCowModel,
+        animalName: "黄牛",
         behind: -1.44,
         ropeTo: [0, 0.84, 0.58],
         home: [2.2, 7.62],
@@ -291,6 +325,7 @@ export function villageLife(
         pad: 0.2,
         restMin: 1.2,
         restMax: 4.2,
+        turnRate: 1.05,
       },
       random,
       pass,
@@ -301,6 +336,7 @@ export function villageLife(
         name: "小禾",
         kind: 2,
         animal: createSheepModel,
+        animalName: "绵羊",
         behind: -1.06,
         ropeTo: [0, 0.69, 0.46],
         home: [8.0, 7.58],
@@ -309,6 +345,7 @@ export function villageLife(
         pad: 0.19,
         restMin: 1.2,
         restMax: 4.2,
+        turnRate: 1.45,
       },
       random,
       pass,
@@ -319,6 +356,7 @@ export function villageLife(
         name: "老赵",
         kind: 4,
         animal: createDonkeyModel,
+        animalName: "灰驴",
         behind: -1.16,
         ropeTo: [0, 0.83, 0.4],
         home: [12.2, 7.62],
@@ -327,6 +365,7 @@ export function villageLife(
         pad: 0.19,
         restMin: 1.2,
         restMax: 4.2,
+        turnRate: 1.3,
       },
       random,
       pass,
@@ -341,6 +380,7 @@ export function villageLife(
         speed: [0.3, 0.44],
         restMin: 1.2,
         restMax: 4.2,
+        turnRate: 1.5,
       },
       random,
       pass,
@@ -448,10 +488,11 @@ export function villageLife(
     const actor = entry.actor;
     if (entry.type === "herder") {
       poseHerder(entry.person, entry.seed, time, actor.stride, actor.moving);
+      const tow = entry.tow;
       animateLivestock(
         entry.animal,
-        actor.stride * 1.03 + 0.7,
-        actor.moving,
+        tow.stride + 0.7,
+        tow.moving,
         time,
         entry.phase,
       );
@@ -519,49 +560,202 @@ export function villageLife(
     return null;
   }
 
-  function followExit(entry, dt) {
-    const r = entry.actor;
-    const path = entry.path;
-    while (path.length) {
+  function placeAnimal(entry) {
+    const tow = entry.tow;
+    entry.animalRoot.position.set(tow.x, ground(tow.x, tow.z) + 0.021, tow.z);
+    entry.animalRoot.rotation.y = tow.heading;
+  }
+
+  function resetTow(entry, visible) {
+    const r = entry.actor,
+      tow = entry.tow;
+    entry.trail = [{ x: r.x, z: r.z }];
+    tow.x = r.x;
+    tow.z = r.z;
+    tow.heading = r.heading;
+    tow.stride = random() * TAU;
+    tow.moving = 0;
+    tow.visible = visible;
+    entry.leaderGone = false;
+    entry.exitLag = entry.lag;
+    entry.animalRoot.visible = visible;
+    entry.rope.visible = visible;
+  }
+
+  function updateRope(entry) {
+    if (!entry.rope.visible) return;
+    const r = entry.actor,
+      tow = entry.tow;
+    const hand = worldOffset(r.x, r.z, r.heading, entry.ropeFrom),
+      halter = worldOffset(tow.x, tow.z, tow.heading, entry.ropeTo);
+    const hy = ground(r.x, r.z) + 0.021 + entry.ropeFrom[1],
+      ay = ground(tow.x, tow.z) + 0.021 + entry.ropeTo[1];
+    const sag =
+      0.1 +
+      Math.min(0.09, Math.hypot(halter.x - hand.x, halter.z - hand.z) * 0.02);
+    const position = entry.rope.geometry.attributes.position;
+    for (let i = 0; i <= ROPE_POINTS; i++) {
+      const t = i / ROPE_POINTS;
+      position.setXYZ(
+        i,
+        hand.x + (halter.x - hand.x) * t,
+        hy + (ay - hy) * t - Math.sin(Math.PI * t) * sag,
+        hand.z + (halter.z - hand.z) * t,
+      );
+    }
+    position.needsUpdate = true;
+  }
+
+  // 牲畜沿领路人踩过的足迹走，而不是围着领路人当前点画圆。
+  function updateFollower(entry, dt) {
+    const r = entry.actor,
+      tow = entry.tow;
+    let target;
+    if (entry.leaderGone) {
+      if (!tow.visible) return;
+      // 领路人已经进了门：让“缰绳余量”沿足迹逐渐收短到 0，
+      // 牲畜沿同一条轨迹跟到门口，而不是抄直线撞向门框。
+      entry.exitLag = Math.max(0, entry.exitLag - tow.speed * dt);
+      target = sampleTrailBehind(entry.trail, r.x, r.z, entry.exitLag);
+    } else {
+      target = sampleTrailBehind(entry.trail, r.x, r.z, entry.lag);
+      if (!tow.visible) {
+        if (!target.enough) return;
+        tow.visible = true;
+        entry.animalRoot.visible = true;
+        entry.rope.visible = true;
+      }
+    }
+    const dx = target.x - tow.x,
+      dz = target.z - tow.z,
+      left = Math.hypot(dx, dz);
+    if (left < 0.035) {
+      tow.moving += (0 - tow.moving) * Math.min(1, dt * 6);
+      return;
+    }
+    const desired = Math.atan2(dx, dz);
+    const diff = angleDelta(desired, tow.heading);
+    const turnRate = entry.type === "herder" ? 2.3 : 1.5;
+    tow.heading += Math.sign(diff) * Math.min(Math.abs(diff), turnRate * dt);
+    const error = Math.abs(angleDelta(desired, tow.heading));
+    const slow = 0.34 + 0.66 * Math.cos(Math.min(error, Math.PI / 2));
+    const stepLength = Math.min(left, tow.speed * slow * dt);
+    const nx = tow.x + (dx / left) * stepLength,
+      nz = tow.z + (dz / left) * stepLength;
+    if (!pass(nx, nz, 0.025)) {
+      tow.moving += (0 - tow.moving) * Math.min(1, dt * 6);
+      return;
+    }
+    tow.x = nx;
+    tow.z = nz;
+    tow.stride += stepLength * 10;
+    tow.moving += (1 - tow.moving) * Math.min(1, dt * 5);
+  }
+
+  // 沿寻路路径点时优先用“边前进边打方向”的转向；贴着路角若被挡，
+  // 再沿这条已验证过的直线路点慢半步，绝不原地旋转，也不直接隐藏。
+  function advanceAlongPath(entry, dt) {
+    const r = entry.actor,
+      path = entry.path;
+    while (path && path.length) {
       const [tx, tz] = path[0];
-      const dx = tx - r.x,
-        dz = tz - r.z,
-        left = Math.hypot(dx, dz);
-      if (left < 0.08) {
-        r.x = tx;
-        r.z = tz;
+      const result = steerToward(r, tx, tz, dt, pass, {
+        turnRate: r.turnRate,
+        pad: 0.025,
+      });
+      if (result === "arrived") {
         path.shift();
         continue;
       }
-      const stepLength = Math.min(left, r.speed * dt);
-      const nx = r.x + (dx / left) * stepLength;
-      const nz = r.z + (dz / left) * stepLength;
-      // routeFrom 已用 0.026 的间隙验过整段路线，贴着路点走时沿用同一余量。
-      if (!pass(nx, nz, 0.025)) {
-        entry.path = null;
-        return false;
-      }
+      if (result === "moving") return result;
+      // steering 弧线切到墙角时，用原路线方向直接迈小步兜底。
+      const dx = tx - r.x,
+        dz = tz - r.z,
+        left = Math.hypot(dx, dz);
+      const stepLength = Math.min(left, r.speed * dt * 0.7);
+      const nx = r.x + (dx / left) * stepLength,
+        nz = r.z + (dz / left) * stepLength;
+      if (!pass(nx, nz, 0.025)) return "blocked";
       r.x = nx;
       r.z = nz;
-      r.heading = turnToward(
-        r.heading,
-        Math.atan2(dx, dz),
-        1 - Math.exp(-dt * 6),
-      );
+      const headingDiff = angleDelta(Math.atan2(dx, dz), r.heading);
+      r.heading +=
+        Math.sign(headingDiff) *
+        Math.min(Math.abs(headingDiff), r.turnRate * dt);
       r.stride += stepLength * 10;
       r.moving += (1 - r.moving) * Math.min(1, dt * 5);
-      return true;
+      return "moving";
     }
-    return false;
+    return "done";
+  }
+
+  function updateHerder(entry, dt, time) {
+    const r = entry.actor;
+    if (entry.leaving) {
+      if (!entry.leaderGone) {
+        const result = advanceAlongPath(entry, dt);
+        recordTrail(entry.trail, r.x, r.z);
+        if (result === "done" || result === "blocked") {
+          entry.leaderGone = true;
+          entry.exitLag = entry.lag;
+          entry.root.visible = false;
+          entry.rope.visible = false;
+        }
+      }
+      if (entry.leaderGone) {
+        updateFollower(entry, dt);
+        placeAnimal(entry);
+        if (
+          !entry.tow.visible ||
+          (entry.exitLag <= 1e-4 &&
+            Math.hypot(entry.tow.x - r.x, entry.tow.z - r.z) < 0.075)
+        )
+          return false;
+      } else {
+        updateFollower(entry, dt);
+        placeGroup(entry.root, r);
+        placeAnimal(entry);
+        updateRope(entry);
+      }
+    } else if (entry.arriving) {
+      const result = advanceAlongPath(entry, dt);
+      if (result === "done" || result === "blocked") {
+        entry.arriving = false;
+        r.mode = "rest";
+        r.timer = between(random, 0.15, 0.8);
+        r.target = null;
+        r.moving = 0;
+      }
+      recordTrail(entry.trail, r.x, r.z);
+      updateFollower(entry, dt);
+      placeGroup(entry.root, r);
+      placeAnimal(entry);
+      updateRope(entry);
+    } else {
+      stepSteerRoamer(r, dt, pass, random);
+      recordTrail(entry.trail, r.x, r.z);
+      updateFollower(entry, dt);
+      placeGroup(entry.root, r);
+      placeAnimal(entry);
+      updateRope(entry);
+    }
+    animateActor(entry, time);
+    return true;
   }
 
   function finishAnimal(index) {
     const entry = animalActors[index];
     entry.root.visible = false;
+    if (entry.type === "herder") {
+      entry.animalRoot.visible = false;
+      entry.rope.visible = false;
+      entry.tow.visible = false;
+    }
     entry.leaving = false;
     entry.arriving = false;
     entry.path = null;
     entry.exit = null;
+    entry.leaderGone = false;
     lastAnimal = index;
     activeAnimal = -1;
     quietLeft = between(random, 60, 110);
@@ -608,11 +802,21 @@ export function villageLife(
       entry.path = route.path;
       entry.arriving = true;
       entry.root.visible = true;
+      if (entry.type === "herder") resetTow(entry, false);
       placeGroup(entry.root, r);
+      if (entry.type === "herder") {
+        placeAnimal(entry);
+        updateRope(entry);
+      }
     } else {
       scatterRoamer(r, pass, random);
       placeGroup(entry.root, r);
       entry.root.visible = true;
+      if (entry.type === "herder") {
+        resetTow(entry, true);
+        placeAnimal(entry);
+        updateRope(entry);
+      }
     }
   }
 
@@ -626,29 +830,38 @@ export function villageLife(
     if (activeAnimal >= 0) {
       const entry = animalActors[activeAnimal];
       const r = entry.actor;
-      if (entry.leaving) {
-        followExit(entry, step);
-        if (entry.path === null || entry.path.length === 0) {
+      if (entry.type === "herder") {
+        if (!updateHerder(entry, step, time)) {
           finishAnimal(activeAnimal);
+          return;
+        }
+      } else {
+        if (entry.leaving) {
+          const result = advanceAlongPath(entry, step);
+          if (result === "done" || result === "blocked") {
+            finishAnimal(activeAnimal);
+            return;
+          }
+          placeGroup(entry.root, r);
+          animateActor(entry, time);
+        } else if (entry.arriving) {
+          const result = advanceAlongPath(entry, step);
+          if (result === "done" || result === "blocked") {
+            entry.arriving = false;
+            r.mode = "rest";
+            r.timer = between(random, 0.15, 0.8);
+            r.target = null;
+            r.moving = 0;
+          }
+          placeGroup(entry.root, r);
+          animateActor(entry, time);
         } else {
+          stepSteerRoamer(r, step, pass, random);
           placeGroup(entry.root, r);
           animateActor(entry, time);
         }
-      } else if (entry.arriving) {
-        followExit(entry, step);
-        if (entry.path === null || entry.path.length === 0) {
-          entry.arriving = false;
-          r.mode = "rest";
-          r.timer = between(random, 0.15, 0.8);
-          r.target = null;
-          r.moving = 0;
-        }
-        placeGroup(entry.root, r);
-        animateActor(entry, time);
-      } else {
-        stepRoamer(r, step, pass, random);
-        placeGroup(entry.root, r);
-        animateActor(entry, time);
+      }
+      if (activeAnimal >= 0 && !entry.leaving && !entry.arriving) {
         activeLeft -= step;
         if (activeLeft <= 0) beginExit(activeAnimal);
       }
