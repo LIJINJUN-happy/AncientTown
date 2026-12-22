@@ -5,11 +5,12 @@ import { surfaces } from "./surfaces.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { landscape, boat, spots } from "./land.js";
-import { resident, walk, detailLevel, newcomers } from "./villagers.js";
+import { resident, walk, detailLevel, newcomers, pose } from "./villagers.js";
 import { sites } from "./town.js";
 import { walking, portraits } from "./walking.js";
 import { revival } from "./revival.js";
 import { finished } from "./journey.js";
+import { crossings, explorePlaces } from "./worldmap.js";
 export function world(select, time, follow, app) {
   const root = document.querySelector("#world"),
     scene = new T.Scene(),
@@ -47,13 +48,34 @@ export function world(select, time, follow, app) {
         transparent: true,
         opacity: 0.64,
       }),
-      180,
+      480,
     ),
     dummy = new T.Object3D();
   scene.add(waves);
-  const boats = Array.from({ length: 4 }, () => boat(scene)),
+  const boats = Array.from({ length: 9 }, () => boat(scene)),
     people = Array.from({ length: 55 }, (_, i) => resident(i));
   scene.add(...people);
+  // 新镇里的固定镇民：沿用通用居民模型，只作人气与地标说明，不进入主线的可交互名册。
+  const townsfolk = [
+    [-79.6, -16.2, 0, 0.8],
+    [-91.0, -15.9, 4, -1.9],
+    [-86.2, -24.6, 2, 0.2],
+    [83.9, 16.1, 1, 1.5],
+    [90.5, 15.7, 5, -1.1],
+    [96.0, 15.4, 3, -0.7],
+    [101.0, 15.3, 0, 1.7],
+    [86.1, 21.6, 2, 0.3],
+    [-3.2, -33.2, 2, 1.2],
+    [8.5, 34.7, 4, -1.4],
+    [81.8, 24.6, 0, 0.7],
+    [-92.6, -37.5, 5, -0.3],
+  ].map(([x, z, kind, angle]) => {
+    const m = resident(kind);
+    m.position.set(x, 0.022, z);
+    m.rotation.y = angle;
+    scene.add(m);
+    return { m, kind };
+  });
   // Keep the chosen resident visible even behind a foreground roof.
   const portrait = new T.Scene(),
     keyLight = new T.DirectionalLight(0xffe4c3, 2.15);
@@ -72,7 +94,7 @@ export function world(select, time, follow, app) {
     controls.enablePan = !close;
     controls.zoomToCursor = !close;
     controls.maxPolarAngle = close ? 1.61 : 1.26;
-    controls.minZoom = close ? frameZoom * 0.62 : 0.55;
+    controls.minZoom = close ? frameZoom * 0.62 : 0.22;
     controls.maxZoom = close ? frameZoom * 3.55 : 18;
     if (!close) return;
     const person = people[i];
@@ -157,7 +179,7 @@ export function world(select, time, follow, app) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.maxPolarAngle = 1.26;
   controls.minPolarAngle = 0.24;
-  controls.minZoom = 0.55;
+  controls.minZoom = 0.22;
   controls.maxZoom = 18;
   controls.enableDamping = true;
   controls.screenSpacePanning = false;
@@ -180,7 +202,7 @@ export function world(select, time, follow, app) {
     const [x, , z] = spots[i] || [0, 0, 0];
     controls.target.set(x, i === 3 ? 4 : i >= 6 ? 1.35 : 3.65, z);
     camera.position.set(x + 20, 33, z + 38);
-    camera.zoom = spots[i] ? 1.7 : 1;
+    camera.zoom = spots[i] ? 1.7 : 0.55;
     camera.updateProjectionMatrix();
     controls.update();
   }
@@ -201,11 +223,23 @@ export function world(select, time, follow, app) {
   }
   resize();
   window.addEventListener("resize", resize);
-  const labels = sites.map((name, i) => {
+  const regionLabels = Object.entries(explorePlaces).map(([id, o]) => ({
+    id,
+    name: o.name,
+    spot: [o.x, 1.2, o.z],
+  }));
+  const labelSpots = [...spots, ...regionLabels.map((r) => r.spot)];
+  const labels = [
+    ...sites.map((name, i) => ({ name, run: () => select(i) })),
+    ...regionLabels.map((r) => ({
+      name: r.name,
+      run: () => app.approach?.(r.id),
+    })),
+  ].map((entry, i) => {
     let b = document.createElement("button");
-    b.className = "place";
-    b.textContent = name;
-    b.addEventListener("click", () => select(i));
+    b.className = i < sites.length ? "place" : "place region";
+    b.textContent = entry.name;
+    b.addEventListener("click", entry.run);
     root.append(b);
     return b;
   });
@@ -234,9 +268,9 @@ export function world(select, time, follow, app) {
     sky.color.set(0x759bea).lerp(new T.Color(0xfffaff), light);
     scene.fog.color.set(0x33496e).lerp(new T.Color(0xffefd8), light);
     scene.background.copy(scene.fog.color);
-    for (let i = 0; i < 180; i++) {
+    for (let i = 0; i < 480; i++) {
       dummy.position.set(
-        ((i * 13.71 + t * 0.32) % 88) - 44,
+        ((i * 13.71 + t * 0.32) % 238) - 119,
         -0.364,
         1.15 + ((i * 3.71) % 5.64),
       );
@@ -246,12 +280,11 @@ export function world(select, time, follow, app) {
     }
     waves.instanceMatrix.needsUpdate = true;
     boats.forEach((m, i) => {
-      let x = ((t * 0.65 + 37 + i * 22) % 88) - 44;
+      let x = ((t * 0.65 + 37 + i * 27) % 238) - 119;
       m.position.set(x, -0.22 + 0.03 * Math.sin(t * 3), 3.5 + i * 0.58);
       m.visible =
         Math.abs(x) > 2 &&
-        Math.abs(Math.abs(x) - 13) > 2 &&
-        Math.abs(Math.abs(x) - 26) > 2;
+        crossings.every((c) => Math.abs(Math.abs(x) - c) > 2);
     });
     if (marketTime === null && finished(app.hero, "open")) marketTime = t;
     people.forEach((m, i) => {
@@ -269,12 +302,13 @@ export function world(select, time, follow, app) {
         else if (i >= 6) walk(m, i, t, finished(app.hero, "repair"));
       }
     });
+    townsfolk.forEach(({ m, kind }) => pose(m, kind, t));
     if (visiting >= hour.pop) follow(0);
     if (visiting !== -1) followStep();
     tint(light);
     paint(scene, camera, visiting === -1 ? null : portrait);
     labels.forEach((b, i) => {
-      p.set(...spots[i]);
+      p.set(...labelSpots[i]);
       p.y += 0.7;
       p.project(camera);
       b.style.transform =

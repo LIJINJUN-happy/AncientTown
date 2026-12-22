@@ -62,6 +62,15 @@ type Dock struct {
 	ZMax float64 `json:"z_max"`
 }
 
+// Water 是一片椭圆形不可行走水域（当前为落星湖）。
+// 与 Client/worldmap.js 的 lake 一致：湖心 X/Z，半轴 RX/RZ。
+type Water struct {
+	X  float64 `json:"x"`
+	Z  float64 `json:"z"`
+	RX float64 `json:"rx"`
+	RZ float64 `json:"rz"`
+}
+
 // River 描述河道与桥面缺口。规则与 Client/roads.js 的 river() 保持一致。
 type River struct {
 	ZMin              float64   `json:"z_min"`
@@ -94,6 +103,7 @@ type Map struct {
 	Speeds      mapSpeeds  `json:"speeds"`
 	Timings     mapTimings `json:"timings"`
 	River       River      `json:"river"`
+	Waters      []Water    `json:"waters,omitempty"`
 	Boxes       []Box      `json:"boxes"`
 	MarketBoxes []Box      `json:"market_boxes"`
 }
@@ -124,6 +134,11 @@ func ParseMap(data []byte) (*Map, error) {
 	}
 	if m.Bounds.West >= m.Bounds.East || m.Bounds.North >= m.Bounds.South {
 		return nil, errors.New("movement: invalid map bounds")
+	}
+	for i, w := range m.Waters {
+		if !finite(w.X) || !finite(w.Z) || !finite(w.RX) || !finite(w.RZ) || w.RX <= 0 || w.RZ <= 0 {
+			return nil, fmt.Errorf("movement: invalid water[%d]", i)
+		}
 	}
 	if m.Speeds.Walk <= 0 || m.Speeds.Run < m.Speeds.Walk || m.Timings.MaxElapsedMS <= 0 || m.Timings.MaxSubstep <= 0 {
 		return nil, errors.New("movement: invalid speeds/timings")
@@ -212,6 +227,18 @@ func boxHit(b *Box, x, z float64) bool {
 		math.Abs(dx*b.sin+dz*b.cos) < b.HalfD
 }
 
+// inWater 报告 (x,z) 是否落在湖面椭圆内。与 Client/worldmap.js 的 inWater(x,z,0) 一致。
+func (m *Map) inWater(x, z float64) bool {
+	for i := range m.Waters {
+		w := &m.Waters[i]
+		u, v := (x-w.X)/w.RX, (z-w.Z)/w.RZ
+		if u*u+v*v < 1 {
+			return true
+		}
+	}
+	return false
+}
+
 // Pass 是服务器唯一的可行走判断：有限坐标、地图边界、动态河道、建筑/树/摊位。
 // 它不接受客户端的任何碰撞标志或位置。
 func (m *Map) Pass(x, z float64, scene SceneState) bool {
@@ -222,6 +249,9 @@ func (m *Map) Pass(x, z float64, scene SceneState) bool {
 		return false
 	}
 	if m.inRiver(x, z, scene) {
+		return false
+	}
+	if m.inWater(x, z) {
 		return false
 	}
 	for i := range m.Boxes {

@@ -176,7 +176,8 @@ test("急跑不能过河、穿屋或跨断桥，修复后桥面升降正常，�
   grid.move(0, -9);
   assert.ok(p.z > -0.65);
   assert.equal(grid.route(4, -1.65, 0.1), null);
-  assert.equal(grid.pass(39.01, 0), false);
+  assert.equal(grid.pass(118.01, 0), false);
+  assert.equal(grid.pass(39.01, 0), true);
 });
 test("老镇存档保留原账本和限时委托，补入旅程，非法坐标不污染位置", () => {
   const legacy = { ...start(), rice: 112, done: 3, stage: 1 };

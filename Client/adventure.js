@@ -27,6 +27,7 @@ import {
 } from "./journey.js";
 import { advance, record } from "./town.js";
 import { powerOf } from "./inventory/wardrobe.js";
+import { explorePlaces } from "./worldmap.js";
 
 const q = (sel) => document.querySelector(sel);
 const prompt = q("#interact"),
@@ -244,6 +245,8 @@ export function adventure(s, ui) {
   }
   function approach(id, sellId, tab) {
     ui.play();
+    if (explorePlaces[id] && distance(p, id) > 22 && ui.travelTo)
+      return ui.travelTo(id);
     const arrive = locations[id]
       ? () => ui.show("bag", { key: id, sellId, tab })
       : null;
@@ -253,6 +256,8 @@ export function adventure(s, ui) {
   }
   function interact(id = interactions(p)) {
     if (!id || !ui.playing() || distance(p, id) > reach) return;
+    const spot = explorePlaces[id];
+    if (spot) return begin({ title: spot.name, pages: spot.pages });
     if (locations[id]) return ui.show("bag", { key: id });
     const task = objective(p);
     if (task?.at.includes(id))

@@ -7,6 +7,7 @@ import {
   unlockOutfit,
 } from "./inventory/wardrobe.js";
 import { steps, places, letters, recipes } from "./story.js";
+import { explorePlaces } from "./worldmap.js";
 
 const index = Object.fromEntries(steps.map(({ id }, i) => [id, i]));
 export const finished = (p, id) => (index[p.quest] ?? steps.length) > index[id];
@@ -89,6 +90,7 @@ export function interactions(p) {
   const targets = objective(p)?.at ?? [];
   const others = Object.keys(places).filter(
     (id) =>
+      explorePlaces[id] ||
       places[id][3] !== undefined ||
       (letters[id] && !p.notes.includes(id)) ||
       (id === "home" && finished(p, "house")) ||

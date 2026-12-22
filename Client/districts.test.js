@@ -69,6 +69,9 @@ test("地图边界覆盖所有地点，旋转后沿视野移动，越界时保�
   assert.equal(controls.target.x, -5);
   assert.ok(Math.abs(controls.target.z) < 1e-8);
   pan(camera, controls, 1, 1, 200);
-  assert.deepEqual(controls.target, { x: -39, z: -30 });
-  assert.deepEqual(camera.position, { x: -19, z: 8 });
+  assert.deepEqual(controls.target, { x: limits.west, z: limits.north });
+  assert.deepEqual(camera.position, {
+    x: 20 + limits.west,
+    z: 38 + limits.north,
+  });
 });

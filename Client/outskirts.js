@@ -291,14 +291,5 @@ export function outskirts(scene) {
     }
     flush(scene);
   }
-  // Distant peaks frame the traversable region in every viewing direction.
-  for (let side of [-1, 1]) {
-    for (let j = -55; j <= 55; j += 4) {
-      const h = 4 + rand() * 8;
-      rock("#789781", j, -1, side * (39 + rand() * 6), 5, h, 5);
-      if (Math.abs(j - 4) > 7)
-        rock("#668570", side * (48 + rand() * 5), -1, j, 5, h, 4);
-    }
-  }
-  flush(scene).castShadow = false;
+  // 新地图的三镇、县衙、苍梧山与落星湖由 hinterland.js 统一搭建。
 }

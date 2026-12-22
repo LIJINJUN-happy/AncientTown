@@ -1,4 +1,4 @@
-import { limits } from "./districts.js";
+import { limits, crossings, extraBlocks, inWater } from "./worldmap.js";
 import { finished, reach } from "./journey.js";
 
 const { west, east, north, south } = limits;
@@ -12,7 +12,7 @@ export function ground(x, z) {
   if (
     z > 0.5 &&
     z < 7.5 &&
-    [13, 26].some((u) => Math.abs(Math.abs(x) - u) < 0.85)
+    crossings.some((u) => Math.abs(Math.abs(x) - u) < 0.85)
   )
     return 0.28;
   if (z >= 4.7 && z < 7.31 && x > 3.86 && x < 6.68) return 0.16;
@@ -22,7 +22,7 @@ export function ground(x, z) {
 function river(x, z, open, pad) {
   if (z <= 0.77 || z >= 7.23) return false;
   if (Math.abs(x) < 0.7) return !open && z > 2.18 && z < 5.82;
-  if ([13, 26].some((u) => Math.abs(Math.abs(x) - u) < 0.52 - pad))
+  if (crossings.some((u) => Math.abs(Math.abs(x) - u) < 0.52 - pad))
     return false;
   if (z > 4.97 && x > 4.12 && x < 6.36) return false;
   if (z > 5.61 && x > -31.24 && x < -26.68) return false;
@@ -56,21 +56,7 @@ export function roads(scene, hero) {
     } else if (obj.isSprite && obj.scale.y > 2)
       add(obj.position.x, obj.position.z, 0.22, 0.22);
   }
-  for (const rect of [
-    [-9.77, -1.85, 6.6, 3.94],
-    [-16, -23, 7.9, 6.35],
-    [0, -26, 7.9, 6.35],
-    [18, -25, 10, 5.5],
-    [18, -21.3, 1.4, 1],
-    [35, -7, 3, 3],
-    [25.24, -6.7, 2.55, 2.6],
-    [31.24, 11.3, 2.55, 2.6],
-    [16, 26.46, 5.6, 0.18],
-    ...[-23, -34].map((x) => [x, -4.68, 4.8, 0.77]),
-    [-30, 24.87, 4.8, 0.77],
-    [2.45, 0.48, 1.37, 0.52],
-  ])
-    add(...rect);
+  for (const rect of extraBlocks) add(...rect);
   const stalls = [
     [5.7, 0.45],
     [10, 0.35],
@@ -84,7 +70,8 @@ export function roads(scene, hero) {
       x > east ||
       z < north ||
       z > south ||
-      river(x, z, finished(hero, "repair"), pad)
+      river(x, z, finished(hero, "repair"), pad) ||
+      inWater(x, z, pad)
     )
       return false;
     if (

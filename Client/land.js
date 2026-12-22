@@ -1,5 +1,7 @@
 import { districts } from "./districts.js";
 import { outskirts } from "./outskirts.js";
+import { hinterland } from "./hinterland.js";
+import { crossings } from "./worldmap.js";
 import { box, cone, rock, house, rand, flush, lantern } from "./models.js";
 export const spots = [
   [-10, 1, -2],
@@ -71,7 +73,7 @@ export function landscape(scene) {
     }
     if (i === -6 || i === 5 || i === 12) span.push(flush(scene));
   }
-  for (let x of [-26, -13, 13, 26]) {
+  for (const x of crossings.flatMap((c) => [-c, c])) {
     box("#875433", x, 0.16, 4, 1.6, 0.22, 7);
     for (let s of [-1, 1])
       for (let z = 1; z <= 7; z++)
@@ -163,6 +165,7 @@ export function landscape(scene) {
     );
   for (const args of buildings) house(scene, ...args);
   outskirts(scene);
+  hinterland(scene);
   return { crops, bridge: span[1], stalls };
 }
 export function boat(scene) {

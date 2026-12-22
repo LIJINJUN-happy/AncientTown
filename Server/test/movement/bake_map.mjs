@@ -56,7 +56,7 @@ const { landscape } = await import(client("land.js"));
 const { grove } = await import(client("garden.js"));
 const { roads } = await import(client("roads.js"));
 const { createJourney } = await import(client("journey.js"));
-const { limits } = await import(client("districts.js"));
+const { limits, extraBlocks, waters } = await import(client("worldmap.js"));
 
 const round = (n) => Number(n.toFixed(9));
 function sceneColliders() {
@@ -82,22 +82,8 @@ function sceneColliders() {
       add(obj.position.x, obj.position.z, 0.22, 0.22);
     }
   }
-  // 与 roads.js 的内置数组逐项一致（顺序无关）。
-  for (const rect of [
-    [-9.77, -1.85, 6.6, 3.94],
-    [-16, -23, 7.9, 6.35],
-    [0, -26, 7.9, 6.35],
-    [18, -25, 10, 5.5],
-    [18, -21.3, 1.4, 1],
-    [35, -7, 3, 3],
-    [25.24, -6.7, 2.55, 2.6],
-    [31.24, 11.3, 2.55, 2.6],
-    [16, 26.46, 5.6, 0.18],
-    ...[-23, -34].map((x) => [x, -4.68, 4.8, 0.77]),
-    [-30, 24.87, 4.8, 0.77],
-    [2.45, 0.48, 1.37, 0.52],
-  ])
-    add(...rect);
+  // 与 roads.js 同源的固定碰撞块（旧设施 + 县衙院墙 + 牌坊柱）。
+  for (const rect of extraBlocks) add(...rect);
   // 开市后额外出现的五个摊位（roads.js 的 stalls，无 0.15 的额外膨胀）。
   const marketBoxes = [
     [5.7, 0.45],
@@ -117,7 +103,7 @@ function sceneColliders() {
 
 const map = {
   id: "yunxi",
-  version: 1,
+  version: 2,
   source:
     "Client/land.js landscape + Client/garden.js grove + Client/roads.js colliders",
   bounds: limits,
@@ -137,6 +123,7 @@ const map = {
       { x_min: -31.24, x_max: -26.68, z_min: 5.61, z_max: 7.23 },
     ],
   },
+  waters: waters.map((w) => ({ ...w })),
   boxes: [],
   market_boxes: [],
 };
@@ -185,6 +172,17 @@ const special = [
   [-30, 5.8],
   [-39, -30],
   [39, 31],
+  [0, -34.2],
+  [-75, -16],
+  [-96, -17.9],
+  [-98.3, -37.2],
+  [76.2, 16],
+  [95.8, 17.9],
+  [84, 26.2],
+  [98, 36],
+  [98, 24.2],
+  [79.4, 36],
+  [116.6, 36],
 ];
 for (const [x, z] of special)
   probes.push({ x: round(x), z: round(z) });

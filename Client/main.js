@@ -4,6 +4,8 @@ import { districtAt, output } from "./districts.js";
 import { world } from "./world.js";
 import { adventure } from "./adventure.js";
 import { growth } from "./journey.js";
+import { places } from "./story.js";
+import { exploreGroups, explorePlaces } from "./worldmap.js";
 import {
   start,
   restore,
@@ -217,6 +219,19 @@ function renderPanel() {
               .join("") +
             "</div>",
         )
+        .join("") +
+      "<h3>三镇山川</h3><p>云溪之外还有青岚镇、临江镇，以及苍梧山、落星湖与江湖渡。点选地名即可前往；路远时会乘舟远行。</p>" +
+      exploreGroups
+        .map(
+          (group) =>
+            "<h3>" +
+            group.area +
+            '</h3><div class="places">' +
+            group.ids
+              .map((id) => btn("approach:" + id, explorePlaces[id].name))
+              .join("") +
+            "</div>",
+        )
         .join("");
   }
   if (tab === "town") {
@@ -352,6 +367,19 @@ function overview() {
   view.focus();
   show("");
 }
+function travelTo(id) {
+  const spot = places[id];
+  if (!spot || !explorePlaces[id]) return;
+  if (!playing) play();
+  else show("");
+  view.walker.stop();
+  s.hero.x = spot[1];
+  s.hero.z = spot[2];
+  s.hero.angle = 0;
+  save();
+  render();
+  notify("已远行至 " + spot[0] + " · 走近便可查看");
+}
 const book = adventure(s, {
   view: () => view,
   icon,
@@ -363,6 +391,7 @@ const book = adventure(s, {
   save,
   play,
   toggle: () => (playing ? overview() : play()),
+  travelTo,
 });
 const pack = backpack(s, {
   show,
@@ -380,6 +409,7 @@ const view = world((i) => show("site", i), tick, visit, {
   dirty: () => (dirty = true),
   status: book.status,
   notify,
+  approach: (id) => book.approach(id),
 });
 q("#arrival").remove();
 window.addEventListener("pagehide", save);

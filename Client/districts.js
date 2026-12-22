@@ -128,4 +128,4 @@ export function output(s, i) {
   const [[key, amount]] = Object.entries(place.gain);
   return { [key]: amount + place.bonus * (s.levels[i] - 1) };
 }
-export const limits = { west: -39, east: 39, north: -30, south: 31 };
+export { limits } from "./worldmap.js";

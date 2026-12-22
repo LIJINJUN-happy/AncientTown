@@ -113,11 +113,18 @@ Enter 就是接管**：`epoch+1, last_seq=0`，旧会话立即失效；最后成
   `presence.go` 是跨进程位置存储；`directory.go` 只读 actor 的账号/存档最小视图。
 - 地图 `Server/src/movement/mapdata/yunxi.json` 由
   `node test/movement/bake_map.mjs` 从 `Client/land.js`、`garden.js`、`roads.js` 的真实场景生成：
-  480 个建筑/树/内置障碍盒、5 个开市后的摊位、河道缺口与码头区域、`walk=3.05`、
-  `run=5.8`、`max_substep=0.095`、`max_elapsed_ms=100`。禁止手改该生成文件。
+  453 个建筑/树/内置障碍盒、5 个开市后的摊位、河道缺口与码头区域、`walk=3.05`、
+  `run=5.8`、`max_substep=0.095`、`max_elapsed_ms=100`。地图 `version=2`，
+  边界为 `west=-116, east=118, north=-58, south=52`（与 `Client/worldmap.js` 的 `limits` 一致）；
+  跨河桥缺口 `crossings_abs_x=[13,26,82,101]`，`waters=[{x:98,z:36,rx:18.5,rz:11.5}]` 对应落星湖。
+  禁止手改该生成文件。
 - `test/movement/map_parity.json` 是脚本从 `Client/roads.js roads(scene,hero).pass()` 得到的
-  golden 探针（436 点 × 4 个任务阶段）。`src/movement` 的测试逐点对照 Go 规则，防止两边漂移。
+  golden 探针（447 点 × 4 个任务阶段）。`src/movement` 的测试逐点对照 Go 规则，防止两边漂移。
   客户端以后改场景或碰撞后必须重新运行脚本并跑测试。
+- 新镇与县衙的房屋仍通过 `house().userData.house` 收集；旧固定碰撞块、县衙院墙与牌坊柱统一由
+  `Client/worldmap.js` 的 `extraBlocks` 提供，`roads.js` 与 `bake_map.mjs` 读同一份清单。
+  `Map.Pass` 除了河道与盒子外，还会用 `inWater` 阻挡落星湖的椭圆水面；新探索叙事点（不改变
+  业务状态的 `yamen/qinglan/linjiang` 等）不是碰撞对象。
 - 动态机关只由服务器存档里的任务节点推导：`finished(quest,"repair")` 打开中央桥面，
   `finished(quest,"open")` 才启用五个摊位障碍；任务节点顺序与 `rules.Steps` 一致。
   机关缓存 250ms，`C2SMoveSync` 强制刷新（不是客户端能提供的标志）。
@@ -182,7 +189,7 @@ go test ./src/movement ./src/interactive_server/movement ./src/actor_server/game
 go build ./...
 ```
 
-`src/movement`：436×4 点客户端 parity、动态桥/摊位、斜走/限时/穿墙/非法起点重置。
+`src/movement`：447×4 点客户端 parity、动态桥/摊位、落星湖水域、斜走/限时/穿墙/非法起点重置。
 `src/interactive_server/movement`：Enter 认证/重试/两册独立、权威位移与奔跑、重复 seq/跳号/
 迟到包/非法向量/错误 epoch、时间上限/倒退、桥与摊位机关 Sync、失败落库不确认、重启恢复、
 两个 Service 共享存储的 epoch 接管与旧写栅栏、协议号/路由。

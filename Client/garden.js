@@ -1,4 +1,5 @@
 import { districts } from "./districts.js";
+import { groveReserved } from "./worldmap.js";
 import * as T from "three";
 import { rand as r } from "./models.js";
 export function painted(width, height, draw) {
@@ -153,6 +154,7 @@ export function grove(scene) {
   for (let i = 0; i < 645; i++) {
     let x = r() * 96 - 48,
       z = r() * 78 - 39;
+    if (groveReserved(x, z)) continue;
     if ((Math.abs(x) < 14 && z > -10 && z < 13) || (z > 0 && z < 8)) continue;
     if (
       districts.some(

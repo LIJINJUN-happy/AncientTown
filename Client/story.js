@@ -1,4 +1,5 @@
 import { locations } from "./inventory/catalog.js";
+import { explorePlaces } from "./worldmap.js";
 // World coordinates also drive the physical props, people and route planner.
 export const places = {
   ...Object.fromEntries(
@@ -25,10 +26,21 @@ export const places = {
   page1: ["渔篓里的信", -30.8, 8.34],
   page2: ["窑边的信", 29, 14.55],
   page3: ["茶楼的信", -10.96, 19.78],
+  ...Object.fromEntries(
+    Object.entries(explorePlaces).map(([id, o]) => [id, [o.name, o.x, o.z]]),
+  ),
 };
 
 export const faces = ["沈禾", "杜芸", "顾青", "苏砚", "陆舟", "顾棠", "林川"];
-export const roles = ["农人", "掌柜", "木匠", "塾师", "船夫", "医师", "工匠之女"];
+export const roles = [
+  "农人",
+  "掌柜",
+  "木匠",
+  "塾师",
+  "船夫",
+  "医师",
+  "工匠之女",
+];
 export const chapters = [
   "一纸归信",
   "桥上春水",

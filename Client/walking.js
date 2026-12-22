@@ -12,6 +12,7 @@ import {
   finished,
 } from "./journey.js";
 import { roads, ground } from "./roads.js";
+import { explorePlaces } from "./worldmap.js";
 
 const walkSpeed = 3.05;
 const runSpeed = 5.8;
@@ -202,6 +203,7 @@ export function walking(scene, people, camera, controls, app) {
       const visible =
         target ||
         (locations[id] && distance(p, id) < 4.4) ||
+        explorePlaces[id] ||
         n !== undefined ||
         (letters[id] && !p.notes.includes(id)) ||
         (id === "home" && finished(p, "house")) ||

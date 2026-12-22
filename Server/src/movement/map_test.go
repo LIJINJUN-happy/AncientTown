@@ -113,7 +113,7 @@ func TestPassRulesAndDynamicGates(t *testing.T) {
 	if m.Pass(5, 4, closed) {
 		t.Fatal("open water outside the bridge/dock exceptions must stay blocked")
 	}
-	if m.Pass(100, 0, closed) || m.Pass(math.NaN(), 0, closed) || m.Pass(0, math.Inf(1), closed) {
+	if m.Pass(m.Bounds.East+1, 0, closed) || m.Pass(math.NaN(), 0, closed) || m.Pass(0, math.Inf(1), closed) {
 		t.Fatal("out-of-range / non-finite positions must be rejected")
 	}
 	// 开市后新增的摊位在开市前可走，开市后不可走。
@@ -124,6 +124,13 @@ func TestPassRulesAndDynamicGates(t *testing.T) {
 	}
 	if m.Pass(10, 0.35, market) {
 		t.Fatal("market stall must block after market opens")
+	}
+	// 落星湖是不可穿行的水域；湖畔叙事点与镇内主路仍可走。
+	if m.Pass(98, 36, closed) || m.Pass(98, 25, closed) {
+		t.Fatal("lake water must block movement")
+	}
+	if !m.Pass(84, 26.2, closed) || !m.Pass(86, 20, closed) {
+		t.Fatal("lakeside and Linjiang streets must stay walkable")
 	}
 }
 
