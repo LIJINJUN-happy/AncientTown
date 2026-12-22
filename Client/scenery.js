@@ -42,11 +42,12 @@ export function plaza(scene, x, z, w, d) {
         d / rows - 0.045,
       );
 }
-export function pine(scene, x, z, h = 5) {
-  box("#63462f", x, h * 0.27, z, h * 0.05, h * 0.54, h * 0.05);
+export function pine(scene, x, z, h = 5, pal = {}) {
+  const p = { trunk: "#63462f", dark: "#456c5e", light: "#527a66", ...pal };
+  box(p.trunk, x, h * 0.27, z, h * 0.05, h * 0.54, h * 0.05);
   for (let j = 0; j < 4; j++)
     cone(
-      j % 2 ? "#456c5e" : "#527a66",
+      j % 2 ? p.dark : p.light,
       x,
       h * 0.55 + j * h * 0.105,
       z,
@@ -55,10 +56,17 @@ export function pine(scene, x, z, h = 5) {
       0.012,
     );
 }
-export function peak(scene, x, z, r, h) {
-  rock("#526f62", x, h * 0.24, z, r, h * 0.52, r * 0.88);
+export function peak(scene, x, z, r, h, pal = {}) {
+  const p = {
+    base: "#526f62",
+    mid: "#688575",
+    high: "#7d9888",
+    cap: "#d4ded3",
+    ...pal,
+  };
+  rock(p.base, x, h * 0.24, z, r, h * 0.52, r * 0.88);
   rock(
-    "#688575",
+    p.mid,
     x + r * 0.26,
     h * 0.46,
     z - r * 0.16,
@@ -67,7 +75,7 @@ export function peak(scene, x, z, r, h) {
     r * 0.58,
   );
   rock(
-    "#7d9888",
+    p.high,
     x + r * 0.08,
     h * 0.64,
     z - r * 0.24,
@@ -76,7 +84,7 @@ export function peak(scene, x, z, r, h) {
     r * 0.34,
   );
   rock(
-    "#d4ded3",
+    p.cap,
     x + r * 0.11,
     h * 0.79,
     z - r * 0.2,

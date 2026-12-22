@@ -15,7 +15,7 @@ function windowAt(x, y, z, out, w, h, frame, glow = GLOW) {
 }
 
 function mountPalette() {
-  return { ink: "#3d514c", edge: "#a5af99", drip: "#2a3732" };
+  return { ink: "#565b5a", edge: "#b6aa91", drip: "#2f3333" };
 }
 function waterPalette() {
   return { ink: "#2d4959", edge: "#d0c6ab", drip: "#203541" };
@@ -32,9 +32,9 @@ export function mountainHouse(
   angle = 0,
   opts = {},
 ) {
-  const stone = "#a19883",
-    stoneDark = "#807769",
-    stoneLight = "#b8ae98",
+  const stone = "#979287",
+    stoneDark = "#746f65",
+    stoneLight = "#b3ad9e",
     wood = "#6b4935",
     woodDark = "#50362a",
     beam = "#463026",
@@ -43,8 +43,8 @@ export function mountainHouse(
   // 高石基与石阶是山居的第一眼特征。
   box(stoneDark, 0, 0.22, 0, w + 0.36, 0.44, d + 0.36);
   box(stoneLight, 0, 0.46, 0, w + 0.16, 0.06, d + 0.16);
-  box("#c3baa4", 0, 0.12, d / 2 + 0.47, w * 0.4, 0.12, 0.54);
-  box("#b0a690", 0, 0.26, d / 2 + 0.35, w * 0.32, 0.12, 0.42);
+  box("#bdb5a4", 0, 0.12, d / 2 + 0.47, w * 0.4, 0.12, 0.54);
+  box("#a9a291", 0, 0.26, d / 2 + 0.35, w * 0.32, 0.12, 0.42);
 
   const y0 = 0.46,
     h1 = floors > 1 ? 1.14 : 1.28;
@@ -71,6 +71,19 @@ export function mountainHouse(
           0.22,
           0.22,
           0.22,
+        );
+  // 石砌山墙上的错缝石块：让青岚的石墙比木楼更先被看见。
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
+      for (let k = 0; k < 3; k++)
+        box(
+          k % 2 ? stoneDark : stoneLight,
+          sx * w * 0.43,
+          y0 + 0.19 + k * 0.27,
+          sz * (d / 2 + 0.018),
+          w * 0.105,
+          0.095,
+          0.04,
         );
 
   // 大门与两扇山窗。
@@ -206,7 +219,7 @@ export function mountainHouse(
   roof(top, w + 0.82, d + 0.92, 1.06, pal);
   // 后坡石烟囱与炊烟。
   box(stoneDark, w * 0.27, top + 0.65, -d * 0.16, 0.27, 0.85, 0.32);
-  box("#8b8274", w * 0.27, top + 1.1, -d * 0.16, 0.37, 0.07, 0.42);
+  box("#77736a", w * 0.27, top + 1.1, -d * 0.16, 0.37, 0.07, 0.42);
   rock("#c4c9bf", w * 0.29, top + 1.42, -d * 0.18, 0.1, 0.13, 0.1);
   rock("#d2d5cc", w * 0.33, top + 1.66, -d * 0.2, 0.075, 0.1, 0.075);
   lantern(-w * 0.34, top - 0.03, d / 2 + 0.4);
@@ -573,9 +586,12 @@ export function styledArch(parent, a) {
   if (style === "mountain") {
     for (const s of [-1, 1]) {
       const x = a.x + (s * a.span) / 2;
-      box("#918b7c", x, 0.2, a.z, 0.64, 0.4, 0.7);
-      box("#a59c88", x, 1.36, a.z, 0.31, 2.34, 0.31);
-      box("#7e7668", x, 2.5, a.z, 0.47, 0.11, 0.47);
+      box("#89867d", x, 0.2, a.z, 0.7, 0.4, 0.76);
+      box("#a29d91", x, 1.36, a.z, 0.42, 2.34, 0.42);
+      box("#746f66", x, 2.5, a.z, 0.55, 0.11, 0.55);
+      box("#bcb5a5", x, 0.53, a.z, 0.58, 0.1, 0.66);
+      box("#6c685f", x, 0.94, a.z + 0.225, 0.17, 0.12, 0.035);
+      box("#6c685f", x, 1.42, a.z + 0.225, 0.17, 0.12, 0.035);
     }
     box("#5e412f", a.x, 2.47, a.z, a.span + 0.55, 0.2, 0.3);
     box("#493126", a.x, 2.72, a.z, a.span + 0.23, 0.16, 0.24);
