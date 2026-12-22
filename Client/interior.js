@@ -1,3 +1,4 @@
+import { fitInterior, layouts } from "./interior-layout.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { pose, resident } from "./villagers.js";
@@ -355,6 +356,7 @@ export function buildPharmacyInterior() {
   const room = new T.Group();
   room.name = "回春药铺 · 室内";
   room.userData.interior = "pharmacy";
+  fitInterior(room, palette, "pharmacy");
   scene.add(room);
 
   // 房间地板、墙裙与主墙。
@@ -941,7 +943,7 @@ export function createInteriorPage(handlers, registry = {}) {
     '  <div class="interior-title"><span class="seal interior-seal"></span><span><small class="interior-subtitle"></small><strong class="interior-name"></strong></span></div>',
     '  <div class="interior-badge paper"><small class="interior-badge-title"></small><b class="interior-badge-name"></b><span class="interior-badge-note"></span></div>',
     "</div>",
-    '<div class="interior-hint">拖动看看 · 滚轮缩放</div>',
+    '<div class="interior-hint"><button type="button" data-inside="whole">全屋</button><button type="button" data-inside="wing">侧厢</button><button type="button" data-inside="counter">近看</button></div>',
     '<div class="interior-tags"></div>',
     '<article class="interior-talk paper" hidden aria-live="polite">',
     '  <button type="button" class="interior-x" data-inside="close-talk" aria-label="收起对话">×</button>',
@@ -1093,7 +1095,7 @@ export function createInteriorPage(handlers, registry = {}) {
     controls.enablePan = false;
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minZoom = 0.86;
+    controls.minZoom = 0.74;
     controls.maxZoom = 2.1;
     controls.minPolarAngle = 0.72;
     controls.maxPolarAngle = 1.34;
@@ -1157,13 +1159,41 @@ export function createInteriorPage(handlers, registry = {}) {
     return entry;
   }
 
+  function showView(mode) {
+    const { camera, controls } = activeEntry;
+    const { name, index } = layouts[activeId];
+    const wing = mode === "wing",
+      near = mode === "counter",
+      small = name === "铺面";
+    const x = wing ? -6.2 : near ? 0 : small ? 0 : -1.3;
+    const z = near ? 1.5 : -0.3;
+    controls.target.set(x, 1.75, z);
+    camera.position.set(
+      x + (wing ? 10 : near ? 3 : 5 + (index % 4)),
+      near ? 7.4 : wing ? 8.7 : 9.6,
+      z + 13.8,
+    );
+    camera.zoom = wing
+      ? 1.73
+      : near
+        ? 1.55
+        : small
+          ? 0.93
+          : name === "庭院" || name === "水榭"
+            ? 0.815
+            : 0.85;
+    camera.updateProjectionMatrix();
+    controls.update();
+    for (const b of root.querySelectorAll(".interior-hint button"))
+      b.setAttribute("aria-pressed", String(b.dataset.inside === mode));
+  }
   function resize() {
     if (!renderer || !activeEntry) return;
     const w = Math.max(1, stage.clientWidth || innerWidth);
     const h = Math.max(1, stage.clientHeight || innerHeight);
     const aspect = w / h;
     const halfHeight = Math.max(5.95, 9.65 / aspect);
-    const shift = aspect < 0.88 ? -halfHeight * 0.21 : -halfHeight * 0.045;
+    const shift = aspect < 0.88 ? -halfHeight * 0.21 : -halfHeight * 0.012;
     activeEntry.camera.left = -halfHeight * aspect;
     activeEntry.camera.right = halfHeight * aspect;
     activeEntry.camera.top = halfHeight + shift;
@@ -1259,10 +1289,8 @@ export function createInteriorPage(handlers, registry = {}) {
     document.body.classList.add("inside");
     applyRoom(rooms[id]);
     tagContainer.replaceChildren(...entry.tags.map((tag) => tag.element));
-    entry.controls.target.set(0, 1.75, -0.3);
-    entry.camera.position.set(8.2, 9.2, 13.4);
-    entry.camera.zoom = 1;
-    entry.controls.update();
+    root.querySelector('[data-inside="wing"]').textContent = layouts[id].name;
+    showView("whole");
     entry.camera.updateMatrixWorld();
     resize();
     if (options.talk !== false) openTalk();
@@ -1301,7 +1329,10 @@ export function createInteriorPage(handlers, registry = {}) {
     event.preventDefault();
     event.stopPropagation();
     const action = button.dataset.inside;
-    if (action === "leave") handlers.onExit?.();
+    if (["whole", "wing", "counter"].includes(action)) {
+      showView(action);
+      button.blur();
+    } else if (action === "leave") handlers.onExit?.();
     else if (action === "talk") {
       const speakerIndex = button.dataset.talk;
       openTalk(speakerIndex === undefined ? undefined : Number(speakerIndex));

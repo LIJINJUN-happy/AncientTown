@@ -185,17 +185,34 @@ export function buildQinglanAcademyInterior() {
   addBox(shell, p.paperLight, 0.39, 0.028, 0.62, -2.44, 0.98, -0.92);
   addCurio(shell, p, -1.45, 0.94, -0.94, "bottle", 0.88, p.jarBlue);
   addBox(shell, p.woodDark, 0.44, 0.045, 0.12, -1.0, 0.98, -0.9);
-  addSquareTable(shell, p, -2.05, 1.0, { w: 1.45, d: 0.68, h: 0.76 });
-  addBox(shell, p.paperLight, 0.36, 0.03, 0.45, -2.08, 0.795, 1.0);
-  addCurio(shell, p, -2.5, 0.77, 0.94, "book", 0.8, p.paper);
-  addStools(shell, p, -2.05, 1.0, [
-    [-0.42, 0.66],
-    [0.52, 0.55],
-  ]);
-  addSquareTable(shell, p, -1.0, 1.98, { w: 1.45, d: 0.68, h: 0.76 });
-  addBox(shell, p.paperLight, 0.44, 0.03, 0.37, -1.0, 0.795, 1.98);
-  addCurio(shell, p, -0.56, 0.77, 2.02, "book", 0.82, p.paper);
-  addStools(shell, p, -1.0, 1.98, [[0.22, 0.66]]);
+
+  // 两列课桌避开书童绕堂的走线，中央留出讲席通道。
+  for (const x of [-2.05, 1.35, 3.72])
+    for (const z of [0.12, 1.68]) {
+      addSquareTable(shell, p, x, z, { w: 1.51, d: 0.72, h: 0.75 });
+      addBox(
+        shell,
+        p.paperLight,
+        0.56,
+        0.025,
+        0.43,
+        x - 0.18,
+        0.79,
+        z,
+      ).rotation.y = x * 0.05;
+      addBox(shell, p.ink, 0.27, 0.055, 0.17, x + 0.47, 0.8, z - 0.08);
+      addBox(
+        shell,
+        p.woodLight,
+        0.034,
+        0.035,
+        0.37,
+        x + 0.22,
+        0.8,
+        z,
+      ).rotation.y = -0.18;
+      addStools(shell, p, x, z, [[0, 0.63]]);
+    }
   addPottedPlant(shell, p, -6.25, -1.1, 0.82, p.greenLight);
   addPottedPlant(shell, p, 5.73, 2.73, 0.78, p.red);
   addHangingLamp(shell, p, -1.6, 3.5, -1.25, 0.82);

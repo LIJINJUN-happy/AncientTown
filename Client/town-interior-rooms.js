@@ -1,3 +1,4 @@
+import { fitInterior, layouts } from "./interior-layout.js";
 import * as T from "three";
 import { indoorActor } from "./interior-actors.js";
 import {
@@ -171,32 +172,6 @@ function floorAndTrim(room, p, planks) {
   }
 }
 
-function gallery(room, p, theme) {
-  // 侧墙加通长的格栅和分段挑梁，保留陈设、窗景与人物行走的空间。
-  addBox(room, p.woodDark, 0.34, 0.2, 10.65, -7.58, 4.45, -0.15);
-  addBox(room, p.wood, 0.14, 0.09, 10.28, -7.39, 3.36, -0.12);
-  for (let j = 0; j < 5; j++) {
-    const z = -4.04 + j * 2;
-    addBox(room, p.woodDark, 0.12, 3.17, 0.105, -7.39, 2.79, z - 0.94);
-    addBox(room, p.woodLight, 0.16, 0.09, 1.97, -7.38, 4.13, z);
-    addBox(room, p.wood, 0.08, 0.05, 1.94, -7.37, 3.61, z);
-    for (let i = -3; i <= 3; i++)
-      addBox(room, p.wood, 0.07, 0.76, 0.037, -7.37, 3.77, z + i * 0.234);
-    addBox(room, p.woodDark, 0.29, 0.18, 0.29, -7.32, 4.24, z - 0.94);
-    addBox(room, p.woodLight, 0.4, 0.12, 0.39, -7.25, 4.35, z - 0.94);
-  }
-  const art = viewTexture(theme === "mountain" ? "mountain" : "lake");
-  if (art) {
-    const mat = new T.MeshStandardMaterial({ map: art, color: 0xffedcd });
-    addBox(room, p.woodDark, 0.086, 1.69, 3.16, -7.35, 2.29, 1.91);
-    const window = addPlane(room, mat, 2.99, 1.54, -7.3, 2.29, 1.91);
-    window.rotation.y = Math.PI / 2;
-    for (const z of [0.96, 2.86])
-      addBox(room, p.wood, 0.08, 1.57, 0.046, -7.27, 2.29, z);
-    addBox(room, p.woodLight, 0.19, 0.082, 3.26, -7.3, 1.43, 1.91);
-  }
-}
-
 function buildTownRoom(id, name, p, theme, options = {}) {
   const scene = new T.Scene();
   scene.background = new T.Color(options.background ?? 0xf0e3c8);
@@ -233,7 +208,15 @@ function buildTownRoom(id, name, p, theme, options = {}) {
     shadow: false,
   });
   floorAndTrim(room, p, options.floor === "planks");
-  if (id !== "hudongXiu" && id !== "yuhang") gallery(room, p, theme);
+  const plan = layouts[id].name;
+  fitInterior(
+    room,
+    p,
+    id,
+    plan === "水榭" || plan === "庭院"
+      ? viewTexture(theme === "mountain" ? "mountain" : "lake")
+      : null,
+  );
   addBox(room, p.woodDark, 15.3, 0.25, 0.26, 0, 0.12, -5.12);
   addBox(room, p.plaster, 15.5, 4.45, 0.3, 0, 2.225, -5.36);
   addBox(
@@ -252,20 +235,22 @@ function buildTownRoom(id, name, p, theme, options = {}) {
     addBox(room, p.woodDark, 0.17, 4.45, 0.16, x, 2.225, -5.19);
   addBox(room, p.woodDark, 15.5, 0.19, 0.3, 0, 4.45, -5.18);
   addBox(room, p.woodDark, 15.1, 0.12, 0.18, 0, 3.18, -5.12);
-  addBox(room, p.plaster, 0.3, 4.45, 10.55, -7.6, 2.225, -0.15);
-  addBox(
-    room,
-    theme === "mountain" ? p.stoneDark : p.wood,
-    0.11,
-    1.08,
-    10.4,
-    -7.42,
-    0.62,
-    -0.15,
-  );
-  addBox(room, p.woodLight, 0.1, 0.09, 10.4, -7.4, 1.19, -0.15);
-  addBox(room, p.woodDark, 0.14, 0.12, 10.4, -7.38, 0.09, -0.15);
-  addBox(room, p.woodDark, 0.16, 4.45, 0.16, -7.5, 2.225, 4.82);
+  if (plan === "铺面") {
+    addBox(room, p.plaster, 0.3, 4.45, 10.55, -7.6, 2.225, -0.15);
+    addBox(
+      room,
+      theme === "mountain" ? p.stoneDark : p.wood,
+      0.11,
+      1.08,
+      10.4,
+      -7.42,
+      0.62,
+      -0.15,
+    );
+    addBox(room, p.woodLight, 0.1, 0.09, 10.4, -7.4, 1.19, -0.15);
+    addBox(room, p.woodDark, 0.14, 0.12, 10.4, -7.38, 0.09, -0.15);
+    addBox(room, p.woodDark, 0.16, 4.45, 0.16, -7.5, 2.225, 4.82);
+  }
   addBox(room, p.wood, 0.29, 0.42, 10.5, 7.62, 0.21, -0.1);
   addBox(room, p.woodLight, 0.33, 0.08, 10.5, 7.62, 0.46, -0.1);
   addBox(room, p.woodDark, 0.17, 4.45, 0.16, 7.48, 2.225, -5.2);
@@ -306,8 +291,14 @@ function buildTownRoom(id, name, p, theme, options = {}) {
     addBox(room, p.woodLight, 15.2, 0.035, 0.16, 0, 2.92, -5.11);
   }
 
-  if (options.rug !== false) {
-    const map = rugTexture();
+  if (
+    options.rug !== false &&
+    !["石关", "货栈", "工棚", "水榭", "庭院"].includes(plan)
+  ) {
+    const map = rugTexture(
+      "#" + layouts[id].color.toString(16).padStart(6, "0"),
+      plan === "楼座" ? 0 : 6 + (layouts[id].index % 4),
+    );
     const rugMaterial = new T.MeshStandardMaterial({
       map,
       color: map ? (options.rugColor ?? 0xffffff) : 0x754333,

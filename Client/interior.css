@@ -507,3 +507,44 @@ body.inside #arrival {
     padding: 6px 8px;
   }
 }
+.interior-hint {
+  display: flex;
+  pointer-events: auto;
+  gap: 3px;
+  padding: 4px;
+  z-index: 5;
+}
+.interior-hint button {
+  color: #674d32;
+  background: none;
+  border: none;
+  border-radius: 5px;
+  padding: 7px 11px;
+  font:
+    600 14px KaiTi,
+    serif;
+  cursor: pointer;
+}
+.interior-hint button:hover {
+  background: #dcc49266;
+}
+.interior-hint button[aria-pressed="true"] {
+  background: var(--interior-accent);
+  color: #fff0d1;
+}
+@media (max-width: 760px) {
+  .interior-hint {
+    top: 73px;
+    left: 12px;
+  }
+}
+@media (max-height: 520px) {
+  .interior-hint {
+    top: 61px;
+    left: 12px;
+  }
+  .interior-hint button {
+    font-size: 12px;
+    padding: 5px;
+  }
+}

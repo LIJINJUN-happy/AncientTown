@@ -1,3 +1,4 @@
+import { fitInterior } from "./interior-layout.js";
 import * as T from "three";
 import { resident } from "./villagers.js";
 import { indoorActor } from "./interior-actors.js";
@@ -65,11 +66,11 @@ function signTexture(text, options = {}) {
   });
 }
 
-function rugTexture() {
+function rugTexture(tint = "#754333", petals = 0) {
   return canvasTexture(640, 320, (ctx) => {
     const w = 640,
       h = 320;
-    ctx.fillStyle = "#754333";
+    ctx.fillStyle = tint;
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = "#d1a56c";
     ctx.lineWidth = 15;
@@ -80,6 +81,24 @@ function rugTexture() {
     ctx.strokeStyle = "#c9a26d";
     ctx.lineWidth = 3;
     ctx.strokeRect(56, 56, w - 112, h - 112);
+
+    if (petals) {
+      ctx.translate(w / 2, h / 2);
+      ctx.strokeStyle = "#ecd195";
+      ctx.lineWidth = 5;
+      for (let i = 0; i < petals; i++) {
+        ctx.rotate((2 * Math.PI) / petals);
+        ctx.beginPath();
+        ctx.ellipse(0, 48, 21, 47, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (const x of [-190, 190]) {
+        ctx.beginPath();
+        ctx.arc(x, 0, 43, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      return;
+    }
     ctx.fillStyle = "#244c45";
     ctx.beginPath();
     ctx.moveTo(w / 2, 95);
@@ -226,11 +245,7 @@ function buildRoom(id, name, p, options = {}) {
   for (const x of [-7.48, -1.3, 5.25, 7.48])
     addBox(room, p.woodDark, 0.17, 4.45, 0.16, x, 2.225, -5.19);
   addBox(room, p.woodDark, 15.5, 0.19, 0.3, 0, 4.45, -5.18);
-  addBox(room, p.plaster, 0.3, 4.45, 10.55, -7.6, 2.225, -0.15);
-  addBox(room, p.wood, 0.11, 1.08, 10.4, -7.42, 0.62, -0.15);
-  addBox(room, p.woodLight, 0.1, 0.09, 10.4, -7.4, 1.19, -0.15);
-  addBox(room, p.woodDark, 0.14, 0.12, 10.4, -7.38, 0.09, -0.15);
-  addBox(room, p.woodDark, 0.16, 4.45, 0.16, -7.5, 2.225, 4.82);
+  fitInterior(room, p, id);
   addBox(room, p.wood, 0.29, 0.42, 10.5, 7.62, 0.21, -0.1);
   addBox(room, p.woodLight, 0.33, 0.08, 10.5, 7.62, 0.46, -0.1);
   addBox(room, p.woodDark, 0.17, 4.45, 0.16, 7.48, 2.225, -5.2);
