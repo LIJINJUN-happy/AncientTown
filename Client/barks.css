@@ -1,0 +1,94 @@
+/* 环境气泡：只显示一句短话；不接管点击，所以不会盖住路牌、人物或面板交互。 */
+.ambient-barks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* 云溪的 #world 没有自己的 z-index；把气泡压在 HUD 之下、场景之上。 */
+#world .ambient-barks {
+  z-index: 0;
+}
+body[data-town] > .ambient-barks {
+  position: fixed;
+  z-index: 7;
+}
+body[data-town].inside > .ambient-barks {
+  display: none !important;
+}
+.ambient-bark {
+  --bark-bg: #fff9e9;
+  --bark-ink: #3d3026;
+  --bark-line: #b58b5d;
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  max-width: min(270px, calc(100vw - 64px));
+  padding: 8px 14px 9px;
+  border: 1px solid color-mix(in srgb, var(--bark-line) 72%, transparent);
+  border-radius: 15px 15px 15px 4px;
+  background: var(--bark-bg);
+  color: var(--bark-ink);
+  box-shadow:
+    inset 0 0 0 2px #fff8e7a6,
+    0 5px 14px #3422162b;
+  font-family: KaiTi, STKaiti, "Noto Serif SC", "Microsoft YaHei", serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.48;
+  letter-spacing: 0.02em;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  animation: ambient-bark-in 0.18s ease-out;
+  will-change: transform;
+}
+.ambient-bark[hidden] {
+  display: none;
+}
+.ambient-bark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 11px;
+  height: 11px;
+  border-right: 1px solid color-mix(in srgb, var(--bark-line) 72%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--bark-line) 72%, transparent);
+  background: var(--bark-bg);
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 2px 2px 3px #34221616;
+}
+.ambient-bark[data-kind="near"] {
+  border-color: color-mix(in srgb, var(--bark-line) 88%, transparent);
+}
+body[data-town="qinglan"] .ambient-bark {
+  --bark-bg: #fbf4e6;
+  --bark-ink: #3b3229;
+  --bark-line: #a4865f;
+}
+body[data-town="linjiang"] .ambient-bark {
+  --bark-bg: #eef8f3;
+  --bark-ink: #29413e;
+  --bark-line: #769a91;
+}
+.house-interior .ambient-bark {
+  --bark-bg: #fffaf0;
+  --bark-ink: #35443c;
+  --bark-line: #b49362;
+}
+@keyframes ambient-bark-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-bark {
+    animation: none;
+  }
+}

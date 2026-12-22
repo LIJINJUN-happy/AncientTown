@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { folk } from "./town.js";
+import { otherTowns } from "./othertowns.js";
+import { INTERIORS } from "./interior.js";
+import { TOWN_INTERIORS } from "./town-interiors.js";
+import {
+  INDOOR_BARKS,
+  NIGHT_WATCH_BARKS,
+  TOWN_BARKS,
+  VILLAGE_BARKS,
+  indoorBarkLines,
+  nightWatchLines,
+  townBarkLines,
+  villageBarkLines,
+  yunxiRoleLines,
+} from "./bark-lines.js";
+
+function checkLines(lines, minimum = 2) {
+  assert.ok(lines.length >= minimum);
+  for (const line of lines) {
+    assert.ok(typeof line === "string" && line.trim().length > 0);
+    assert.ok(Array.from(line).length <= 48, line);
+  }
+}
+
+test("环境短句：云溪六种职业、村人与夜间行人都有口语池", () => {
+  for (const [, role] of folk) checkLines(yunxiRoleLines(role), 4);
+  for (const lines of Object.values(VILLAGE_BARKS)) checkLines(lines, 3);
+  for (const lines of Object.values(NIGHT_WATCH_BARKS)) checkLines(lines, 3);
+  assert.ok(yunxiRoleLines("没有这个职业").length >= 3);
+  assert.deepEqual(villageBarkLines("不存在的人"), []);
+  assert.deepEqual(nightWatchLines("不存在的人"), []);
+});
+
+test("环境短句：青岚 11 位与临江 14 位镇民逐人覆盖，短句不重复", () => {
+  for (const town of otherTowns) {
+    for (const npc of town.npcs) {
+      const lines = townBarkLines(town.id, npc.id);
+      checkLines(lines, 4);
+      assert.equal(new Set(lines).size, lines.length, npc.id);
+    }
+  }
+  assert.equal(Object.keys(TOWN_BARKS.qinglan).length, 11);
+  assert.equal(Object.keys(TOWN_BARKS.linjiang).length, 14);
+  assert.deepEqual(townBarkLines("qinglan", "nobody"), []);
+});
+
+test("环境短句：云溪六铺、青岚三屋、临江三屋的室内人物全有专属短句", () => {
+  const expected = {
+    pharmacy: ["顾棠", "阿苓"],
+    smith: ["铁山", "阿炭"],
+    grainShop: ["田丰", "小穗"],
+    teahouse: ["叶清", "阿茗"],
+    silkShop: ["柳绣", "阿绢"],
+    general: ["周有余", "阿福"],
+    qinglanInn: ["柳伯", "阿竹"],
+    qinglanMill: ["甘泉", "阿荞"],
+    qinglanStoneShop: ["石凿", "阿砾"],
+    tingchao: ["潮生", "阿涟", "闻声"],
+    hudongXiu: ["秀英", "阿莲"],
+    yuhang: ["老周", "荷娘"],
+  };
+  assert.deepEqual(
+    Object.keys(INDOOR_BARKS).sort(),
+    Object.keys(expected).sort(),
+  );
+  for (const id of [...Object.keys(INTERIORS), ...Object.keys(TOWN_INTERIORS)])
+    assert.ok(expected[id], id);
+  for (const [roomId, names] of Object.entries(expected)) {
+    assert.deepEqual(
+      Object.keys(INDOOR_BARKS[roomId]).sort(),
+      [...names].sort(),
+    );
+    for (const name of names) {
+      checkLines(indoorBarkLines(roomId, name), 3);
+      assert.ok(
+        indoorBarkLines(roomId, name).every((line) => line.length <= 48),
+      );
+    }
+  }
+  checkLines(indoorBarkLines("pharmacy", "新来的帮工"), 3);
+  checkLines(indoorBarkLines("no-such-room", "无名"), 3);
+});

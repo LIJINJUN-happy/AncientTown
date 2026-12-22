@@ -2,6 +2,7 @@ import { backpack } from "./ui/backpack.js";
 import "./ui/backpack.css";
 import { createInteriorPage, hasInterior, INTERIORS } from "./interior.js";
 import "./interior.css";
+import "./barks.css";
 import { districtAt, output } from "./districts.js";
 import { world } from "./world.js";
 import { adventure } from "./adventure.js";

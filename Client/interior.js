@@ -3,6 +3,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { pose, resident } from "./villagers.js";
 import { inkPass } from "./ink.js";
 import { indoorActor } from "./interior-actors.js";
+import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
+import { indoorBarkLines } from "./bark-lines.js";
 import {
   buildGeneralStoreInterior,
   buildGrainShopInterior,
@@ -955,6 +957,7 @@ export function createInteriorPage(handlers, registry = {}) {
     "</footer>",
   ].join("");
   document.body.append(root);
+  const barkLayer = createBarkLayer({ container: root });
 
   const stage = root.querySelector(".interior-stage");
   const tagContainer = root.querySelector(".interior-tags");
@@ -985,20 +988,70 @@ export function createInteriorPage(handlers, registry = {}) {
     resizeObserver.observe(stage);
     renderer.setAnimationLoop((now) => {
       if (!activeEntry) return;
-      activeEntry.update(now / 1000, !talk.hidden);
+      const sec = now / 1000;
+      const talking = !talk.hidden;
+      activeEntry.update(sec, talking);
       activeEntry.controls.update();
       activeEntry.camera.updateMatrixWorld();
       paint(activeEntry.scene, activeEntry.camera, null);
-      for (const tag of activeEntry.tags) {
+      const barkSeen = new Map();
+      for (const [index, tag] of activeEntry.tags.entries()) {
         corner.set(
           tag.actor.model.position.x,
           tag.y,
           tag.actor.model.position.z,
         );
         corner.project(activeEntry.camera);
-        tag.element.style.left = `${((corner.x + 1) * innerWidth) / 2}px`;
-        tag.element.style.top = `${((1 - corner.y) * innerHeight) / 2}px`;
+        const sx = ((corner.x + 1) * innerWidth) / 2;
+        const sy = ((1 - corner.y) * innerHeight) / 2;
+        tag.element.style.left = `${sx}px`;
+        tag.element.style.top = `${sy}px`;
+        if (
+          !talking &&
+          corner.z > -1 &&
+          corner.z < 1 &&
+          sx > 20 &&
+          sx < innerWidth - 20 &&
+          sy > 84 &&
+          sy < innerHeight - 90
+        ) {
+          barkSeen.set(
+            index,
+            Math.hypot(
+              tag.actor.model.position.x - activeEntry.controls.target.x,
+              tag.actor.model.position.z - activeEntry.controls.target.z,
+            ),
+          );
+        }
       }
+      const activeBark = activeEntry.barks.update(sec, barkSeen, {
+        enabled: !talking,
+        allowNear: true,
+        allowFar: true,
+      });
+      if (!activeBark) {
+        barkLayer.hide();
+        return;
+      }
+      const tag = activeEntry.tags[activeBark.id];
+      if (!tag) {
+        barkLayer.hide();
+        return;
+      }
+      corner.set(tag.actor.model.position.x, tag.y, tag.actor.model.position.z);
+      corner.project(activeEntry.camera);
+      if (corner.z <= -1 || corner.z >= 1) {
+        barkLayer.hide();
+        return;
+      }
+      const sx = ((corner.x + 1) * innerWidth) / 2;
+      const sy = ((1 - corner.y) * innerHeight) / 2;
+      barkLayer.show(activeBark.text, {
+        kind: activeBark.kind,
+        speaker: tag.actor.name,
+      });
+      // 椅子/人物的大名牌仍在头顶；气泡再抬高一个名牌的高度，尾巴指向人物。
+      barkLayer.move(sx, sy - tag.element.offsetHeight - 9);
     });
   }
 
@@ -1037,10 +1090,24 @@ export function createInteriorPage(handlers, registry = {}) {
     const builder = builders[id];
     if (!builder) return null;
     const built = builder();
+    const speakerLines = built.actors.map((actor, index) => ({
+      id: index,
+      lines: indoorBarkLines(id, actor.name, actor.role),
+    }));
     const entry = {
       ...built,
       controls: makeControls(built.camera),
       tags: makeTags(built.actors),
+      barks: createBarkDirector({
+        speakers: speakerLines,
+        nearRadius: 11,
+        nearCooldown: [22, 36],
+        farRange: [0.1, 20],
+        farCooldown: [28, 46],
+        farGap: [6, 11],
+        firstDelay: [2, 3.6],
+        duration: [2.4, 3.5],
+      }),
     };
     entries.set(id, entry);
     return entry;
@@ -1102,6 +1169,8 @@ export function createInteriorPage(handlers, registry = {}) {
     ensureRenderer();
     const entry = getEntry(id);
     if (!entry) return false;
+    entry.barks.clear();
+    barkLayer.hide();
     activeEntry = entry;
     activeId = id;
     root.hidden = false;
@@ -1120,6 +1189,8 @@ export function createInteriorPage(handlers, registry = {}) {
   }
 
   function exit() {
+    activeEntry?.barks.clear();
+    barkLayer.hide();
     activeEntry = null;
     activeId = null;
     root.hidden = true;

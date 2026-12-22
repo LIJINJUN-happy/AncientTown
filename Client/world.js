@@ -7,7 +7,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { landscape, boat, spots } from "./land.js";
 import { resident, detailLevel } from "./villagers.js";
 import { crowdWanderers, localWanderers } from "./ambient-crowd.js";
-import { sites } from "./town.js";
+import { folk, sites } from "./town.js";
+import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
+import {
+  nightWatchLines,
+  villageBarkLines,
+  yunxiRoleLines,
+} from "./bark-lines.js";
 import { walking, portraits } from "./walking.js";
 import { revival } from "./revival.js";
 import { buildUpgrades, levelName } from "./upgrades.js";
@@ -213,6 +219,108 @@ export function world(select, time, follow, app) {
   const crowd = crowdWanderers(people, walker.pass, Math.random, routing);
   const locals = localWanderers(townsfolk, walker.pass, Math.random, routing);
   const nightShift = nightWatch(scene, walker.pass, Math.random, routing);
+  // 环境短话：55 位常驻镇民、新街 7 位、赶牲畜/散步的村人、夜间打更与归人。
+  // 话由 bark-lines.js 提供，气泡只挂在 #world 内，不抢面板、人物卡和对话的层级。
+  const barkLayer = createBarkLayer({ container: root });
+  const barkSources = [];
+  const barkSourceById = new Map();
+  function addBarkSource(model, lines, lift = 1.4) {
+    if (!model || !Array.isArray(lines) || !lines.length) return;
+    const id = "yunxi-bark-" + barkSources.length;
+    const source = { id, model, lift, lines };
+    barkSources.push(source);
+    barkSourceById.set(id, source);
+  }
+  people.forEach((model, i) =>
+    addBarkSource(model, yunxiRoleLines(folk[i % folk.length][1]), 1.4),
+  );
+  locals.states.forEach((state) =>
+    addBarkSource(
+      state.m,
+      yunxiRoleLines(folk[state.kind % folk.length][1]),
+      1.4,
+    ),
+  );
+  village.actors.forEach((entry) =>
+    addBarkSource(
+      entry.root,
+      villageBarkLines(entry.root.name),
+      entry.type === "rider" ? 1.55 : 1.4,
+    ),
+  );
+  nightShift.actors.forEach((actor) =>
+    addBarkSource(actor.root, nightWatchLines(actor.root.name), 1.4),
+  );
+  const barkDirector = createBarkDirector({
+    speakers: barkSources,
+    nearRadius: 3.25,
+    nearCooldown: [24, 40],
+    farRange: [5.5, 34],
+    farCooldown: [42, 70],
+    farGap: [9, 16],
+    firstDelay: [2.6, 5],
+    duration: [2.6, 3.7],
+  });
+  const barkSeen = new Map();
+  const barkPoint = new T.Vector3();
+  function updateBarks(sec) {
+    const enabled = visiting === -1 && !app.blocked?.();
+    if (!enabled) {
+      barkSeen.clear();
+      barkDirector.update(sec, barkSeen, { enabled: false });
+      barkLayer.hide();
+      return;
+    }
+    const hx = walker.player.position.x,
+      hz = walker.player.position.z;
+    barkSeen.clear();
+    for (const source of barkSources) {
+      const model = source.model;
+      if (!model.visible || !model.parent) continue;
+      barkPoint
+        .set(model.position.x, model.position.y + source.lift, model.position.z)
+        .project(camera);
+      if (barkPoint.z <= -1 || barkPoint.z >= 1) continue;
+      const sx = ((barkPoint.x + 1) * innerWidth) / 2;
+      const sy = ((1 - barkPoint.y) * innerHeight) / 2;
+      if (sx < 32 || sx > innerWidth - 32 || sy < 118 || sy > innerHeight - 90)
+        continue;
+      barkSeen.set(
+        source.id,
+        Math.hypot(model.position.x - hx, model.position.z - hz),
+      );
+    }
+    const active = barkDirector.update(sec, barkSeen, {
+      enabled: true,
+      allowNear: app.playing(),
+      allowFar: true,
+    });
+    if (!active) {
+      barkLayer.hide();
+      return;
+    }
+    const source = barkSourceById.get(active.id);
+    const model = source?.model;
+    if (!model || !model.visible) {
+      barkLayer.hide();
+      return;
+    }
+    barkPoint
+      .set(model.position.x, model.position.y + source.lift, model.position.z)
+      .project(camera);
+    if (barkPoint.z <= -1 || barkPoint.z >= 1) {
+      barkLayer.hide();
+      return;
+    }
+    const sx = ((barkPoint.x + 1) * innerWidth) / 2;
+    const sy = ((1 - barkPoint.y) * innerHeight) / 2;
+    if (sx < 0 || sx > innerWidth || sy < 0 || sy > innerHeight) {
+      barkLayer.hide();
+      return;
+    }
+    barkLayer.show(active.text, { kind: active.kind, speaker: model.name });
+    barkLayer.move(sx, sy);
+  }
   const rainView = rainWeather(scene);
   const puddles = rainPuddles(scene, walker.pass);
   const snowmen = createSnowmen(scene);
@@ -321,6 +429,8 @@ export function world(select, time, follow, app) {
   renderer.setAnimationLoop((now) => {
     if (app.inside?.()) {
       last = now;
+      barkLayer.hide();
+      barkDirector.clear();
       return;
     }
     const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
@@ -431,6 +541,7 @@ export function world(select, time, follow, app) {
     nocturnal.update(dt, hour.clock, look, ambientTime, camera, rainState);
     village.update(dt, ambientTime, hour.clock);
     nightShift.update(dt, ambientTime, hour.clock);
+    updateBarks(now / 1000);
     umbrellas.update(rainState.amount);
     paint(scene, camera, visiting === -1 ? null : portrait);
     labels.forEach((b, i) => {

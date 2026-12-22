@@ -9,6 +9,9 @@ import { applyRoofTiles } from "./surfaces.js";
 import { createInteriorPage } from "./interior.js";
 import { interiorsForTown, TOWN_INTERIOR_BUILDERS } from "./town-interiors.js";
 import "./interior.css";
+import "./barks.css";
+import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
+import { townBarkLines } from "./bark-lines.js";
 
 const townId = document.body.dataset.town;
 const town = otherTownById[townId];
@@ -274,8 +277,103 @@ for (const room of Object.values(townInteriors)) {
   button.addEventListener("click", () => enterTownInterior(room.id));
   interiorListHost.append(button);
 }
+// 环境短话：只挂镇上的人，位置来自他们头顶的铜印锚点（随舟/随车的人也会跟着走）。
+// 放在 body 这一层，z-index 7：在风物铜印(6)之上、镇务面板(10+)之下；
+// 入屋时由 barks.css 的 body[data-town].inside 规则一起隐藏。
+const barkLayer = createBarkLayer({ container: document.body });
+const barkSpeakers = (town.npcs || [])
+  .map((npc) => ({ id: npc.id, lines: townBarkLines(townId, npc.id) }))
+  .filter((speaker) => speaker.lines.length);
+const barkDirector = createBarkDirector({
+  speakers: barkSpeakers,
+  nearRadius: 5.2,
+  nearCooldown: [24, 40],
+  farRange: [5.5, 52],
+  farCooldown: [44, 74],
+  farGap: [8, 15],
+  firstDelay: [2.8, 5],
+  duration: [2.8, 4],
+});
+const barkNpcMarkers = markers.filter((entry) => entry.kind === "npc");
+const barkSeen = new Map();
+const barkPoint = new T.Vector3();
+function updateTownBarks(sec) {
+  const enabled = card.hidden && document.body.classList.contains("ready");
+  if (!enabled) {
+    barkSeen.clear();
+    barkDirector.update(sec, barkSeen, { enabled: false });
+    barkLayer.hide();
+    return;
+  }
+  const panel = $(".town-panel")?.getBoundingClientRect();
+  // 还要给气泡本身的宽度留出位置，不能只保证“尾巴尖”在面板右边。
+  const leftLimit = innerWidth > 900 && panel ? panel.right + 24 + 140 : 105;
+  barkSeen.clear();
+  for (const entry of barkNpcMarkers) {
+    const state = entry.state;
+    const x = state?.x ?? entry.spot.x;
+    const z = state?.z ?? entry.spot.z;
+    const height = state?.height ?? entry.height;
+    barkPoint.set(x, height, z).project(camera);
+    if (barkPoint.z <= -1 || barkPoint.z >= 1) continue;
+    const sx = ((barkPoint.x + 1) * innerWidth) / 2;
+    const sy = ((1 - barkPoint.y) * innerHeight) / 2;
+    if (
+      sx < leftLimit ||
+      sx > innerWidth - 28 ||
+      sy < 150 ||
+      sy > innerHeight - 96
+    )
+      continue;
+    barkSeen.set(
+      entry.spot.id,
+      Math.hypot(x - controls.target.x, z - controls.target.z),
+    );
+  }
+  const active = barkDirector.update(sec, barkSeen, {
+    enabled: true,
+    allowNear: true,
+    allowFar: true,
+  });
+  if (!active) {
+    barkLayer.hide();
+    return;
+  }
+  const entry = barkNpcMarkers.find((item) => item.spot.id === active.id);
+  if (!entry) {
+    barkLayer.hide();
+    return;
+  }
+  const x = entry.state?.x ?? entry.spot.x;
+  const z = entry.state?.z ?? entry.spot.z;
+  const height = entry.state?.height ?? entry.height;
+  barkPoint.set(x, height, z).project(camera);
+  if (barkPoint.z <= -1 || barkPoint.z >= 1) {
+    barkLayer.hide();
+    return;
+  }
+  const sx = ((barkPoint.x + 1) * innerWidth) / 2;
+  const sy = ((1 - barkPoint.y) * innerHeight) / 2;
+  if (
+    sx < leftLimit ||
+    sx > innerWidth - 28 ||
+    sy < 150 ||
+    sy > innerHeight - 96
+  ) {
+    barkLayer.hide();
+    return;
+  }
+  barkLayer.show(active.text, {
+    kind: active.kind,
+    speaker: entry.spot.name,
+  });
+  // 铜印的小圆牌占约 22px；气泡再抬高一些，尾巴仍指向人物。
+  barkLayer.move(sx, sy - 38);
+}
 function enterTownInterior(id) {
   if (!interiorPage || !Object.hasOwn(townInteriors, id)) return false;
+  barkDirector.clear();
+  barkLayer.hide();
   closeSpot();
   focusGoal = null;
   const opened = interiorPage.enter(id);
@@ -435,6 +533,7 @@ function animate(now) {
   if (wheel) wheel.rotation.z = sec * 0.42;
   renderer.render(scene, camera);
   updateMarkers();
+  updateTownBarks(sec);
   if (!document.body.classList.contains("ready"))
     requestAnimationFrame(() => document.body.classList.add("ready"));
 }
