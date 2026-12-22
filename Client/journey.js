@@ -1,5 +1,11 @@
 import { freshBag, restoreBag, grant, log } from "./inventory/economy.js";
 import { locations } from "./inventory/catalog.js";
+import {
+  freshOutfit,
+  initialCloset,
+  restoreWardrobe,
+  unlockOutfit,
+} from "./inventory/wardrobe.js";
 import { steps, places, letters, recipes } from "./story.js";
 
 const index = Object.fromEntries(steps.map(({ id }, i) => [id, i]));
@@ -18,6 +24,8 @@ export function createJourney() {
     coins: 24,
     bag: freshBag(),
     bonds: [0, 0, 0, 0, 0, 0],
+    closet: [...initialCloset],
+    outfit: freshOutfit(),
   };
 }
 export function restoreJourney(data) {
@@ -38,6 +46,7 @@ export function restoreJourney(data) {
   if (p.found.length === 3 && p.quest === "timber") p.found = [];
   if (finished(p, "choose") && !["kitchen", "trade"].includes(p.route))
     p.route = "kitchen";
+  restoreWardrobe(p);
   return p;
 }
 export const rank = (p) =>
@@ -198,13 +207,15 @@ export function complete(s, at, answer = [], choice) {
     festival: 50005,
   }[step.id];
   const extra = grant(p, step.title, prize ? [[prize, 1]] : [], prize ? 3 : 1);
-  return (
+  const message =
     step.reward +
     " · 威望 +" +
     step.fame +
     " · " +
-    extra.slice(step.title.length + 3)
-  );
+    extra.slice(step.title.length + 3);
+  if (step.id === "festival" && unlockOutfit(p, 60006))
+    return message + " · 获得衣着「云溪管事袍」";
+  return message;
 }
 export function readNote(p, id) {
   if (!letters[id] || p.notes.includes(id) || distance(p, id) > reach) return;

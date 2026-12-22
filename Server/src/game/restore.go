@@ -197,6 +197,32 @@ func decodeHero(raw json.RawMessage) Hero {
 	} else {
 		h.Bag = FreshBag()
 	}
+	if v, ok := obj["closet"]; ok {
+		var elems []json.RawMessage
+		if json.Unmarshal(v, &elems) == nil {
+			closet := make([]int, 0, len(elems))
+			for _, e := range elems {
+				if n, valid := jsonInt(e); valid {
+					closet = append(closet, n)
+				}
+			}
+			h.Closet = closet
+		}
+	}
+	if v, ok := obj["outfit"]; ok && !isJSONNull(v) {
+		var rawOutfit map[string]json.RawMessage
+		if json.Unmarshal(v, &rawOutfit) == nil {
+			next := map[string]int{"robe": 0, "head": 0, "feet": 0}
+			for _, slot := range OutfitSlots {
+				if raw, exists := rawOutfit[slot]; exists {
+					if n, valid := jsonInt(raw); valid {
+						next[slot] = n
+					}
+				}
+			}
+			h.Outfit = next
+		}
+	}
 	// restoreJourney 的收尾修正。
 	if len(h.Found) == 3 && h.Quest == "timber" {
 		h.Found = []string{}
@@ -206,6 +232,7 @@ func decodeHero(raw json.RawMessage) Hero {
 			h.Route = "kitchen"
 		}
 	}
+	RestoreWardrobe(&h)
 	return h
 }
 

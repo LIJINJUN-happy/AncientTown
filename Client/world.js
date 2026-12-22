@@ -163,6 +163,10 @@ export function world(select, time, follow, app) {
   controls.screenSpacePanning = false;
   const walker = walking(scene, people, camera, controls, app);
   const faces = portraits(renderer, [...people.slice(0, 6), walker.player]);
+  function refreshHero() {
+    walker.setOutfit(app.hero.outfit);
+    faces[6] = portraits(renderer, [walker.player], 0)[0];
+  }
   const develop = revival(scene, town, app.hero);
   const move = navigation(
     camera,
@@ -293,6 +297,7 @@ export function world(select, time, follow, app) {
   return {
     faces,
     walker,
+    refreshHero,
     play() {
       track(-1);
       walker.focus();

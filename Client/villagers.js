@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { folk } from "./town.js";
+import { outfits, freshOutfit } from "./inventory/wardrobe.js";
 
 // Each costume uses a different silhouette as well as a distinct dye.
 const wardrobe = [
@@ -468,11 +469,16 @@ function sculptHead(g, kind, skin, accent) {
 
 // 林川的专用脸部：工匠之女，柳叶眉、杏眼、花钿、珍珠耳坠与归雁簪。
 // 只在 traveller() 中使用；其余六位主事与行人仍走上面的通用脸模。
-function sculptHeroHead(g, skin, accent) {
+function sculptHeroHead(g, skin, accent, look = {}) {
   const hair = "#271d27",
     lash = "#2b1821",
     lipDark = "#8b3540",
     pearl = "#fff4df";
+  const headgear = look.head || "none",
+    metal =
+      headgear === "gold" ? gold : headgear === "wood" ? "#82522f" : "#cdbb9a",
+    pendant = headgear !== "cloth" && headgear !== "none",
+    crown = headgear === "gold";
   const eyes = new Sculpt(g.distant);
 
   // 脸颊柔和、下颌收窄的脸型。
@@ -509,8 +515,28 @@ function sculptHeroHead(g, skin, accent) {
     g.oval(jade, s * 0.242, -0.193, 0.016, 0.006, 0.01, 0.006);
 
     // 深浅两层杏色腮红。
-    g.oval("#f2ac95", s * 0.137, -0.088, 0.169, 0.047, 0.021, 0.004, s * 0.05, s * 0.62);
-    g.oval("#f8c6b0", s * 0.133, -0.084, 0.173, 0.03, 0.012, 0.003, s * 0.05, s * 0.62);
+    g.oval(
+      "#f2ac95",
+      s * 0.137,
+      -0.088,
+      0.169,
+      0.047,
+      0.021,
+      0.004,
+      s * 0.05,
+      s * 0.62,
+    );
+    g.oval(
+      "#f8c6b0",
+      s * 0.133,
+      -0.084,
+      0.173,
+      0.03,
+      0.012,
+      0.003,
+      s * 0.05,
+      s * 0.62,
+    );
 
     // 柳叶眉：眉头略低，眉峰轻挑，眉尾渐细。
     g.stroke(
@@ -552,7 +578,7 @@ function sculptHeroHead(g, skin, accent) {
         [s * 0.15, 0.002, 0.186],
         [s * 0.177, 0.017, 0.166],
       ],
-      [0.002, 0.0065, 0.010, 0.009, 0.0001],
+      [0.002, 0.0065, 0.01, 0.009, 0.0001],
     );
     eyes.stroke(
       lash,
@@ -692,7 +718,7 @@ function sculptHeroHead(g, skin, accent) {
   ]);
   // 金簪横贯发髻，簪头是一只小归雁。
   g.stroke(
-    gold,
+    metal,
     [
       [-0.24, 0.286, -0.082],
       [0, 0.315, -0.115],
@@ -702,7 +728,7 @@ function sculptHeroHead(g, skin, accent) {
   );
   g.oval(gold, -0.224, 0.292, -0.093, 0.022, 0.014, 0.014);
   g.stroke(
-    gold,
+    metal,
     [
       [-0.224, 0.292, -0.093],
       [-0.279, 0.327, -0.078],
@@ -711,7 +737,7 @@ function sculptHeroHead(g, skin, accent) {
     [0.009, 0.006, 0.0001],
   );
   g.stroke(
-    gold,
+    metal,
     [
       [-0.224, 0.292, -0.093],
       [-0.276, 0.266, -0.081],
@@ -719,26 +745,39 @@ function sculptHeroHead(g, skin, accent) {
     ],
     [0.009, 0.005, 0.0001],
   );
-  // 簪尾垂下的金链、青玉与红穗。
-  g.stroke(
-    gold,
-    [
-      [0.243, 0.347, -0.117],
-      [0.252, 0.278, -0.108],
-      [0.247, 0.221, -0.104],
-    ],
-    0.003,
-  );
-  g.oval(jade, 0.247, 0.207, -0.103, 0.012, 0.018, 0.012);
-  g.stroke(
-    "#a8332d",
-    [
-      [0.247, 0.191, -0.103],
-      [0.249, 0.131, -0.098],
-    ],
-    [0.009, 0.008],
-    0.55,
-  );
+  // 簪尾垂下的金链、青玉与红穗（素布头巾无垂饰）。
+  if (pendant) {
+    g.stroke(
+      metal,
+      [
+        [0.243, 0.347, -0.117],
+        [0.252, 0.278, -0.108],
+        [0.247, 0.221, -0.104],
+      ],
+      0.003,
+    );
+    g.oval(jade, 0.247, 0.207, -0.103, 0.012, 0.018, 0.012);
+    g.stroke(
+      "#a8332d",
+      [
+        [0.247, 0.191, -0.103],
+        [0.249, 0.131, -0.098],
+      ],
+      [0.009, 0.008],
+      0.55,
+    );
+  }
+  // 归雁金冠：金箍压住高髻，三枚金羽与青玉点在前额上方。
+  if (crown) {
+    g.shape(gold, [
+      [0.29, 0.169, 0.159, -0.124],
+      [0.322, 0.166, 0.156, -0.121],
+      [0.337, 0.132, 0.127, -0.12],
+    ]);
+    for (const x of [-0.073, 0, 0.073])
+      g.oval(gold, x, 0.377 - Math.abs(x) * 0.28, -0.064, 0.025, 0.05, 0.021);
+    g.oval(jade, 0, 0.311, 0.04, 0.018, 0.025, 0.009);
+  }
   // 鬓边一朵白梅，金蕊。
   for (let n = 0; n < 5; n++) {
     const a = (n * tau) / 5;
@@ -760,14 +799,21 @@ function sculptHeroHead(g, skin, accent) {
   eyeMesh.geometry.translate(0, 0.02, 0);
   return eyeMesh;
 }
-function makeTemplate(kind, distant, player = false) {
+function makeTemplate(kind, distant, player = false, look = null) {
   const [coat, hem, belt, skin] = player
-      ? ["#cf4f2c", "#542c36", "#195458", "#f7c1a0"]
+      ? look
+        ? [look.coat, look.hem, look.belt, "#f7c1a0"]
+        : ["#cf4f2c", "#542c36", "#195458", "#f7c1a0"]
       : wardrobe[kind],
-    long = player || [1, 3, 5].includes(kind);
+    long = player || [1, 3, 5].includes(kind),
+    shoe = player && look?.shoe ? look.shoe : "#40333a",
+    shoeDark = player && look?.shoe ? look.shoe : "#352a2a",
+    sole = player && look?.sole ? look.sole : "#ae8d65";
   const m = new T.Group(),
     g = new Sculpt(distant);
-  const eyes = player ? sculptHeroHead(g, skin, belt) : sculptHead(g, kind, skin, belt);
+  const eyes = player
+    ? sculptHeroHead(g, skin, belt, look)
+    : sculptHead(g, kind, skin, belt);
   const face = g.finish("head", 0, 1.518, 0);
   face.add(eyes);
   m.add(face);
@@ -971,8 +1017,24 @@ function makeTemplate(kind, distant, player = false) {
       0.48,
     );
     // 工匠之女的腰间工具袋与两把小刻刀。
-    g.add(new T.BoxGeometry(0.115, 0.135, 0.075), "#74452c", 0.158, 0.79, 0.105, 0.05, 0.32);
-    g.add(new T.BoxGeometry(0.125, 0.031, 0.085), "#b67a3e", 0.158, 0.852, 0.106, 0.05, 0.32);
+    g.add(
+      new T.BoxGeometry(0.115, 0.135, 0.075),
+      "#74452c",
+      0.158,
+      0.79,
+      0.105,
+      0.05,
+      0.32,
+    );
+    g.add(
+      new T.BoxGeometry(0.125, 0.031, 0.085),
+      "#b67a3e",
+      0.158,
+      0.852,
+      0.106,
+      0.05,
+      0.32,
+    );
     g.oval(gold, 0.158, 0.812, 0.151, 0.024, 0.024, 0.01, 0.05, 0.32);
     for (let j = 0; j < 2; j++)
       g.stroke(
@@ -986,6 +1048,66 @@ function makeTemplate(kind, distant, player = false) {
       );
     g.oval("#8c5b36", 0.121, 0.986, 0.135, 0.012, 0.013, 0.011);
     g.oval("#8c5b36", 0.163, 0.99, 0.135, 0.012, 0.013, 0.011);
+    if (look?.armor) {
+      // 战装：胸甲、护心铜镜与肩甲（只覆盖躯干，不改变专属脸模）。
+      const steel = "#8d8b86",
+        steelDark = "#5c5b5d";
+      g.shape(
+        steel,
+        [
+          [0.925, 0.199, 0.154],
+          [1.003, 0.214, 0.158],
+          [1.083, 0.225, 0.161],
+          [1.142, 0.236, 0.166],
+        ],
+        40,
+      );
+      g.shape(
+        gold,
+        [
+          [0.912, 0.201, 0.156],
+          [0.925, 0.199, 0.154],
+        ],
+        40,
+      );
+      for (const s of sides) {
+        g.oval(
+          steelDark,
+          s * 0.236,
+          1.145,
+          0.018,
+          0.094,
+          0.066,
+          0.108,
+          s * 0.26,
+        );
+        g.oval(gold, s * 0.246, 1.174, 0.03, 0.068, 0.019, 0.08, s * 0.26);
+        g.stroke(
+          gold,
+          [
+            [s * 0.2, 1.12, 0.085],
+            [s * 0.2, 0.93, 0.115],
+          ],
+          0.004,
+        );
+      }
+      g.oval(gold, 0, 1.058, 0.169, 0.066, 0.066, 0.024);
+      g.oval(jade, 0, 1.058, 0.188, 0.035, 0.035, 0.016);
+      g.oval("#fff0ca", 0, 1.058, 0.2, 0.011, 0.011, 0.008);
+    }
+    if (look?.official) {
+      // 管事袍：襟前金雁徽与一道垂下的金线。
+      g.oval(gold, 0, 1.05, 0.16, 0.032, 0.044, 0.011);
+      g.stroke(
+        silk,
+        [
+          [-0.017, 1.05, 0.168],
+          [0, 1.069, 0.172],
+          [0.017, 1.05, 0.168],
+        ],
+        0.0035,
+      );
+    }
   }
   if (kind === 5 || kind === 4) {
     g.stroke(
@@ -1088,7 +1210,7 @@ function makeTemplate(kind, distant, player = false) {
       [-0.22, 0.081, 0.081],
       [0, 0.092, 0.091],
     ]);
-    g.shape("#40333a", [
+    g.shape(shoe, [
       [-0.53, 0.072, 0.085],
       [-0.352, 0.074, 0.086],
     ]);
@@ -1096,16 +1218,31 @@ function makeTemplate(kind, distant, player = false) {
       [-0.385, 0.076, 0.089],
       [-0.355, 0.076, 0.089],
     ]);
-    g.oval("#352a2a", 0, -0.518, 0.041, 0.081, 0.075, 0.148);
-    g.oval("#ae8d65", 0, -0.57, 0.041, 0.082, 0.023, 0.15);
+    g.oval(shoeDark, 0, -0.518, 0.041, 0.081, 0.075, 0.148);
+    g.oval(sole, 0, -0.57, 0.041, 0.082, 0.023, 0.15);
     m.add(g.finish("leg" + s, s * 0.095, 0.593, 0));
   }
   return m;
 }
 
-export function traveller() {
+export function traveller(outfit) {
   // kind=1 的及踝长衣与裙摆绣梅为林川提供女子轮廓；脸与发饰另走专属的 sculptHeroHead。
-  const m = makeTemplate(1, false, true);
+  // 衣着只换配色、头饰与战甲/管事袍叠层；脸模本身保持不变。
+  const worn = outfit || freshOutfit();
+  const robe = outfits.get(+worn.robe),
+    head = outfits.get(+worn.head),
+    feet = outfits.get(+worn.feet);
+  const look = {
+    coat: "#d9c4a5",
+    hem: "#8a6b58",
+    belt: "#7a4b38",
+    ...(robe?.look || outfits.get(60001).look),
+    ...(robe ? {} : { coat: "#d9c4a5", hem: "#8a6b58", belt: "#7a4b38" }),
+    head: head?.look?.head || "none",
+    shoe: feet?.look?.shoe || "#d9a17e",
+    sole: feet?.look?.sole || "#c39a7d",
+  };
+  const m = makeTemplate(1, false, true, look);
   m.scale.setScalar(0.58);
   m.name = "林川";
   return m;

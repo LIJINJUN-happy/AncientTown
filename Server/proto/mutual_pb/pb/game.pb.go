@@ -217,7 +217,9 @@ type GameHero struct {
 	Meal          int32                  `protobuf:"varint,9,opt,name=meal,proto3" json:"meal,omitempty"`    // 上次请客的游戏日，未请过为 -1
 	Coins         int32                  `protobuf:"varint,10,opt,name=coins,proto3" json:"coins,omitempty"` // 私钱（与镇库 cash 独立）
 	Bag           *GameBag               `protobuf:"bytes,11,opt,name=bag,proto3" json:"bag,omitempty"`
-	Bonds         []int32                `protobuf:"varint,12,rep,packed,name=bonds,proto3" json:"bonds,omitempty"` // 六位主事情谊，顺序见文档
+	Bonds         []int32                `protobuf:"varint,12,rep,packed,name=bonds,proto3" json:"bonds,omitempty"`                                                                      // 六位主事情谊，顺序见文档
+	Closet        []int32                `protobuf:"varint,13,rep,packed,name=closet,proto3" json:"closet,omitempty"`                                                                    // 已解锁的衣着 ID（独立衣橱，不占行囊格）
+	Outfit        map[string]int32       `protobuf:"bytes,14,rep,name=outfit,proto3" json:"outfit,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // 穿戴位 robe/head/feet -> 当前衣着 ID（0 表示空）
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -332,6 +334,20 @@ func (x *GameHero) GetBag() *GameBag {
 func (x *GameHero) GetBonds() []int32 {
 	if x != nil {
 		return x.Bonds
+	}
+	return nil
+}
+
+func (x *GameHero) GetCloset() []int32 {
+	if x != nil {
+		return x.Closet
+	}
+	return nil
+}
+
+func (x *GameHero) GetOutfit() map[string]int32 {
+	if x != nil {
+		return x.Outfit
 	}
 	return nil
 }
@@ -647,7 +663,7 @@ type C2SGameCommand struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	RequestId       string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`                    // 幂等键：同一存档内重复提交只重放首次结果（最多保留 64 条）
 	ExpectedVersion uint32                 `protobuf:"varint,2,opt,name=expected_version,json=expectedVersion,proto3" json:"expected_version,omitempty"` // 客户端所见状态版本
-	Action          string                 `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`                                           // complete/read_note/eat/use/trade/gather/claim/exchange/work/build/buy/sell/feast/accept/deliver
+	Action          string                 `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`                                           // complete/read_note/eat/use/trade/gather/claim/exchange/work/build/buy/sell/feast/accept/deliver/equip/unequip/buy_outfit/craft_outfit
 	Place           string                 `protobuf:"bytes,4,opt,name=place,proto3" json:"place,omitempty"`                                             // 交互点 ID（complete、gather）
 	Answer          []int32                `protobuf:"varint,5,rep,packed,name=answer,proto3" json:"answer,omitempty"`                                   // 谜题答案（complete）
 	Choice          string                 `protobuf:"bytes,6,opt,name=choice,proto3" json:"choice,omitempty"`                                           // 选择（complete 的 choose 节点：kitchen/trade）
@@ -657,6 +673,7 @@ type C2SGameCommand struct {
 	Quantity        int32                  `protobuf:"varint,10,opt,name=quantity,proto3" json:"quantity,omitempty"`                                     // 数量（trade、exchange）
 	Index           int32                  `protobuf:"varint,11,opt,name=index,proto3" json:"index,omitempty"`                                           // 下标（exchange 的兑换项；work/build/deliver 的地标）
 	NoteId          string                 `protobuf:"bytes,12,opt,name=note_id,json=noteId,proto3" json:"note_id,omitempty"`                            // 家书 ID（read_note）
+	Slot            string                 `protobuf:"bytes,13,opt,name=slot,proto3" json:"slot,omitempty"`                                              // 部位（unequip：robe/head/feet）
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -775,7 +792,16 @@ func (x *C2SGameCommand) GetNoteId() string {
 	return ""
 }
 
-// 同步林川位置。移动由客户端预测，仅用于交互距离与重启恢复；不消耗版本号。
+func (x *C2SGameCommand) GetSlot() string {
+	if x != nil {
+		return x.Slot
+	}
+	return ""
+}
+
+// 已废弃：旧接口信任客户端上报的坐标，不能再用于更新位置。
+// 仅保留协议号与解码兼容，actor_server 会返回 GAME_CODE_INVALID_REQUEST；
+// 新客户端必须走 interactive_server 的 C2SMoveEnter / C2SMoveInput / C2SMoveSync。
 type C2SGameMove struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RequestId     string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
@@ -1210,7 +1236,7 @@ func (x *S2CGameState) GetProtocolVersion() string {
 	return ""
 }
 
-// 位置同步的轻量回执。
+// 旧 C2SGameMove 的兼容拒绝回执；权威位置见 movement.S2CMoveState。
 type S2CGameAck struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Code          GameCode               `protobuf:"varint,1,opt,name=code,proto3,enum=game.GameCode" json:"code,omitempty"`
@@ -1439,7 +1465,7 @@ const file_game_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\x1a:\n" +
 	"\fHarvestEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"\x89\x02\n" +
+	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"\x90\x03\n" +
 	"\bGameHero\x12\x14\n" +
 	"\x05quest\x18\x01 \x01(\tR\x05quest\x12\f\n" +
 	"\x01x\x18\x02 \x01(\x01R\x01x\x12\f\n" +
@@ -1453,7 +1479,12 @@ const file_game_proto_rawDesc = "" +
 	"\x05coins\x18\n" +
 	" \x01(\x05R\x05coins\x12\x1f\n" +
 	"\x03bag\x18\v \x01(\v2\r.game.GameBagR\x03bag\x12\x14\n" +
-	"\x05bonds\x18\f \x03(\x05R\x05bonds\"\xd7\x03\n" +
+	"\x05bonds\x18\f \x03(\x05R\x05bonds\x12\x16\n" +
+	"\x06closet\x18\r \x03(\x05R\x06closet\x122\n" +
+	"\x06outfit\x18\x0e \x03(\v2\x1a.game.GameHero.OutfitEntryR\x06outfit\x1a9\n" +
+	"\vOutfitEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"\xd7\x03\n" +
 	"\bGameSave\x12\"\n" +
 	"\x04hero\x18\x01 \x01(\v2\x0e.game.GameHeroR\x04hero\x12\x10\n" +
 	"\x03day\x18\x02 \x01(\x05R\x03day\x12\x12\n" +
@@ -1485,7 +1516,7 @@ const file_game_proto_rawDesc = "" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x14\n" +
 	"\x05token\x18\x02 \x01(\tR\x05token\x12\x12\n" +
-	"\x04slot\x18\x03 \x01(\rR\x04slot\"\xc4\x02\n" +
+	"\x04slot\x18\x03 \x01(\rR\x04slot\"\xd8\x02\n" +
 	"\x0eC2SGameCommand\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12)\n" +
@@ -1500,7 +1531,8 @@ const file_game_proto_rawDesc = "" +
 	"\bquantity\x18\n" +
 	" \x01(\x05R\bquantity\x12\x14\n" +
 	"\x05index\x18\v \x01(\x05R\x05index\x12\x17\n" +
-	"\anote_id\x18\f \x01(\tR\x06noteId\"^\n" +
+	"\anote_id\x18\f \x01(\tR\x06noteId\x12\x12\n" +
+	"\x04slot\x18\r \x01(\tR\x04slot\"^\n" +
 	"\vC2SGameMove\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\f\n" +
@@ -1589,7 +1621,7 @@ func file_game_proto_rawDescGZIP() []byte {
 }
 
 var file_game_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_game_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_game_proto_goTypes = []any{
 	(GameCode)(0),          // 0: game.GameCode
 	(*GameBag)(nil),        // 1: game.GameBag
@@ -1608,25 +1640,27 @@ var file_game_proto_goTypes = []any{
 	nil,                    // 14: game.GameBag.GoodsEntry
 	nil,                    // 15: game.GameBag.WaitingEntry
 	nil,                    // 16: game.GameBag.HarvestEntry
-	nil,                    // 17: game.GameSave.UsedEntry
+	nil,                    // 17: game.GameHero.OutfitEntry
+	nil,                    // 18: game.GameSave.UsedEntry
 }
 var file_game_proto_depIdxs = []int32{
 	14, // 0: game.GameBag.goods:type_name -> game.GameBag.GoodsEntry
 	15, // 1: game.GameBag.waiting:type_name -> game.GameBag.WaitingEntry
 	16, // 2: game.GameBag.harvest:type_name -> game.GameBag.HarvestEntry
 	1,  // 3: game.GameHero.bag:type_name -> game.GameBag
-	2,  // 4: game.GameSave.hero:type_name -> game.GameHero
-	17, // 5: game.GameSave.used:type_name -> game.GameSave.UsedEntry
-	0,  // 6: game.S2CGameState.code:type_name -> game.GameCode
-	3,  // 7: game.S2CGameState.state:type_name -> game.GameSave
-	4,  // 8: game.S2CGameState.clock:type_name -> game.GameClockInfo
-	0,  // 9: game.S2CGameAck.code:type_name -> game.GameCode
-	0,  // 10: game.S2CGameLogPage.code:type_name -> game.GameCode
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	17, // 4: game.GameHero.outfit:type_name -> game.GameHero.OutfitEntry
+	2,  // 5: game.GameSave.hero:type_name -> game.GameHero
+	18, // 6: game.GameSave.used:type_name -> game.GameSave.UsedEntry
+	0,  // 7: game.S2CGameState.code:type_name -> game.GameCode
+	3,  // 8: game.S2CGameState.state:type_name -> game.GameSave
+	4,  // 9: game.S2CGameState.clock:type_name -> game.GameClockInfo
+	0,  // 10: game.S2CGameAck.code:type_name -> game.GameCode
+	0,  // 11: game.S2CGameLogPage.code:type_name -> game.GameCode
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_game_proto_init() }
@@ -1640,7 +1674,7 @@ func file_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_game_proto_rawDesc), len(file_game_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   17,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

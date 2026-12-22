@@ -19,6 +19,22 @@ import {
   use,
   room,
 } from "../inventory/economy.js";
+import {
+  outfitList,
+  outfitSets,
+  slotNames,
+  statNames,
+  combatStats,
+  powerOf,
+  setCount,
+  dailyText,
+  equip,
+  unequip,
+  buyOutfit,
+  craftOutfit,
+  outfitRequirement,
+  canAffordOutfit,
+} from "../inventory/wardrobe.js";
 import { inventory, distance, rank } from "../journey.js";
 import { picture } from "./art.js";
 
@@ -34,7 +50,7 @@ export function backpack(s, ui) {
   document.body.append(box);
   let tab, shop, selected, page, byGrade, qty, message, click, chosen;
   const balance = (k) => (k === "coins" ? p.coins : b[k]);
-  function open({ key, sellId } = {}) {
+  function open({ key, sellId, tab: forcedTab } = {}) {
     shop = locations[key] && nearby(p, key) ? key : null;
     tab = shop
       ? shop === "bank"
@@ -43,6 +59,7 @@ export function backpack(s, ui) {
           ? "采集"
           : "购买"
       : "全部";
+    if (forcedTab && shop) tab = forcedTab;
     selected = null;
     page = 0;
     qty = 1;
@@ -64,6 +81,15 @@ export function backpack(s, ui) {
   function list() {
     if (tab === "购买")
       return shops[shop].stock.map((id) => ({ ...items.get(id), count: 0 }));
+    if (tab === "衣橱") {
+      const rows = outfitList.map((o) => ({
+        ...o,
+        category: "衣着",
+        count: p.closet.includes(o.id) ? 1 : 0,
+      }));
+      if (byGrade) rows.sort((a, c) => c.grade - a.grade);
+      return rows;
+    }
     const rows = [];
     for (const [key, total] of Object.entries(b.goods)) {
       const item = items.get(+key);
@@ -111,6 +137,53 @@ export function backpack(s, ui) {
   function detail(item) {
     if (!item) return "<p>这里暂时没有物品</p>";
     const { name, id, desc, category, grade, price, effect } = item;
+    if (category === "衣着") {
+      const owned = p.closet.includes(id),
+        worn = p.outfit[item.slot] === id;
+      const stats = item.stats;
+      const lines = [];
+      for (const k of ["attack", "defense", "hp", "agility"])
+        if (stats[k])
+          lines.push(statNames[k] + " " + (stats[k] > 0 ? "+" : "") + stats[k]);
+      const daily = dailyText(stats);
+      const set = outfitSets.find((x) => x.ids.includes(id));
+      let footer;
+      if (owned) {
+        footer =
+          (worn ? "当前穿着" : "已收入衣橱") +
+          " " +
+          (worn
+            ? button("takeoff:" + item.slot, "卸下", "outline")
+            : button("wear:" + id, "穿戴", "solid"));
+      } else if (item.source.kind === "shop") {
+        footer = nearby(p, item.source.shop)
+          ? button(
+              "buyoutfit:" + id,
+              "购入 · " + item.source.price + " 文",
+              "solid",
+              p.coins < item.source.price,
+            )
+          : button(
+              "go:" + item.source.shop,
+              "前往" + locations[item.source.shop].name + " ›",
+              "outline",
+            );
+      } else if (item.source.kind === "craft") {
+        footer = nearby(p, item.source.shop)
+          ? button(
+              "craftoutfit:" + id,
+              "制作 · 私钱 " + item.source.cash + " 文",
+              "solid",
+              !canAffordOutfit(s, id),
+            )
+          : button(
+              "go:" + item.source.shop,
+              "前往" + locations[item.source.shop].name + " ›",
+              "outline",
+            );
+      } else footer = "<small>" + (item.source.text || "尚未开放") + "</small>";
+      return `<div class="exhibit quality${grade}">${picture(item)}</div><h2>${name}</h2><small>${grades[grade]}　·　衣着 · ${slotNames[item.slot]}</small><p>${desc}</p><p><b>${lines.join("　")}</b>${daily ? "<br>" + daily : ""}</p>${owned ? "" : "<p><small>" + outfitRequirement(s, id) + "</small></p>"}${set ? `<p><small>${set.name}套装：穿戴 2 件 攻击 +2；3 件 气血 +20（当前 ${setCount(p, set.name)}/3）</small></p>` : ""}${footer}`;
+    }
     let footer = "",
       n = b.goods[id] || 0;
     if (category === "货币")
@@ -144,12 +217,18 @@ export function backpack(s, ui) {
       const badge =
         tab === "购买"
           ? item.price + "文"
-          : item.category === "任务道具"
-            ? "锁"
-            : item.count;
+          : tab === "衣橱"
+            ? p.outfit[item.slot] === item.id
+              ? "穿着"
+              : p.closet.includes(item.id)
+                ? "已得"
+                : "未得"
+            : item.category === "任务道具"
+              ? "锁"
+              : item.count;
       return `<button class="cell quality${item.grade} ${i === selected ? "picked" : ""}" data-pack="select:${i}" title="${item.name} · ${item.desc}" aria-label="${item.name} ${badge}">${picture(item)}<span>${badge}</span>${b.unread.includes(item.id) ? "<i></i>" : ""}</button>`;
     }).join("");
-    return `<div class="bag-layout"><div><div class="squares">${squares}</div><div class="organize">${shop ? "私钱结算" : button("tidy", "整理") + button("sort", byGrade ? "默认排序" : "品质排序")}<span>${button("prev", "‹", "", !page)} ${page + 1} / ${pages} ${button("next", "›", "", page + 1 >= pages)}</span></div></div><section class="detail">${detail(chosen)}</section></div>`;
+    return `<div class="bag-layout"><div><div class="squares">${squares}</div><div class="organize">${shop ? "私钱结算" : tab === "衣橱" ? button("sort", byGrade ? "默认排序" : "品质排序") : button("tidy", "整理") + button("sort", byGrade ? "默认排序" : "品质排序")}<span>${button("prev", "‹", "", !page)} ${page + 1} / ${pages} ${button("next", "›", "", page + 1 >= pages)}</span></div></div><section class="detail">${detail(chosen)}</section></div>`;
   }
   function routes() {
     return `<div class="routes">${[shops, sources]
@@ -179,12 +258,16 @@ export function backpack(s, ui) {
   }
   function draw() {
     const tabs = shop
-      ? shop === "bank"
-        ? ["兑换"]
-        : sources[shop]
-          ? ["采集"]
-          : ["购买", "出售"]
-      : ["全部", "货币", "道具", "材料", "任务道具", "寻访", "账簿"];
+      ? [
+          ...(shop === "bank"
+            ? ["兑换"]
+            : sources[shop]
+              ? ["采集"]
+              : ["购买", "出售"]),
+          "衣橱",
+        ]
+      : ["全部", "货币", "道具", "材料", "任务道具", "衣橱", "寻访", "账簿"];
+    const cs = combatStats(p);
     let body;
     if (tab === "寻访") body = routes();
     else if (tab === "账簿")
@@ -203,11 +286,11 @@ export function backpack(s, ui) {
     else body = grid();
     const pending = Object.entries(b.waiting);
     box.innerHTML = `<div class="rim">
- <div class="bag-head"><img src="${ui.avatar()}" alt=""><div><strong>${shop ? locations[shop].name : "随身行囊"}</strong><small>林川 · ${rank(p)}　威望 ${p.fame}</small></div>
+ <div class="bag-head"><img src="${ui.avatar()}" alt=""><div><strong>${shop ? locations[shop].name : tab === "衣橱" ? "林川的衣橱" : "随身行囊"}</strong><small>林川 · ${rank(p)}　威望 ${p.fame}　战力 ${powerOf(p)}</small></div>
  <div class="purse">${money.map(([key, name, icon, unit]) => `<span>${picture({ icon })}${name} <b>${balance(key)}</b>${unit}</span>`).join("")}</div>${button("close", "×", "quit")}</div>
  <div class="bag-tabs">${shop ? button("back", "‹ 行囊") : ""}${tabs.map((k) => button("tab:" + k, k, k === tab ? "chosen" : "")).join("")}<small>${slots(b)} / ${b.capacity} 格</small></div>
  <div class="bag-body">${body}</div>
- <div class="bag-foot">${button("friends", "情谊与礼遇")}${pending.length ? button("claim", "待领取 " + pending.reduce((sum, [, n]) => sum + n, 0), "outline") : ""}<span role="status">${message || [b.extra ? "下次采集 +" + b.extra : "", b.boost ? "轻身 " + Math.ceil(b.boost) + " 秒" : ""].filter(Boolean).join(" · ") || "随身财物与镇库分开记账"}</span>${button("tab:寻访", "商铺与采集 ›")}</div></div>`;
+  <div class="bag-foot">${button("friends", "情谊与礼遇")}${pending.length ? button("claim", "待领取 " + pending.reduce((sum, [, n]) => sum + n, 0), "outline") : ""}<span role="status">${message || (tab === "衣橱" ? `战力 ${powerOf(p)} · 攻击 ${cs.attack} · 防御 ${cs.defense} · 气血 ${cs.hp} · 身法 ${cs.agility}` : [b.extra ? "下次采集 +" + b.extra : "", b.boost ? "轻身 " + Math.ceil(b.boost) + " 秒" : ""].filter(Boolean).join(" · ") || "随身财物与镇库分开记账")}</span>${button("tab:寻访", "商铺与采集 ›")}</div></div>`;
   }
   box.oncancel = (e) => {
     e.preventDefault();
@@ -225,7 +308,7 @@ export function backpack(s, ui) {
       const id = cmd === "sellAt" ? chosen?.id : null;
       if (nearby(p, arg)) return open({ key: arg, sellId: id });
       ui.show("");
-      ui.approach(arg, id);
+      ui.approach(arg, id, tab === "衣橱" ? "衣橱" : undefined);
       return;
     }
     if (cmd === "tab") {
@@ -267,12 +350,17 @@ export function backpack(s, ui) {
     if (cmd === "max") qty = Number.MAX_SAFE_INTEGER;
     if (cmd === "use") message = use(s, chosen.id);
     if (cmd === "claim") message = claim(p);
+    if (cmd === "wear") message = equip(p, +arg);
+    if (cmd === "takeoff") message = unequip(p, arg);
+    if (cmd === "buyoutfit") message = buyOutfit(s, chosen.id);
+    if (cmd === "craftoutfit") message = craftOutfit(s, chosen.id);
     if (cmd === "exchange") message = exchange(p, +arg, 1);
     if (cmd === "gather") message = gather(s, shop);
     if (cmd === "trade") {
       message = trade(p, shop, tab === "购买" ? "buy" : "sell", chosen.id, qty);
       qty = 1;
     }
+    if (cmd === "wear" || cmd === "takeoff") ui.refreshHero?.();
     ui.save();
     draw();
   };

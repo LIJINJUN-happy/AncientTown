@@ -50,6 +50,8 @@ message GameHero {
   int32 coins = 10;                  // 私钱（与镇库 cash 独立）
   GameBag bag = 11;
   repeated int32 bonds = 12;         // 六位主事情谊，顺序见文档
+  repeated int32 closet = 13;        // 已解锁的衣着 ID（独立衣橱，不占行囊格）
+  map<string, int32> outfit = 14;    // 穿戴位 robe/head/feet -> 当前衣着 ID（0 表示空）
 }
 
 // 一份完整的城镇快照（与客户端可序列化存档字段一致）。
@@ -95,7 +97,7 @@ message C2SGameEnter {
 message C2SGameCommand {
   string request_id = 1;             // 幂等键：同一存档内重复提交只重放首次结果（最多保留 64 条）
   uint32 expected_version = 2;       // 客户端所见状态版本
-  string action = 3;                 // complete/read_note/eat/use/trade/gather/claim/exchange/work/build/buy/sell/feast/accept/deliver
+  string action = 3;                 // complete/read_note/eat/use/trade/gather/claim/exchange/work/build/buy/sell/feast/accept/deliver/equip/unequip/buy_outfit/craft_outfit
   string place = 4;                  // 交互点 ID（complete、gather）
   repeated int32 answer = 5;         // 谜题答案（complete）
   string choice = 6;                 // 选择（complete 的 choose 节点：kitchen/trade）
@@ -105,6 +107,7 @@ message C2SGameCommand {
   int32 quantity = 10;               // 数量（trade、exchange）
   int32 index = 11;                  // 下标（exchange 的兑换项；work/build/deliver 的地标）
   string note_id = 12;               // 家书 ID（read_note）
+  string slot = 13;                  // 部位（unequip：robe/head/feet）
 }
 
 // 已废弃：旧接口信任客户端上报的坐标，不能再用于更新位置。

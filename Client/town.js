@@ -1,4 +1,5 @@
 import { grant } from "./inventory/economy.js";
+import { outfitStats } from "./inventory/wardrobe.js";
 import { districts, districtAt, output } from "./districts.js";
 import { createJourney, restoreJourney, finished } from "./journey.js";
 export const sites = [
@@ -128,8 +129,10 @@ export function income(s) {
   };
 }
 export function cost(s, i) {
+  const base = s.levels[i] * (s.hero.fame >= 35 ? 45 : 50);
+  const discount = outfitStats(s.hero).repair;
   return {
-    cash: s.levels[i] * (s.hero.fame >= 35 ? 45 : 50),
+    cash: Math.max(1, Math.floor((base * (100 - discount)) / 100)),
     wood: s.levels[i] * 16,
   };
 }
@@ -230,8 +233,13 @@ export function act(s, action, i) {
       s.done |= 1 << s.job;
       s.hero.fame += 3;
       msg =
-        grant(s.hero, msg, [[[30001, 20006, 20008][s.job], 2]], 2, 8) +
-        " · 威望 +3";
+        grant(
+          s.hero,
+          msg,
+          [[[30001, 20006, 20008][s.job], 2]],
+          2,
+          8 + outfitStats(s.hero).commission,
+        ) + " · 威望 +3";
       next(s);
     };
     msg = "办成「" + title + "」";

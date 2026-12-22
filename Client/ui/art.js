@@ -99,6 +99,92 @@ const art = {
     path("M8 26L33 13L56 25V41L32 54L8 41Z", gold) +
     path("M8 26L32 39L56 25M32 39V53M10 33L32 46L54 33") +
     oval(32, 25, 6, 4, red),
+  robe:
+    path(
+      "M22 13L10 21L4 41L15 45L18 34V57H46V34L49 45L60 41L54 21L42 13L32 21Z",
+      "#4b8188",
+    ) +
+    path("M22 13L32 21L42 13M32 21V33M21 36H43", cream) +
+    oval(32, 36, 4, 3, gold),
+  springRobe:
+    path(
+      "M22 13L10 21L4 41L15 45L18 34V57H46V34L49 45L60 41L54 21L42 13L32 21Z",
+      "#c45f70",
+    ) +
+    path("M22 13L32 21L42 13M32 21V33M21 36H43", cream) +
+    oval(32, 36, 4, 3, gold) +
+    oval(40, 47, 3, 3, cream) +
+    oval(43, 43, 3, 3, cream) +
+    oval(37, 43, 3, 3, cream),
+  apron:
+    path(
+      "M22 13L10 21L4 41L15 45L18 34V57H46V34L49 45L60 41L54 21L42 13L32 21Z",
+      "#8b6a4c",
+    ) +
+    path("M21 34H43V55H21Z", "#d2ae79") +
+    path("M21 34H43M24 44H27M31 44H34M38 44H41", cream) +
+    oval(32, 32, 4, 3, gold),
+  armor:
+    path(
+      "M18 17L28 10L32 17L36 10L46 17L52 31L44 37V55H20V37L12 31Z",
+      "#8d8b86",
+    ) +
+    path("M18 17L26 25L20 37M46 17L38 25L44 37M20 45H44", "#ebe3cb") +
+    oval(32, 35, 7, 8, gold) +
+    oval(32, 35, 4, 5, jade),
+  warArmor:
+    path(
+      "M18 17L28 10L32 17L36 10L46 17L52 31L44 37V55H20V37L12 31Z",
+      "#7e3433",
+    ) +
+    path("M18 17L26 25L20 37M46 17L38 25L44 37M20 45H44", gold) +
+    oval(32, 35, 8, 8, "#edb953") +
+    oval(32, 35, 4, 5, jade),
+  officialRobe:
+    path(
+      "M22 13L10 21L4 41L15 45L18 34V57H46V34L49 45L60 41L54 21L42 13L32 21Z",
+      "#82354b",
+    ) +
+    path("M22 13L32 21L42 13M32 21V33M21 36H43", cream) +
+    oval(32, 34, 5, 4, gold) +
+    path("M27 38H37M32 38V43M28 46H36"),
+  nightRobe:
+    path(
+      "M22 13L10 21L4 41L15 45L18 34V57H46V34L49 45L60 41L54 21L42 13L32 21Z",
+      "#303649",
+    ) +
+    path("M22 13L32 21L42 13M32 21V33M21 36H43", "#8994ad") +
+    oval(32, 36, 4, 3, "#8a93ae"),
+  clothHat:
+    oval(32, 30, 22, 18, "#386970") +
+    path("M8 28Q32 40 56 28L54 37Q32 49 10 37Z", "#decdb0") +
+    path("M48 38L55 55M47 42L50 52", cream),
+  hairpin:
+    path("M10 51L48 15", gold) +
+    oval(48, 15, 8, 7, cream) +
+    oval(48, 15, 3, 3, gold) +
+    path("M52 29L56 45", red) +
+    oval(56, 47, 3, 3, jade),
+  crown:
+    path("M10 43L15 18L25 32L32 12L39 32L49 18L54 43Z", gold) +
+    path("M10 43H54V50H10Z", "#d99b38") +
+    oval(32, 39, 4, 5, jade) +
+    oval(21, 40, 2.5, 2.5, red) +
+    oval(43, 40, 2.5, 2.5, red),
+  clothShoes:
+    path(
+      "M12 42Q17 27 29 31Q38 28 42 37L54 45Q58 52 49 52H14Q8 51 12 42Z",
+      "#40333a",
+    ) +
+    path("M14 50Q32 56 52 50", "#ae8d65") +
+    path("M24 33L27 43M30 34L33 44", cream),
+  boots:
+    path("M18 14H34L33 40Q43 37 49 45L52 51Q54 57 45 57H16V36Z", "#5b4033") +
+    path("M16 51H51M18 20H33", "#c5a06c"),
+  warBoots:
+    path("M18 14H34L33 40Q43 37 49 45L52 51Q54 57 45 57H16V36Z", "#2f3d52") +
+    path("M16 51H51M18 20H33M20 32Q27 36 33 31", "#c6a55b") +
+    oval(26, 25, 3, 3, jade),
 };
 export function picture(item) {
   const k = item.icon,

@@ -368,7 +368,8 @@ const pack = backpack(s, {
   show,
   save,
   avatar: () => view.faces[6],
-  approach: (id, sellId) => book.approach(id, sellId),
+  approach: (id, sellId, tab) => book.approach(id, sellId, tab),
+  refreshHero: () => view.refreshHero(),
 });
 const view = world((i) => show("site", i), tick, visit, {
   hero: s.hero,

@@ -664,6 +664,88 @@ func TestCodecSupportsBothProtocolModes(t *testing.T) {
 	}
 }
 
+func TestWardrobeCommandsThroughService(t *testing.T) {
+	svc, _, _ := newTestEnv()
+	e := enterMust(t, svc, testSession, "", 1)
+	if len(e.State.Hero.Closet) != 3 || e.State.Hero.Closet[0] != 60001 ||
+		e.State.Hero.Outfit["robe"] != 60001 || e.State.Hero.Outfit["head"] != 60011 ||
+		e.State.Hero.Outfit["feet"] != 60021 {
+		t.Fatalf("initial wardrobe snapshot wrong: closet=%v outfit=%v", e.State.Hero.Closet, e.State.Hero.Outfit)
+	}
+	cmd := func(id string, version uint32, action string, item int32, slot string) *pb.S2CGameState {
+		t.Helper()
+		return svc.Command(testSession, &pb.C2SGameCommand{
+			RequestId: id, ExpectedVersion: version, Action: action, ItemId: item, Slot: slot,
+		})
+	}
+	// 出生点不在锦绣坊：购买被拒；未拥有的衣着不能穿。
+	if r := cmd("w-far", 1, "buy_outfit", 60002, ""); r.GetCode() != pb.GameCode_GAME_CODE_RULE_REJECTED ||
+		r.GetMessage() != "请先到锦绣坊" || r.GetVersion() != 1 {
+		t.Fatalf("buy far: code=%v msg=%q v=%d", r.GetCode(), r.GetMessage(), r.GetVersion())
+	}
+	if r := cmd("w-unowned", 1, "equip", 60005, ""); r.GetCode() != pb.GameCode_GAME_CODE_RULE_REJECTED ||
+		r.GetMessage() != "尚未获得这件衣着" || r.GetVersion() != 1 {
+		t.Fatalf("equip unowned: code=%v msg=%q", r.GetCode(), r.GetMessage())
+	}
+
+	// 测试夹具直接给私钱并模拟 interactive_server 的权威位置。
+	rec := svc.records[e.PlayerId+":1"]
+	rec.State.Hero.Coins = 1000
+	pl := rules.Places["silkShop"]
+	placeHero(t, svc, e.PlayerId, 1, pl.X, pl.Z, 0)
+
+	r := cmd("w-buy", 1, "buy_outfit", 60002, "")
+	if r.GetCode() != pb.GameCode_GAME_CODE_OK || r.GetVersion() != 2 ||
+		r.GetMessage() != "锦绣坊 · 购入绣梅春衫 · 私钱 -180 文" ||
+		r.GetState().Hero.Coins != 820 || !containsInt32(r.GetState().Hero.Closet, 60002) {
+		t.Fatalf("buy outfit: code=%v v=%d msg=%q coins=%d", r.GetCode(), r.GetVersion(), r.GetMessage(), r.GetState().Hero.Coins)
+	}
+	r = cmd("w-equip", 2, "equip", 60002, "")
+	if r.GetCode() != pb.GameCode_GAME_CODE_OK || r.GetVersion() != 3 ||
+		!strings.HasPrefix(r.GetMessage(), "换上 绣梅春衫 · 战力 ") ||
+		r.GetState().Hero.Outfit["robe"] != 60002 {
+		t.Fatalf("equip outfit: code=%v v=%d msg=%q robe=%d", r.GetCode(), r.GetVersion(), r.GetMessage(), r.GetState().Hero.Outfit["robe"])
+	}
+	// 锦绣坊买丝绸后裁工匠围裳。
+	r = svc.Command(testSession, &pb.C2SGameCommand{
+		RequestId: "w-silk", ExpectedVersion: 3, Action: "trade",
+		Shop: "silkShop", Side: "buy", ItemId: 30011, Quantity: 1,
+	})
+	if r.GetCode() != pb.GameCode_GAME_CODE_OK || r.GetState().Hero.Coins != 740 {
+		t.Fatalf("buy silk: code=%v msg=%q coins=%d", r.GetCode(), r.GetMessage(), r.GetState().Hero.Coins)
+	}
+	r = cmd("w-craft", 4, "craft_outfit", 60003, "")
+	if r.GetCode() != pb.GameCode_GAME_CODE_OK || r.GetVersion() != 5 ||
+		r.GetMessage() != "制成衣着「工匠围裳」 · 私钱 -80 文" ||
+		r.GetState().Hero.Coins != 660 || r.GetState().Hero.Bag.Goods[30001] != 1 ||
+		!containsInt32(r.GetState().Hero.Closet, 60003) {
+		t.Fatalf("craft outfit: code=%v v=%d msg=%q coins=%d", r.GetCode(), r.GetVersion(), r.GetMessage(), r.GetState().Hero.Coins)
+	}
+	r = cmd("w-equip-apron", 5, "equip", 60003, "")
+	if r.GetCode() != pb.GameCode_GAME_CODE_OK || r.GetState().Hero.Outfit["robe"] != 60003 {
+		t.Fatalf("equip apron: code=%v msg=%q", r.GetCode(), r.GetMessage())
+	}
+	r = cmd("w-takeoff-feet", 6, "unequip", 0, "feet")
+	if r.GetCode() != pb.GameCode_GAME_CODE_OK || r.GetVersion() != 7 || r.GetState().Hero.Outfit["feet"] != 0 {
+		t.Fatalf("unequip feet: code=%v v=%d feet=%d", r.GetCode(), r.GetVersion(), r.GetState().Hero.Outfit["feet"])
+	}
+	// 换装后新的快照同样通过重复请求与重进恢复（缓存/存储均写入新字段）。
+	sync := svc.Sync(testSession, &pb.C2SGameSync{RequestId: "w-sync"})
+	if sync.GetState().Hero.Outfit["robe"] != 60003 || sync.GetState().Hero.Outfit["feet"] != 0 ||
+		sync.GetState().Hero.Outfit["head"] != 60011 || len(sync.GetState().Hero.Closet) != 5 {
+		t.Fatalf("sync wardrobe snapshot: outfit=%v closet=%v", sync.GetState().Hero.Outfit, sync.GetState().Hero.Closet)
+	}
+}
+
+func containsInt32(s []int32, v int32) bool {
+	for _, x := range s {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
 func TestWorstCaseSnapshotStillFitsPacketBudget(t *testing.T) {
 	st := rules.Start()
 	st.Hero.Quest = "end"

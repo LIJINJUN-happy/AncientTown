@@ -224,7 +224,14 @@ func Cost(s *State, i int) Bill {
 	if s.Hero.Fame >= 35 {
 		cashUnit = 45
 	}
-	return Bill{Cash: level * cashUnit, Wood: level * 16}
+	cash := level * cashUnit
+	if discount := OutfitStatsFor(&s.Hero).Repair; discount != 0 {
+		cash = cash * (100 - discount) / 100
+	}
+	if cash < 1 {
+		cash = 1
+	}
+	return Bill{Cash: cash, Wood: level * 16}
 }
 
 // Prices 返回市集买米和百家宴的粮价。个人威望达到门槛后降价。
@@ -418,7 +425,7 @@ func (s *State) Act(action string, i int) (string, error) {
 			s.Done |= 1 << s.Job
 			s.Hero.Fame += 3
 			prize := []int{30001, 20006, 20008}[s.Job]
-			msg = Grant(&s.Hero, msg, []Drop{{prize, 2}}, 2, 8) + " · 威望 +3"
+			msg = Grant(&s.Hero, msg, []Drop{{prize, 2}}, 2, 8+OutfitStatsFor(&s.Hero).Commission) + " · 威望 +3"
 			nextJob(s)
 		}
 		msg = "办成「" + job.Title + "」"

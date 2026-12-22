@@ -27,18 +27,20 @@ type State struct {
 
 // Hero 是林川的个人状态。Task 道具不直接存，由 Quest/Found/Notes 推导。
 type Hero struct {
-	Quest string   `json:"quest"`
-	X     float64  `json:"x"`
-	Z     float64  `json:"z"`
-	Angle float64  `json:"angle"`
-	Fame  int      `json:"fame"`
-	Route string   `json:"route"` // "" / kitchen / trade；空串对应客户端的 null
-	Found []string `json:"found"`
-	Notes []string `json:"notes"`
-	Meal  int      `json:"meal"`
-	Coins int      `json:"coins"`
-	Bag   Bag      `json:"bag"`
-	Bonds []int    `json:"bonds"`
+	Quest  string         `json:"quest"`
+	X      float64        `json:"x"`
+	Z      float64        `json:"z"`
+	Angle  float64        `json:"angle"`
+	Fame   int            `json:"fame"`
+	Route  string         `json:"route"` // "" / kitchen / trade；空串对应客户端的 null
+	Found  []string       `json:"found"`
+	Notes  []string       `json:"notes"`
+	Meal   int            `json:"meal"`
+	Coins  int            `json:"coins"`
+	Bag    Bag            `json:"bag"`
+	Bonds  []int          `json:"bonds"`
+	Closet []int          `json:"closet"` // 已解锁的衣着 ID
+	Outfit map[string]int `json:"outfit"` // 部位 → 当前穿着的衣着 ID（0 为空）
 }
 
 // Bag 是林川的随身行囊，与镇库分开记录。
@@ -97,6 +99,12 @@ func (h *Hero) Normalize() {
 	}
 	if h.Bonds == nil {
 		h.Bonds = []int{}
+	}
+	if h.Closet == nil {
+		h.Closet = append([]int(nil), InitialOutfitIDs...)
+	}
+	if h.Outfit == nil {
+		h.Outfit = FreshOutfit()
 	}
 	h.Bag.Normalize()
 }

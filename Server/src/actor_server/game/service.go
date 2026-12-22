@@ -209,11 +209,19 @@ func stateToPB(st *rules.State) *pb.GameSave {
 	}
 	found := append([]string(nil), h.Found...)
 	notes := append([]string(nil), h.Notes...)
+	closet := make([]int32, len(h.Closet))
+	for i, id := range h.Closet {
+		closet[i] = int32(id)
+	}
+	clothes := make(map[string]int32, len(h.Outfit))
+	for slot, id := range h.Outfit {
+		clothes[slot] = int32(id)
+	}
 	out := &pb.GameSave{
 		Hero: &pb.GameHero{
 			Quest: h.Quest, X: h.X, Z: h.Z, Angle: h.Angle, Fame: int32(h.Fame),
 			Route: h.Route, Found: found, Notes: notes, Meal: int32(h.Meal),
-			Coins: int32(h.Coins), Bag: pbBag, Bonds: pbBonds,
+			Coins: int32(h.Coins), Bag: pbBag, Bonds: pbBonds, Closet: closet, Outfit: clothes,
 		},
 		Day:    int32(st.Day),
 		Hour:   st.Hour,
@@ -626,6 +634,7 @@ var validActions = map[string]bool{
 	"trade": true, "gather": true, "claim": true, "exchange": true,
 	"work": true, "build": true, "buy": true, "sell": true, "feast": true,
 	"accept": true, "deliver": true,
+	"equip": true, "unequip": true, "buy_outfit": true, "craft_outfit": true,
 }
 
 func dispatchCommand(st *rules.State, req *pb.C2SGameCommand) (string, error) {
@@ -654,6 +663,14 @@ func dispatchCommand(st *rules.State, req *pb.C2SGameCommand) (string, error) {
 		return msg, nil
 	case "exchange":
 		return st.Hero.Exchange(int(req.GetIndex()), int(req.GetQuantity()))
+	case "equip":
+		return rules.EquipOutfit(&st.Hero, int(req.GetItemId()))
+	case "unequip":
+		return rules.UnequipOutfit(&st.Hero, req.GetSlot())
+	case "buy_outfit":
+		return rules.BuyOutfit(st, int(req.GetItemId()))
+	case "craft_outfit":
+		return rules.CraftOutfit(st, int(req.GetItemId()))
 	case "work", "build", "buy", "sell", "feast", "accept", "deliver":
 		return st.Act(req.GetAction(), int(req.GetIndex()))
 	default:

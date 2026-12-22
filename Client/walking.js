@@ -17,7 +17,7 @@ const walkSpeed = 3.05;
 const runSpeed = 5.8;
 
 // Render the portrait tokens with the same costumes as the 3D actors.
-export function portraits(renderer, actors) {
+export function portraits(renderer, actors, heroIndex = 6) {
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-0.285, 0.285, 0.295, -0.275, 0.1, 8);
   scene.background = new T.Color("#e3cda4");
@@ -30,7 +30,7 @@ export function portraits(renderer, actors) {
     const person = m.clone();
     person.position.set(0, 0, 0);
     person.scale.setScalar(0.51);
-    person.rotation.y = i === 6 ? 0.39 : -0.34;
+    person.rotation.y = i === heroIndex ? 0.39 : -0.34;
     scene.add(person);
     camera.position.set(0, 0.81, 3);
     camera.lookAt(0, 0.704, 0);
@@ -45,7 +45,7 @@ export function portraits(renderer, actors) {
 
 export function walking(scene, people, camera, controls, app) {
   const p = app.hero;
-  const player = traveller();
+  let player = traveller(p.outfit);
   const grid = roads(scene, p);
   const origin = createJourney();
   if (!grid.pass(p.x, p.z)) Object.assign(p, { x: origin.x, z: origin.z });
@@ -256,8 +256,20 @@ export function walking(scene, people, camera, controls, app) {
         path.length > 0,
       );
   }
+  function setOutfit(outfit) {
+    const next = traveller(outfit);
+    next.position.copy(player.position);
+    next.rotation.copy(player.rotation);
+    next.scale.copy(player.scale);
+    scene.remove(player);
+    scene.add(next);
+    player = next;
+  }
   return {
-    player,
+    get player() {
+      return player;
+    },
+    setOutfit,
     travel,
     tapGround,
     focus,

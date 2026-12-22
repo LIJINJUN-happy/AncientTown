@@ -26,6 +26,7 @@ import {
   solved,
 } from "./journey.js";
 import { advance, record } from "./town.js";
+import { powerOf } from "./inventory/wardrobe.js";
 
 const q = (sel) => document.querySelector(sel);
 const prompt = q("#interact"),
@@ -128,7 +129,7 @@ export function adventure(s, ui) {
     if (tab === "friends")
       return [
         "情谊与礼遇",
-        `<div class="person">${avatar(6)}<span><b>林川 · ${rank(p)}</b><small>个人威望 ${p.fame}　私钱 ${p.coins} 文</small></span></div>
+        `<div class="person">${avatar(6)}<span><b>林川 · ${rank(p)}</b><small>个人威望 ${p.fame}　私钱 ${p.coins} 文　战力 ${powerOf(p)}</small></span></div>
       <p>镇库与私钱分开记。办成乡里委托可得 8 文私钱、3 点威望。</p>
       <h3>威望礼遇</h3>${[
         [35, "热心乡邻 · 修缮工钱九折"],
@@ -241,10 +242,10 @@ export function adventure(s, ui) {
     dialog.innerHTML = `<article role="dialog" aria-modal="true" aria-label="${scene.title}" class="paper ${tiles ? "board" : ""}">${command("leave", "×", "leave")}${body}<div class="answers">${actions}</div></article>`;
     q(".leave").setAttribute("aria-label", "暂时离开");
   }
-  function approach(id, sellId) {
+  function approach(id, sellId, tab) {
     ui.play();
     const arrive = locations[id]
-      ? () => ui.show("bag", { key: id, sellId })
+      ? () => ui.show("bag", { key: id, sellId, tab })
       : null;
     if (distance(p, id) <= reach) return arrive ? arrive() : interact(id);
     const [, x, z] = places[id];

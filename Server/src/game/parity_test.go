@@ -20,7 +20,17 @@ type parityCheck struct {
 	Room20001 *int            `json:"room_20001"`
 	Income    IncomeResult    `json:"income"`
 	Cap       int             `json:"cap"`
+	Power     int             `json:"power"`
+	Combat    combatCheck     `json:"combat"`
+	Cost      Bill            `json:"cost"`
 	Solved    map[string]bool `json:"solved"`
+}
+
+type combatCheck struct {
+	Attack  int `json:"attack"`
+	Defense int `json:"defense"`
+	HP      int `json:"hp"`
+	Agility int `json:"agility"`
 }
 
 type parityFixture struct {
@@ -203,6 +213,60 @@ func parityTown(t *testing.T) *State {
 	return paritySettled(&s)
 }
 
+// parityWardrobe 逐项复现 parity_client.mjs 的 wardrobe 场景：
+// 买衣、换装、采集加成、裁衣、打造战甲、归雁三件套与卸下/重穿。
+func parityWardrobe(t *testing.T) *State {
+	t.Helper()
+	s := Start()
+	p := &s.Hero
+	p.Coins = 3000
+	must := func(msg string, err error) string {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("wardrobe step %s: %v", msg, err)
+		}
+		return msg
+	}
+	parityAt(&s, "silkShop")
+	must(BuyOutfit(&s, 60002))
+	must(EquipOutfit(p, 60002))
+	must(BuyOutfit(&s, 60012))
+	must(EquipOutfit(p, 60012))
+	parityAt(&s, "mine")
+	if _, err := s.Gather("mine"); err != nil {
+		t.Fatalf("gather with spring robe: %v", err)
+	}
+	parityAt(&s, "silkShop")
+	if _, err := p.Trade("silkShop", "buy", 30011, 2); err != nil {
+		t.Fatalf("buy silk: %v", err)
+	}
+	must(CraftOutfit(&s, 60003))
+	must(EquipOutfit(p, 60003))
+	parityAt(&s, "smith")
+	if _, err := p.Trade("smith", "buy", 30002, 4); err != nil {
+		t.Fatalf("buy bamboo: %v", err)
+	}
+	if _, err := p.Trade("smith", "buy", 30003, 8); err != nil {
+		t.Fatalf("buy iron: %v", err)
+	}
+	if _, err := p.Trade("smith", "buy", 30004, 2); err != nil {
+		t.Fatalf("buy copper: %v", err)
+	}
+	must(BuyOutfit(&s, 60022))
+	must(EquipOutfit(p, 60022))
+	must(BuyOutfit(&s, 60023))
+	must(CraftOutfit(&s, 60004))
+	must(EquipOutfit(p, 60004))
+	must(CraftOutfit(&s, 60005))
+	must(EquipOutfit(p, 60005))
+	parityAt(&s, "silkShop")
+	must(BuyOutfit(&s, 60013))
+	must(EquipOutfit(p, 60013))
+	must(UnequipOutfit(p, "feet"))
+	must(EquipOutfit(p, 60023))
+	return paritySettled(&s)
+}
+
 // normalizeClientJSON 把客户端存档与 Go 存档的已知表示差异拉齐：
 // 客户端 route 初值是 null，Go 用空串表示。
 func normalizeClientJSON(t *testing.T, raw []byte) any {
@@ -251,6 +315,7 @@ func TestGoldenParityWithClient(t *testing.T) {
 		"gather":        parityGather,
 		"exchange":      parityExchange,
 		"town":          parityTown,
+		"wardrobe":      parityWardrobe,
 	}
 	for name, produce := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -305,6 +370,17 @@ func TestGoldenParityWithClient(t *testing.T) {
 			}
 			if got := Cap(st); got != check.Cap {
 				t.Fatalf("cap=%d want %d", got, check.Cap)
+			}
+			if got := PowerOf(&st.Hero); got != check.Power {
+				t.Fatalf("power=%d want %d", got, check.Power)
+			}
+			if got := CombatStatsFor(&st.Hero); got.Attack != check.Combat.Attack ||
+				got.Defense != check.Combat.Defense || got.HP != check.Combat.HP ||
+				got.Agility != check.Combat.Agility {
+				t.Fatalf("combat=%+v want %+v", got, check.Combat)
+			}
+			if got := Cost(st, 0); got != check.Cost {
+				t.Fatalf("cost=%+v want %+v", got, check.Cost)
 			}
 			solved := map[string]bool{
 				"join":          Solved("join", []int{1, 2, 0}),

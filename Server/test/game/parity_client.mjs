@@ -4,10 +4,24 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { start, advance, act, restore, income, cap } from "../../../Client/town.js";
+import { start, advance, act, restore, income, cap, cost } from "../../../Client/town.js";
 import { complete, readNote, eat, solved, canals, rotate, objective, rank, inventory } from "../../../Client/journey.js";
 import { grant, trade, gather, claim, exchange, use, slots, room, yieldAt, nearby } from "../../../Client/inventory/economy.js";
 import { locations, sources } from "../../../Client/inventory/catalog.js";
+import {
+  buyOutfit,
+  craftOutfit,
+  equip,
+  unequip,
+  outfitStats,
+  combatStats,
+  powerOf,
+  outfitList,
+  outfitSlots,
+  initialCloset,
+  baseCombat,
+  outfitSets,
+} from "../../../Client/inventory/wardrobe.js";
 import { places, steps, letters, recipes, chapters, roles } from "../../../Client/story.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -140,6 +154,43 @@ function townScenario() {
   return settled(s);
 }
 
+function wardrobeScenario() {
+  let s = start(), p = s.hero;
+  p.coins = 3000;
+  // 锦绣坊：买春衫与木簪并换装；采一次矿验证“采集产量 +1”。
+  at(s, "silkShop");
+  buyOutfit(s, 60002);
+  equip(p, 60002);
+  buyOutfit(s, 60012);
+  equip(p, 60012);
+  at(s, "mine");
+  gather(s, "mine");
+  // 回锦绣坊买丝绸、裁工匠围裳。
+  at(s, "silkShop");
+  trade(p, "silkShop", "buy", 30011, 2);
+  craftOutfit(s, 60003);
+  equip(p, 60003);
+  // 铁匠铺：买靴、买料，做藤甲猎装与归雁战甲，穿上战靴。
+  at(s, "smith");
+  trade(p, "smith", "buy", 30002, 4);
+  trade(p, "smith", "buy", 30003, 8);
+  trade(p, "smith", "buy", 30004, 2);
+  buyOutfit(s, 60022);
+  equip(p, 60022);
+  buyOutfit(s, 60023);
+  craftOutfit(s, 60004);
+  equip(p, 60004);
+  craftOutfit(s, 60005);
+  equip(p, 60005);
+  // 回锦绣坊买归雁金冠，配齐归雁三件套（2 件攻击 +2、3 件气血 +20）。
+  at(s, "silkShop");
+  buyOutfit(s, 60013);
+  equip(p, 60013);
+  unequip(p, "feet");
+  equip(p, 60023);
+  return settled(s);
+}
+
 const scenarios = {
   story_kitchen: playStory("kitchen"),
   story_trade: playStory("trade"),
@@ -147,6 +198,7 @@ const scenarios = {
   gather: gatherScenario(),
   exchange: exchangeScenario(),
   town: townScenario(),
+  wardrobe: wardrobeScenario(),
 };
 
 const checks = {};
@@ -159,6 +211,9 @@ for (const [name, s] of Object.entries(scenarios)) {
     room_20001: p.bag.goods[20001] ? room(p.bag, 20001) : null,
     income: income(s),
     cap: cap(s),
+    power: powerOf(p),
+    combat: combatStats(p),
+    cost: cost(s, 0),
     solved: {
       join: solved("join", answers.join),
       herb: solved("herb", answers.herb),
@@ -201,5 +256,34 @@ const story = {
   canals,
 };
 
-writeFileSync(out, JSON.stringify({ source: "Client rules via test/game/parity_client.mjs", story, scenarios, checks }, null, 1) + "\n", "utf8");
+// 衣着定义也逐字段对照，避免两端 ID / 数值 / 获取途径 / 套装漂移（look 只属于客户端外观）。
+const wardrobe = {
+  slots: outfitSlots,
+  initial: initialCloset,
+  base: baseCombat,
+  outfits: outfitList.map((o) => ({
+    id: o.id,
+    name: o.name,
+    slot: o.slot,
+    icon: o.icon,
+    grade: o.grade,
+    desc: o.desc,
+    attack: o.stats.attack,
+    defense: o.stats.defense,
+    hp: o.stats.hp,
+    agility: o.stats.agility,
+    gather: o.stats.gather,
+    repair: o.stats.repair,
+    commission: o.stats.commission,
+    sourceKind: o.source.kind,
+    sourceShop: o.source.shop || "",
+    price: o.source.price || 0,
+    craftCash: o.source.cash || 0,
+    craftItems: (o.source.items || []).map(([ID, N]) => ({ ID, N })),
+    sourceText: o.source.text || "",
+  })),
+  sets: outfitSets,
+};
+
+writeFileSync(out, JSON.stringify({ source: "Client rules via test/game/parity_client.mjs", story, wardrobe, scenarios, checks }, null, 1) + "\n", "utf8");
 console.log("wrote", out, "scenarios:", Object.keys(scenarios).join(", "));

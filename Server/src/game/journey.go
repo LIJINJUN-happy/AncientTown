@@ -347,8 +347,10 @@ func CreateJourney() Hero {
 		Fame: 0, Route: "",
 		Found: []string{}, Notes: []string{},
 		Meal: -1, Coins: 24,
-		Bag:   FreshBag(),
-		Bonds: bonds,
+		Bag:    FreshBag(),
+		Bonds:  bonds,
+		Closet: append([]int(nil), InitialOutfitIDs...),
+		Outfit: FreshOutfit(),
 	}
 }
 
@@ -684,7 +686,11 @@ func (s *State) Complete(at string, answer []int, choice string) (string, error)
 		merit = 3
 	}
 	extra := Grant(h, step.Title, drops, merit, 0)
-	return step.Reward + " · 威望 +" + itoa(step.Fame) + " · " + trimSourceLine(extra, step.Title), nil
+	message := step.Reward + " · 威望 +" + itoa(step.Fame) + " · " + trimSourceLine(extra, step.Title)
+	if step.ID == "festival" && UnlockOutfit(h, 60006) {
+		message += " · 获得衣着「云溪管事袍」"
+	}
+	return message, nil
 }
 
 // ReadNote 读取一封散落的家书：加 5 威望、6 文私钱，三封集齐可在任务物品中看到木雁。

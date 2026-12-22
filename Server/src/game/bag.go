@@ -173,6 +173,7 @@ func YieldAt(h *Hero, key string) []Drop {
 		}
 	}
 	bonus += h.Bag.Extra
+	bonus += OutfitStatsFor(h).Gather
 	out := make([]Drop, len(src.Drops))
 	for i, d := range src.Drops {
 		if i == 0 {

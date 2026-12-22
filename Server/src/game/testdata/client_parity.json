@@ -424,6 +424,354 @@
    6
   ]
  },
+ "wardrobe": {
+  "slots": [
+   "robe",
+   "head",
+   "feet"
+  ],
+  "initial": [
+   60001,
+   60011,
+   60021
+  ],
+  "base": {
+   "attack": 8,
+   "defense": 2,
+   "hp": 100,
+   "agility": 5
+  },
+  "outfits": [
+   {
+    "id": 60001,
+    "name": "青布衫",
+    "slot": "robe",
+    "icon": "robe",
+    "grade": 0,
+    "desc": "林川回镇时穿的旧衣。青布洗得发白，针脚却密实。",
+    "attack": 0,
+    "defense": 1,
+    "hp": 5,
+    "agility": 0,
+    "gather": 0,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "initial",
+    "sourceShop": "",
+    "price": 0,
+    "craftCash": 0,
+    "craftItems": [],
+    "sourceText": ""
+   },
+   {
+    "id": 60002,
+    "name": "绣梅春衫",
+    "slot": "robe",
+    "icon": "springRobe",
+    "grade": 2,
+    "desc": "锦绣坊新裁的春衫，衣摆绣一枝白梅；走动时，袖口藏着微风。",
+    "attack": 0,
+    "defense": 2,
+    "hp": 10,
+    "agility": 1,
+    "gather": 1,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "shop",
+    "sourceShop": "silkShop",
+    "price": 180,
+    "craftCash": 0,
+    "craftItems": [],
+    "sourceText": ""
+   },
+   {
+    "id": 60003,
+    "name": "工匠围裳",
+    "slot": "robe",
+    "icon": "apron",
+    "grade": 1,
+    "desc": "耐脏耐磨的工匠围裳，腰间可插刻刀与木尺。",
+    "attack": 0,
+    "defense": 2,
+    "hp": 10,
+    "agility": 0,
+    "gather": 0,
+    "repair": 5,
+    "commission": 0,
+    "sourceKind": "craft",
+    "sourceShop": "silkShop",
+    "price": 0,
+    "craftCash": 80,
+    "craftItems": [
+     {
+      "ID": 30001,
+      "N": 2
+     },
+     {
+      "ID": 30011,
+      "N": 1
+     }
+    ],
+    "sourceText": ""
+   },
+   {
+    "id": 60004,
+    "name": "藤甲猎装",
+    "slot": "robe",
+    "icon": "armor",
+    "grade": 2,
+    "desc": "老藤浸油编成，轻便坚韧，适合山野行走。",
+    "attack": 2,
+    "defense": 5,
+    "hp": 20,
+    "agility": 2,
+    "gather": 0,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "craft",
+    "sourceShop": "smith",
+    "price": 0,
+    "craftCash": 120,
+    "craftItems": [
+     {
+      "ID": 30002,
+      "N": 4
+     },
+     {
+      "ID": 30003,
+      "N": 2
+     }
+    ],
+    "sourceText": ""
+   },
+   {
+    "id": 60005,
+    "name": "归雁战甲",
+    "slot": "robe",
+    "icon": "warArmor",
+    "grade": 4,
+    "desc": "归雁纹札甲，胸前护心铜镜映着旧灯的光。",
+    "attack": 8,
+    "defense": 8,
+    "hp": 30,
+    "agility": -1,
+    "gather": 0,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "craft",
+    "sourceShop": "smith",
+    "price": 0,
+    "craftCash": 600,
+    "craftItems": [
+     {
+      "ID": 30003,
+      "N": 6
+     },
+     {
+      "ID": 30004,
+      "N": 2
+     },
+     {
+      "ID": 30011,
+      "N": 1
+     }
+    ],
+    "sourceText": ""
+   },
+   {
+    "id": 60006,
+    "name": "云溪管事袍",
+    "slot": "robe",
+    "icon": "officialRobe",
+    "grade": 3,
+    "desc": "云溪第一位女管事的常服，襟口绣归雁，腰间可悬铜印。",
+    "attack": 0,
+    "defense": 2,
+    "hp": 10,
+    "agility": 1,
+    "gather": 0,
+    "repair": 0,
+    "commission": 2,
+    "sourceKind": "story",
+    "sourceShop": "",
+    "price": 0,
+    "craftCash": 0,
+    "craftItems": [],
+    "sourceText": "第一章 · 归雁灯会完成后获得"
+   },
+   {
+    "id": 60007,
+    "name": "玄色夜行衣",
+    "slot": "robe",
+    "icon": "nightRobe",
+    "grade": 3,
+    "desc": "玄色夜行衣，轻便无声；山匪清剿章节开放后可得。",
+    "attack": 4,
+    "defense": 3,
+    "hp": 15,
+    "agility": 5,
+    "gather": 0,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "later",
+    "sourceShop": "",
+    "price": 0,
+    "craftCash": 0,
+    "craftItems": [],
+    "sourceText": "山匪清剿章节（尚未开放）"
+   },
+   {
+    "id": 60011,
+    "name": "素布头巾",
+    "slot": "head",
+    "icon": "clothHat",
+    "grade": 0,
+    "desc": "素布包头，挡尘也挡山风。",
+    "attack": 0,
+    "defense": 1,
+    "hp": 5,
+    "agility": 0,
+    "gather": 0,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "initial",
+    "sourceShop": "",
+    "price": 0,
+    "craftCash": 0,
+    "craftItems": [],
+    "sourceText": ""
+   },
+   {
+    "id": 60012,
+    "name": "梅枝木簪",
+    "slot": "head",
+    "icon": "hairpin",
+    "grade": 1,
+    "desc": "梅枝削成的木簪，簪头雕着一朵小小的白梅。",
+    "attack": 0,
+    "defense": 0,
+    "hp": 5,
+    "agility": 1,
+    "gather": 0,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "shop",
+    "sourceShop": "silkShop",
+    "price": 60,
+    "craftCash": 0,
+    "craftItems": [],
+    "sourceText": ""
+   },
+   {
+    "id": 60013,
+    "name": "归雁金冠",
+    "slot": "head",
+    "icon": "crown",
+    "grade": 3,
+    "desc": "归雁金冠，与归雁战甲、踏云战靴配成一套。",
+    "attack": 2,
+    "defense": 1,
+    "hp": 10,
+    "agility": 1,
+    "gather": 0,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "shop",
+    "sourceShop": "silkShop",
+    "price": 260,
+    "craftCash": 0,
+    "craftItems": [],
+    "sourceText": ""
+   },
+   {
+    "id": 60021,
+    "name": "布鞋",
+    "slot": "feet",
+    "icon": "clothShoes",
+    "grade": 0,
+    "desc": "千层底布鞋，走惯石板路。",
+    "attack": 0,
+    "defense": 0,
+    "hp": 0,
+    "agility": 1,
+    "gather": 0,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "initial",
+    "sourceShop": "",
+    "price": 0,
+    "craftCash": 0,
+    "craftItems": [],
+    "sourceText": ""
+   },
+   {
+    "id": 60022,
+    "name": "工匠靴",
+    "slot": "feet",
+    "icon": "boots",
+    "grade": 1,
+    "desc": "结实的工匠靴，鞋头包着薄铁片。",
+    "attack": 0,
+    "defense": 1,
+    "hp": 0,
+    "agility": 1,
+    "gather": 0,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "shop",
+    "sourceShop": "smith",
+    "price": 90,
+    "craftCash": 0,
+    "craftItems": [],
+    "sourceText": ""
+   },
+   {
+    "id": 60023,
+    "name": "踏云战靴",
+    "slot": "feet",
+    "icon": "warBoots",
+    "grade": 3,
+    "desc": "踏云战靴，靴筒织着流云纹，轻便稳当。",
+    "attack": 0,
+    "defense": 2,
+    "hp": 0,
+    "agility": 2,
+    "gather": 0,
+    "repair": 0,
+    "commission": 0,
+    "sourceKind": "shop",
+    "sourceShop": "smith",
+    "price": 240,
+    "craftCash": 0,
+    "craftItems": [],
+    "sourceText": ""
+   }
+  ],
+  "sets": [
+   {
+    "name": "归雁",
+    "ids": [
+     60005,
+     60013,
+     60023
+    ],
+    "tiers": [
+     {
+      "count": 2,
+      "stats": {
+       "attack": 2
+      }
+     },
+     {
+      "count": 3,
+      "stats": {
+       "hp": 20
+      }
+     }
+    ]
+   }
+  ]
+ },
  "scenarios": {
   "story_kitchen": {
    "hero": {
@@ -515,7 +863,18 @@
      20,
      20,
      20
-    ]
+    ],
+    "closet": [
+     60001,
+     60011,
+     60021,
+     60006
+    ],
+    "outfit": {
+     "robe": 60001,
+     "head": 60011,
+     "feet": 60021
+    }
    },
    "day": 1,
    "hour": 9,
@@ -648,7 +1007,18 @@
      20,
      20,
      20
-    ]
+    ],
+    "closet": [
+     60001,
+     60011,
+     60021,
+     60006
+    ],
+    "outfit": {
+     "robe": 60001,
+     "head": 60011,
+     "feet": 60021
+    }
    },
    "day": 1,
    "hour": 9,
@@ -745,7 +1115,17 @@
      0,
      0,
      0
-    ]
+    ],
+    "closet": [
+     60001,
+     60011,
+     60021
+    ],
+    "outfit": {
+     "robe": 60001,
+     "head": 60011,
+     "feet": 60021
+    }
    },
    "day": 0,
    "hour": 9,
@@ -867,7 +1247,17 @@
      0,
      0,
      0
-    ]
+    ],
+    "closet": [
+     60001,
+     60011,
+     60021
+    ],
+    "outfit": {
+     "robe": 60001,
+     "head": 60011,
+     "feet": 60021
+    }
    },
    "day": 1,
    "hour": 9,
@@ -957,7 +1347,17 @@
      0,
      0,
      0
-    ]
+    ],
+    "closet": [
+     60001,
+     60011,
+     60021
+    ],
+    "outfit": {
+     "robe": 60001,
+     "head": 60011,
+     "feet": 60021
+    }
    },
    "day": 0,
    "hour": 9,
@@ -1040,7 +1440,17 @@
      0,
      0,
      0
-    ]
+    ],
+    "closet": [
+     60001,
+     60011,
+     60021
+    ],
+    "outfit": {
+     "robe": 60001,
+     "head": 60011,
+     "feet": 60021
+    }
    },
    "day": 7,
    "hour": 9,
@@ -1111,6 +1521,133 @@
     "巳时 · 售米得 16 文",
     "巳时 · 购入 20 石米"
    ]
+  },
+  "wardrobe": {
+   "hero": {
+    "quest": "letter",
+    "x": 16,
+    "z": 22,
+    "angle": 0.42,
+    "fame": 0,
+    "route": null,
+    "found": [],
+    "notes": [],
+    "meal": -1,
+    "coins": 874,
+    "bag": {
+     "silver": 0,
+     "merit": 0,
+     "capacity": 40,
+     "goods": {
+      "20001": 3,
+      "20004": 1,
+      "20007": 2,
+      "30001": 1,
+      "30003": 4,
+      "30004": 1,
+      "30008": 5
+     },
+     "waiting": {},
+     "unread": [
+      30003,
+      30004
+     ],
+     "harvest": {
+      "mine": 0
+     },
+     "ledger": [
+      "锦绣坊 · 购入绣梅春衫 · 私钱 -180 文",
+      "换上 绣梅春衫 · 战力 213",
+      "锦绣坊 · 购入梅枝木簪 · 私钱 -60 文",
+      "换上 梅枝木簪 · 战力 210",
+      "青石矿场 · 铁矿石 ×4 · 铜矿石 ×1",
+      "锦绣坊 · 购入丝绸 ×2 · 私钱 -160 文",
+      "制成衣着「工匠围裳」 · 私钱 -80 文",
+      "换上 工匠围裳 · 战力 205",
+      "铁匠铺 · 购入竹材 ×4 · 私钱 -64 文",
+      "铁匠铺 · 购入铁矿石 ×8 · 私钱 -192 文",
+      "铁匠铺 · 购入铜矿石 ×2 · 私钱 -80 文",
+      "铁匠铺 · 购入工匠靴 · 私钱 -90 文",
+      "换上 工匠靴 · 战力 213",
+      "铁匠铺 · 购入踏云战靴 · 私钱 -240 文",
+      "制成衣着「藤甲猎装」 · 私钱 -120 文",
+      "换上 藤甲猎装 · 战力 272",
+      "制成衣着「归雁战甲」 · 私钱 -600 文",
+      "换上 归雁战甲 · 战力 346",
+      "锦绣坊 · 购入归雁金冠 · 私钱 -260 文",
+      "换上 归雁金冠 · 战力 396",
+      "卸下 工匠靴 · 战力 383",
+      "换上 踏云战靴 · 战力 419"
+     ],
+     "boost": 0,
+     "extra": 0
+    },
+    "bonds": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "closet": [
+     60001,
+     60011,
+     60021,
+     60002,
+     60012,
+     60003,
+     60022,
+     60023,
+     60004,
+     60005,
+     60013
+    ],
+    "outfit": {
+     "robe": 60005,
+     "head": 60013,
+     "feet": 60023
+    }
+   },
+   "day": 0,
+   "hour": 9,
+   "pop": 28,
+   "cash": 320,
+   "rice": 186,
+   "wood": 96,
+   "mood": 86,
+   "herbs": 0,
+   "ore": 0,
+   "tea": 0,
+   "used": {},
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "job": 0,
+   "stage": 0,
+   "due": 5,
+   "done": 0,
+   "history": [
+    "卯时 · 柳溪渡迎来第一艘客船",
+    "辰时 · 沈禾捎来修渠的口信"
+   ]
   }
  },
  "checks": {
@@ -1131,6 +1668,17 @@
     "mood": 0
    },
    "cap": 37,
+   "power": 197,
+   "combat": {
+    "attack": 8,
+    "defense": 4,
+    "hp": 110,
+    "agility": 6
+   },
+   "cost": {
+    "cash": 45,
+    "wood": 16
+   },
    "solved": {
     "join": true,
     "herb": true,
@@ -1156,6 +1704,17 @@
     "mood": 0
    },
    "cap": 37,
+   "power": 197,
+   "combat": {
+    "attack": 8,
+    "defense": 4,
+    "hp": 110,
+    "agility": 6
+   },
+   "cost": {
+    "cash": 45,
+    "wood": 16
+   },
    "solved": {
     "join": true,
     "herb": true,
@@ -1178,6 +1737,17 @@
     "mood": 0
    },
    "cap": 34,
+   "power": 197,
+   "combat": {
+    "attack": 8,
+    "defense": 4,
+    "hp": 110,
+    "agility": 6
+   },
+   "cost": {
+    "cash": 50,
+    "wood": 16
+   },
    "solved": {
     "join": true,
     "herb": true,
@@ -1200,6 +1770,17 @@
     "mood": 0
    },
    "cap": 34,
+   "power": 197,
+   "combat": {
+    "attack": 8,
+    "defense": 4,
+    "hp": 110,
+    "agility": 6
+   },
+   "cost": {
+    "cash": 50,
+    "wood": 16
+   },
    "solved": {
     "join": true,
     "herb": true,
@@ -1222,6 +1803,17 @@
     "mood": 0
    },
    "cap": 34,
+   "power": 197,
+   "combat": {
+    "attack": 8,
+    "defense": 4,
+    "hp": 110,
+    "agility": 6
+   },
+   "cost": {
+    "cash": 50,
+    "wood": 16
+   },
    "solved": {
     "join": true,
     "herb": true,
@@ -1244,6 +1836,50 @@
     "mood": 0
    },
    "cap": 34,
+   "power": 197,
+   "combat": {
+    "attack": 8,
+    "defense": 4,
+    "hp": 110,
+    "agility": 6
+   },
+   "cost": {
+    "cash": 100,
+    "wood": 32
+   },
+   "solved": {
+    "join": true,
+    "herb": true,
+    "rubbing": true,
+    "canal": true,
+    "initial_canal": false
+   }
+  },
+  "wardrobe": {
+   "rank": "异乡人",
+   "inventory": [
+    "旧船灯"
+   ],
+   "slots": 7,
+   "room_20001": 3363,
+   "income": {
+    "cash": 9,
+    "wood": 3,
+    "rice": -3,
+    "mood": 0
+   },
+   "cap": 34,
+   "power": 419,
+   "combat": {
+    "attack": 20,
+    "defense": 13,
+    "hp": 160,
+    "agility": 7
+   },
+   "cost": {
+    "cash": 50,
+    "wood": 16
+   },
    "solved": {
     "join": true,
     "herb": true,

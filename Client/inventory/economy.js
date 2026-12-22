@@ -1,4 +1,5 @@
 import { items, shops, sources, locations, offers, money } from "./catalog.js";
+import { outfitStats } from "./wardrobe.js";
 const valid = (n) => Number.isSafeInteger(n) && n > 0;
 const count = (n) => (valid(n) ? n : 0);
 const clean = (table) =>
@@ -124,7 +125,8 @@ export function yieldAt(p, key) {
   const bonus =
     (g[50005] ? 1 : 0) +
     (source.tool && g[source.tool] ? (key === "lake" ? 3 : 2) : 0) +
-    p.bag.extra;
+    p.bag.extra +
+    outfitStats(p).gather;
   return source.drops.map(([id, n], i) => [id, n + (i === 0 ? bonus : 0)]);
 }
 export function gather(s, key) {
