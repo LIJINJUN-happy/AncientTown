@@ -1,0 +1,47 @@
+{
+  "CS_actor_server": [
+    "C2STest",
+    "C2SGameEnter",
+    "C2SGameCommand",
+    "C2SGameMove",
+    "C2SGameClock",
+    "C2SGameSync",
+    "C2SGameLog"
+  ],
+
+  "CS_modularized_server": [
+  ],
+
+  "CS_interactive_server": [
+  ],
+
+  "CS_gateway_server": [
+    "S2CTestRet",
+    "S2CBroadcast",
+    "S2CGameState",
+    "S2CGameAck",
+    "S2CGameLogPage"
+  ],
+
+  "CS_web_server": [
+  ],
+
+  "SS_actor_server": [
+  ],
+
+  "SS_modularized_server": [
+    "S2SHotFixModularizedSerSettings"
+  ],
+
+  "SS_interactive_server": [
+    "S2SHotFixInteractiveSerSettings"
+  ],
+
+  "SS_web_server": [
+    "S2SHotFixWebSerSettings"
+  ],
+
+  "SS_gateway_server": [
+    "S2SGateBroadcast"
+  ]
+}

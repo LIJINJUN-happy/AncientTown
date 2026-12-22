@@ -1,5 +1,9 @@
+import { locations } from "./inventory/catalog.js";
 // World coordinates also drive the physical props, people and route planner.
 export const places = {
+  ...Object.fromEntries(
+    Object.entries(locations).map(([key, d]) => [key, [d.name, ...d.at]]),
+  ),
   lu: ["陆舟", 6.15, 7.55, 4],
   gu: ["顾青", -1.44, 7.83, 2],
   beam: ["旧船梁", -9, 8.48],

@@ -36,6 +36,8 @@ export function revival(scene, land, p) {
     const [, x, z] = places[id];
     return flush(scene, x, ground(x, z), z);
   }
+  sign(scene, "杂货", 4.95, 1.22, 8.89, "#9b4228");
+  sign(scene, "钱庄", -3.03, 1.31, -0.28, "#26625c");
   const piles = ["beam", "pine", "oak"].map((id, k) => {
     for (let i = 0; i < 3; i++)
       box(

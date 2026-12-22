@@ -149,7 +149,7 @@ export function world(select, time, follow, app) {
           new T.Plane(new T.Vector3(0, 1, 0), 0),
           new T.Vector3(),
         );
-        if (hit) walker.go(hit.x, hit.z);
+        if (hit) walker.tapGround(hit.x, hit.z, e);
       } else if (down[2] !== -1) follow(down[2]);
     }
     down = null;
@@ -221,7 +221,7 @@ export function world(select, time, follow, app) {
       1,
       Math.max(0, Math.sin(((hour.clock - 6) * Math.PI) / 12) * 2),
     );
-    walker.update(now / 1000, light);
+    walker.update(now / 1000);
     develop(t);
     sun.target.position.set(controls.target.x, 0, controls.target.z);
     sun.position.set(-16, 26, 11).add(sun.target.position);
@@ -268,12 +268,7 @@ export function world(select, time, follow, app) {
     if (visiting >= hour.pop) follow(0);
     if (visiting !== -1) followStep();
     tint(light);
-    paint(
-      scene,
-      camera,
-      visiting === -1 ? null : portrait,
-      app.playing() ? walker.foreground : null,
-    );
+    paint(scene, camera, visiting === -1 ? null : portrait);
     labels.forEach((b, i) => {
       p.set(...spots[i]);
       p.y += 0.7;

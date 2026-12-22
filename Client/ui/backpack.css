@@ -1,0 +1,411 @@
+#pack {
+  color: #3a3829;
+  background: linear-gradient(135deg, #fff7e2, #f2e0bc);
+  border: 5px solid #623723;
+  border-radius: 17px;
+  box-shadow:
+    0 18px 65px #1a110e80,
+    inset 0 0 0 2px #d6ad61;
+  padding: 6px;
+  width: min(810px, 96vw);
+  max-width: 98vw;
+  max-height: 96dvh;
+  scrollbar-width: thin;
+}
+#pack::backdrop {
+  background: #1629248a;
+  backdrop-filter: blur(5px);
+}
+#pack .rim {
+  border: 1px solid #bf934d;
+  border-radius: 9px;
+  padding: 16px 22px 8px;
+  background: repeating-linear-gradient(
+    80deg,
+    #ab7a2810,
+    transparent 1px,
+    transparent 4px
+  );
+}
+#pack .bag-head,
+#pack .bag-tabs,
+#pack .purse,
+#pack .organize,
+#pack .line,
+#pack .stepper,
+#pack .bag-foot,
+#pack .purse span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#pack .bag-head img {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid #bd914f;
+  outline: 2px solid #fffcdf;
+}
+#pack strong,
+#pack h2 {
+  font: 700 26px var(--brush);
+  color: var(--jade);
+  letter-spacing: 3px;
+}
+#pack small {
+  color: #735937;
+  letter-spacing: 0;
+}
+#pack .purse {
+  margin-left: auto;
+  gap: 15px;
+  font-size: 13px;
+}
+#pack .purse span {
+  gap: 3px;
+  white-space: nowrap;
+}
+#pack .purse b {
+  font: bold 19px Georgia;
+  color: #803e22;
+}
+#pack .purse svg {
+  width: 26px;
+  height: 26px;
+}
+#pack .quit {
+  font: 25px Georgia;
+  border: 1px solid #b68555;
+  border-radius: 50%;
+  height: 32px;
+  width: 32px;
+}
+#pack .bag-tabs {
+  margin: 15px 0;
+  border-block: 1px solid #ad885582;
+  padding: 6px 0;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+#pack .bag-tabs button {
+  padding: 8px 13px;
+  font: 700 16px var(--brush);
+}
+#pack .chosen,
+#pack .solid {
+  background: #1b554e;
+  color: #fff0c9;
+  border: 1px solid #16403b;
+  box-shadow:
+    inset 0 0 0 2px #316a60,
+    inset 0 0 0 3px #b5995c;
+  border-radius: 6px;
+}
+#pack .solid {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  margin-top: 12px;
+}
+#pack .solid:hover {
+  background: #286d64;
+}
+#pack .bag-tabs small {
+  margin-left: auto;
+}
+#pack .bag-layout,
+#pack .routes {
+  display: grid;
+  grid-template-columns: 1.53fr 1fr;
+  gap: 22px;
+}
+#pack .routes {
+  grid-template-columns: 1fr 1fr;
+}
+#pack .squares {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+#pack .cell {
+  aspect-ratio: 1;
+  position: relative;
+  padding: 0;
+  background: radial-gradient(ellipse at top, #fff9e7, var(--wash, #dbcbac));
+  border: 1px solid var(--tone, #ac8e65);
+  box-shadow:
+    inset 0 0 0 2px #fff7db99,
+    inset 0 0 10px #88551c26;
+  border-radius: 8px;
+}
+#pack .quality1 {
+  --tone: #648a66;
+  --wash: #bdcda2;
+}
+#pack .quality2 {
+  --tone: #5d7da2;
+  --wash: #b4c8d0;
+}
+#pack .quality3 {
+  --tone: #936e95;
+  --wash: #d5b6cc;
+}
+#pack .quality4 {
+  --tone: #bb7a15;
+  --wash: #efd083;
+}
+#pack .blank {
+  background: #b9905326;
+  box-shadow: inset 1px 2px 6px #59381723;
+  border-color: #b6976444;
+}
+#pack .picked,
+#pack .cell:hover {
+  outline: 2px solid #ab422b;
+  outline-offset: 1px;
+}
+#pack .cell svg {
+  width: 75%;
+  height: 75%;
+  filter: drop-shadow(1px 3px 1px #50332130);
+  margin-bottom: 5%;
+}
+#pack .cell span {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font:
+    bold 14px Georgia,
+    serif;
+  color: #422914;
+  text-shadow:
+    0 1px 2px white,
+    0 -1px 2px white;
+}
+#pack .cell i {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  background: #b1391e;
+  border: 1px solid #ffe5be;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+#pack .organize,
+#pack .line,
+#pack .bag-foot {
+  justify-content: space-between;
+}
+#pack .organize {
+  margin-top: 7px;
+  font-size: 14px;
+}
+#pack .organize button,
+#pack .outline,
+#pack .stepper button {
+  border: 1px solid #a8835488;
+  background: #fff7e65e;
+  font-size: 14px;
+}
+#pack button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#pack .outline {
+  margin-top: 7px;
+}
+#pack .detail {
+  border-left: 1px solid #ab85567a;
+  text-align: center;
+  padding: 6px 5px 0 22px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+#pack h2 {
+  font-size: 23px;
+  margin: 8px auto 4px;
+}
+#pack .exhibit {
+  background: radial-gradient(ellipse, var(--wash, #eed59c), transparent 70%);
+  padding: 6px;
+}
+#pack .exhibit svg {
+  width: 112px;
+  height: 112px;
+  filter: drop-shadow(1px 4px 2px #55351f33);
+}
+#pack .detail p {
+  color: #604e36;
+  margin: 12px auto;
+  min-height: 44px;
+}
+#pack .bag-foot {
+  border-top: 1px solid #b8996e80;
+  margin-top: 12px;
+  font-size: 13px;
+  padding-top: 5px;
+}
+#pack .bag-foot button {
+  color: var(--ochre);
+  font-weight: bold;
+  white-space: nowrap;
+}
+#pack .bag-foot span {
+  text-align: center;
+}
+#pack .stepper {
+  justify-content: center;
+  margin: 7px;
+}
+#pack .stepper button {
+  padding: 5px 9px;
+}
+#pack .line {
+  width: 100%;
+  border-bottom: 1px solid #bc965958;
+  border-radius: 0;
+  padding: 10px;
+}
+#pack .bag-body {
+  min-height: 340px;
+  max-height: 60dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 4px;
+}
+#pack .counter {
+  text-align: center;
+  padding: 35px 0;
+}
+#pack .counter div {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+}
+#pack .counter span {
+  display: grid;
+  justify-items: center;
+}
+#pack .counter svg {
+  width: 85px;
+  height: 85px;
+}
+#pack .counter button {
+  max-width: 250px;
+  margin: 25px auto;
+}
+@media (max-width: 730px) {
+  #pack .rim {
+    padding: 10px;
+  }
+  #pack .bag-head {
+    flex-wrap: wrap;
+  }
+  #pack .purse {
+    order: 4;
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  #pack .quit {
+    margin-left: auto;
+  }
+  #pack .purse b {
+    font-size: 15px;
+  }
+  #pack .bag-head img {
+    width: 40px;
+    height: 40px;
+  }
+  #pack .bag-tabs {
+    margin: 7px auto;
+  }
+  #pack .bag-tabs button {
+    font-size: 14px;
+    padding: 6px;
+  }
+  #pack .bag-layout,
+  #pack .routes {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  #pack .detail {
+    border: none;
+    border-top: 1px solid #bc965958;
+    padding: 8px;
+  }
+  #pack .exhibit {
+    float: left;
+  }
+  #pack .exhibit svg {
+    width: 68px;
+    height: 68px;
+  }
+  #pack .detail p {
+    min-height: 0;
+    margin: 4px auto;
+  }
+  #pack .bag-foot {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  #pack .bag-foot span {
+    order: 4;
+    width: 100%;
+  }
+  #pack .bag-body {
+    max-height: none;
+    min-height: 0;
+  }
+  #pack .squares {
+    gap: 5px;
+  }
+  #pack .cell span {
+    font-size: 12px;
+  }
+  #pack .cell {
+    max-height: 15vw;
+  }
+}
+
+#pack .organize button {
+  padding: 6px;
+}
+#pack .organize span {
+  margin-left: auto;
+}
+#pack .cell.quality3 span {
+  color: #922e22;
+}
+#pack .cell.quality3:has(span) {
+  border-color: #966a94;
+}
+#pack .offers .line {
+  padding: 15px;
+  justify-content: center;
+}
+output.earned-items {
+  border: 2px solid #a97e45;
+  line-height: 1.8;
+  max-width: min(390px, 90vw);
+}
+output.earned-items:before {
+  content: "◇　所得已记入行囊　◇";
+  display: block;
+  color: #953b1d;
+  font: 700 17px var(--brush);
+}
+@media (max-width: 390px) {
+  #pack .organize {
+    gap: 3px;
+  }
+  #pack .organize button {
+    font-size: 12px;
+  }
+  #pack .bag-foot button {
+    padding-inline: 3px;
+  }
+}

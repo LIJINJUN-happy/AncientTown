@@ -1,3 +1,5 @@
+import { backpack } from "./ui/backpack.js";
+import "./ui/backpack.css";
 import { districtAt, output } from "./districts.js";
 import { world } from "./world.js";
 import { adventure } from "./adventure.js";
@@ -108,8 +110,15 @@ function save() {
 function notify(msg) {
   clearTimeout(timer);
   toast.textContent = msg;
+  toast.classList.toggle(
+    "earned-items",
+    msg.includes("功勋 +") || msg.includes("旧信 "),
+  );
   toast.hidden = false;
-  timer = setTimeout(() => (toast.hidden = true), 2600);
+  timer = setTimeout(
+    () => (toast.hidden = true),
+    toast.classList.contains("earned-items") ? 4300 : 2600,
+  );
 }
 const icon = (name) => `<i data-lucide='${name}'></i>`;
 const btn = (cmd, label, symbol = "", cls = "") =>
@@ -167,8 +176,8 @@ ${book.hud(playing)}
     );
 }
 function renderPanel() {
-  panel.hidden = !tab;
-  if (!tab) return;
+  panel.hidden = !tab || tab === "bag";
+  if (!tab || tab === "bag") return;
   let content = "",
     heading = "";
   const [title, story, where, k, n, reward] = jobs[s.job],
@@ -182,7 +191,8 @@ function renderPanel() {
     Object.entries(obj)
       .map(([k, n]) => n + " " + units[k])
       .join("、");
-  if (tab === "bag" || tab === "story") [heading, content] = book.section(tab);
+  if (tab === "friends" || tab === "story")
+    [heading, content] = book.section(tab);
   if (tab === "atlas") {
     heading = "云溪舆图";
     content =
@@ -252,7 +262,7 @@ function renderPanel() {
   }
   if (tab === "job") {
     heading = "乡里委托";
-    content = `<h3>${title} · 余 ${s.due - s.day} 日</h3><p>${story}</p><p>送至${sites[where]}　${units[k]} ${s[k]} / ${n}</p><p>回报 · ${s.job !== 2 && s.done & (1 << s.job) ? "铜钱 40 文" : reward}</p><p>另得 8 文私钱、3 点威望。</p>${s.stage ? btn("site:" + where, "前往" + sites[where], "ChevronRight", "primary") : btn("accept", "接下委托", "ScrollText", "primary")}`;
+    content = `<h3>${title} · 余 ${s.due - s.day} 日</h3><p>${story}</p><p>送至${sites[where]}　${units[k]} ${s[k]} / ${n}</p><p>回报 · ${s.job !== 2 && s.done & (1 << s.job) ? "铜钱 40 文" : reward}</p><p>另得 8 文私钱、3 点威望、2 点功勋和两件物品。</p>${s.stage ? btn("site:" + where, "前往" + sites[where], "ChevronRight", "primary") : btn("accept", "接下委托", "ScrollText", "primary")}`;
   }
   if (tab === "log") {
     heading = "云溪镇志";
@@ -267,7 +277,7 @@ function renderPanel() {
   }
   if (tab === "help") {
     heading = "游镇指南";
-    content = `<h3>扮演林川</h3><p>WASD 或方向键移动，Shift 奔跑。也能点地面行走，点引路或人名自动走近，按 E 或点击下方提示交互。拖动旋转，滚轮缩放。</p><p>J 主线手记　B 行囊与人脉　M 舆图　Tab 切换全景　Esc 退出对话或面板。主线不限时，阅读时暂停结算。</p><h3>全景经营</h3><p>全景下方向键移动镜头，点击行人可近看。点地标采集、修缮或交付限时委托。主线材料随身携带，与镇库分开。</p><h3>时序</h3><p>接下首个任务或操作时间按钮后开始计时，常速两分钟一日，七日一季。缺粮损民心，低于 50 会有人离开。民心达到 80 且有空房时，每三日可迎新客。</p><p>${storage ? "进度自动保存在本浏览器，关闭后时间停止。" : "本地存储不可用，关闭后进度将丢失。"}</p>`;
+    content = `<h3>扮演林川</h3><p>WASD 或方向键移动，Shift 奔跑。单击地面行走，双击同一位置奔跑，点引路或人名自动走近，按 E 或点击下方提示交互。拖动旋转，滚轮缩放。</p><p>J 主线手记　B 行囊、商铺与采集　M 舆图　Tab 切换全景　Esc 退出对话或面板。主线不限时，阅读时暂停结算。</p><h3>全景经营</h3><p>全景下方向键移动镜头，点击行人可近看。点地标采集、修缮或交付限时委托。主线材料随身携带，与镇库分开。</p><h3>时序</h3><p>接下首个任务或操作时间按钮后开始计时，常速两分钟一日，七日一季。缺粮损民心，低于 50 会有人离开。民心达到 80 且有空房时，每三日可迎新客。</p><p>${storage ? "进度自动保存在本浏览器，关闭后时间停止。" : "本地存储不可用，关闭后进度将丢失。"}</p>`;
   }
   if (tab === "help")
     content += `<h3>独立存档 · 第${second ? "二" : "一"}册</h3><p>可以用另一本存档体验另一条经营路线，两册分开保存。</p><a class="save-switch" href="${second ? "./" : "?slot=2"}">切换到第${second ? "一" : "二"}册</a>`;
@@ -303,12 +313,16 @@ function show(name, i) {
   }
   document.body.classList.toggle("following", watching !== -1);
   tab = name;
+  if (tab === "bag") pack.open(i);
+  else pack.close();
   panel.scrollTop = 0;
   render();
 }
 function tick(dt) {
   const run = book.active || tab || document.hidden ? 0 : speed;
   elapsed += dt * run;
+  if (run && s.hero.bag.boost > 0)
+    s.hero.bag.boost = Math.max(0, s.hero.bag.boost - dt);
   if (clockStarted || s.hero.quest !== "letter") advance(s, (dt * run) / 5);
   checkpoint += dt;
   if (dirty && checkpoint >= 1) {
@@ -350,10 +364,16 @@ const book = adventure(s, {
   play,
   toggle: () => (playing ? overview() : play()),
 });
+const pack = backpack(s, {
+  show,
+  save,
+  avatar: () => view.faces[6],
+  approach: (id, sellId) => book.approach(id, sellId),
+});
 const view = world((i) => show("site", i), tick, visit, {
   hero: s.hero,
   playing: () => playing,
-  dialog: () => book.active,
+  dialog: () => book.active || tab === "bag",
   blocked: () => !!tab || book.active,
   quiet: () => document.body.classList.contains("quiet"),
   dirty: () => (dirty = true),
@@ -367,6 +387,10 @@ document.addEventListener("visibilitychange", () => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+  if (tab === "bag") {
+    if (e.code === "KeyB" && !e.repeat) show("");
+    return;
+  }
   if (e.key === "Tab" && !book.active) e.preventDefault();
   if (e.repeat) return;
   if (book.active) {

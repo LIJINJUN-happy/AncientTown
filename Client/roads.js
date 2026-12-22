@@ -19,10 +19,11 @@ export function ground(x, z) {
   if (z >= 5.32 && z < 8.25 && x > -31.5 && x < -26.4) return 0.22;
   return 0.022;
 }
-function river(x, z, open) {
+function river(x, z, open, pad) {
   if (z <= 0.77 || z >= 7.23) return false;
   if (Math.abs(x) < 0.7) return !open && z > 2.18 && z < 5.82;
-  if ([13, 26].some((u) => Math.abs(Math.abs(x) - u) < 0.52)) return false;
+  if ([13, 26].some((u) => Math.abs(Math.abs(x) - u) < 0.52 - pad))
+    return false;
   if (z > 4.97 && x > 4.12 && x < 6.36) return false;
   if (z > 5.61 && x > -31.24 && x < -26.68) return false;
   return true;
@@ -83,7 +84,7 @@ export function roads(scene, hero) {
       x > east ||
       z < north ||
       z > south ||
-      river(x, z, finished(hero, "repair"))
+      river(x, z, finished(hero, "repair"), pad)
     )
       return false;
     if (

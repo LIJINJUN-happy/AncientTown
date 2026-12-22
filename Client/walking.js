@@ -1,3 +1,4 @@
+import { locations } from "./inventory/catalog.js";
 import * as T from "three";
 import { traveller, pose } from "./villagers.js";
 import { places, letters } from "./story.js";
@@ -11,6 +12,9 @@ import {
   finished,
 } from "./journey.js";
 import { roads, ground } from "./roads.js";
+
+const walkSpeed = 3.05;
+const runSpeed = 5.8;
 
 // Render the portrait tokens with the same costumes as the 3D actors.
 export function portraits(renderer, actors) {
@@ -50,11 +54,8 @@ export function walking(scene, people, camera, controls, app) {
     new T.MeshBasicMaterial({ color: 0xffde84, side: T.DoubleSide }),
   );
   halo.rotation.x = -Math.PI / 2;
-  const foreground = new T.Scene();
-  const key = new T.DirectionalLight(0xffe2b6, 1.7),
-    fill = new T.HemisphereLight(0xfffaff, 0xffd9a7, 1.72);
-  key.position.set(-16, 26, 11);
-  foreground.add(key, fill, player, halo);
+  // Share scene depth so buildings occlude both the traveller and the foot ring.
+  scene.add(player, halo);
   const markers = new Map();
   for (const [id, [name, x, z, n]] of Object.entries(places)) {
     if (n !== undefined) {
@@ -70,30 +71,53 @@ export function walking(scene, people, camera, controls, app) {
     document.querySelector("#world").append(marker);
     markers.set(id, marker);
   }
-  const scenery = scene.children.filter((m) => m.isSprite || m.userData.house);
   const offset = new T.Vector3(),
     pt = new T.Vector3();
   let stride = 0,
     moved = 0,
     path = [],
+    lastTap = null,
+    routeSpeed = walkSpeed,
+    onArrival = null,
     destination = null,
     stuck = 0;
   function stop() {
     path = [];
+    lastTap = null;
+    routeSpeed = walkSpeed;
     destination = null;
+    onArrival = null;
     stuck = 0;
   }
-  function go(x, z, id) {
+  function go(x, z, id, arrive) {
     stop();
     const nodes = grid.route(x, z, id ? reach - 0.32 : 0.34);
     if (!nodes) return app.notify("此处难以落脚，试试附近的石板路");
     path = nodes;
     destination = id;
+    onArrival = arrive;
+  }
+  function tapGround(x, z, { clientX, clientY, timeStamp, pointerType }) {
+    // Accelerate the original route: the camera has moved since the first tap.
+    if (
+      lastTap &&
+      pointerType === lastTap.pointerType &&
+      timeStamp - lastTap.timeStamp <= 350 &&
+      Math.hypot(clientX - lastTap.clientX, clientY - lastTap.clientY) <=
+        (pointerType === "touch" ? 24 : 10)
+    ) {
+      routeSpeed = runSpeed;
+      lastTap = null;
+      return;
+    }
+    go(x, z);
+    lastTap = { clientX, clientY, timeStamp, pointerType };
   }
   function travel(right, up, dt, fast, angle) {
+    if (p.bag.boost > 0) dt *= 1.2;
     if (right || up) {
       stop();
-      const len = (dt * (fast ? 5.8 : 3.05)) / Math.hypot(right, up);
+      const len = (dt * (fast ? runSpeed : walkSpeed)) / Math.hypot(right, up);
       moved += grid.move(
         (right * Math.cos(angle) - up * Math.sin(angle)) * len,
         (-right * Math.sin(angle) - up * Math.cos(angle)) * len,
@@ -103,7 +127,7 @@ export function walking(scene, people, camera, controls, app) {
         dx = u - p.x,
         dz = v - p.z,
         dist = Math.hypot(dx, dz);
-      const f = Math.min(1, (dt * 4.85) / Math.max(dist, 0.001));
+      const f = Math.min(1, (dt * routeSpeed) / Math.max(dist, 0.001));
       const d = grid.move(dx * f, dz * f);
       moved += d;
       if (Math.hypot(u - p.x, v - p.z) < 0.018) path.shift();
@@ -117,7 +141,9 @@ export function walking(scene, people, camera, controls, app) {
     if (destination && !path.length) {
       const [, x, z] = places[destination];
       p.angle = Math.atan2(x - p.x, z - p.z);
+      const arrive = onArrival;
       stop();
+      arrive?.();
     }
   }
   function focus() {
@@ -127,20 +153,18 @@ export function walking(scene, people, camera, controls, app) {
     controls.minZoom = 1.18;
     controls.maxZoom = 6.4;
     controls.target.set(p.x, ground(p.x, p.z) + 0.54, p.z);
-    camera.position.set(7, 29, 38).add(controls.target);
+    // At the starting dock, look from the river to keep the landing in view.
+    const atDock = Math.hypot(p.x - origin.x, p.z - origin.z) < 1.5;
+    camera.position.set(7, 29, atDock ? -38 : 38).add(controls.target);
     camera.zoom = innerWidth < 700 ? 3.55 : 2.68;
     camera.updateProjectionMatrix();
     controls.update();
   }
-  function update(t, light) {
+  function update(t) {
     const y = ground(p.x, p.z),
       active = app.playing();
-    if (active && player.parent !== foreground) foreground.add(player);
-    if (!active && player.parent !== scene) scene.add(player);
-    key.intensity = 0.87 + light * 0.85;
-    fill.intensity = 1.12 + light * 0.63;
     const step = Math.min(1, moved * 28);
-    stride += moved * 8.33;
+    stride += moved * 7;
     if (moved) app.dirty();
     moved = 0;
     player.position.set(p.x, y + 0.022 * step * Math.sin(stride) ** 2, p.z);
@@ -171,34 +195,13 @@ export function walking(scene, people, camera, controls, app) {
       controls.update();
       camera.updateMatrixWorld();
     }
-    // Remove only foreground obstacles on the line of sight to the player.
-    const angle = controls.getAzimuthalAngle(),
-      c = Math.cos(angle),
-      s = Math.sin(angle);
-    const slope = 1 / Math.tan(controls.getPolarAngle());
-    for (const m of scenery) {
-      const dx = m.position.x - p.x,
-        dz = m.position.z - p.z;
-      const building = m.userData.house,
-        along = s * dx + c * dz,
-        side = Math.abs(c * dx - s * dz);
-      const half = building
-        ? Math.hypot(building.w, building.d) * 0.5 + 0.28
-        : m.scale.x * 0.45;
-      const h = building ? building.floors * 2.45 + 0.5 : m.scale.y;
-      m.visible = !(
-        active &&
-        along > 0 &&
-        side < half &&
-        (along - (building ? 1.15 : 0)) * slope + y < h
-      );
-    }
     const targets = objective(p)?.at ?? [];
     for (const [id, b] of markers) {
       const [, x, z, n] = places[id],
         target = targets.includes(id);
       const visible =
         target ||
+        (locations[id] && distance(p, id) < 4.4) ||
         n !== undefined ||
         (letters[id] && !p.notes.includes(id)) ||
         (id === "home" && finished(p, "house")) ||
@@ -255,8 +258,8 @@ export function walking(scene, people, camera, controls, app) {
   }
   return {
     player,
-    foreground,
     travel,
+    tapGround,
     focus,
     update,
     stop,

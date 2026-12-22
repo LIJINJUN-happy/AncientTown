@@ -1,0 +1,8 @@
+.idea/*
+.qodo/*
+log/
+.continue/agents/new-config.yaml
+/.claude
+bin/
+net_sql.db-shm
+net_sql.db-wal

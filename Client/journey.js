@@ -1,3 +1,5 @@
+import { freshBag, restoreBag, grant, log } from "./inventory/economy.js";
+import { locations } from "./inventory/catalog.js";
 import { steps, places, letters, recipes } from "./story.js";
 
 const index = Object.fromEntries(steps.map(({ id }, i) => [id, i]));
@@ -14,6 +16,7 @@ export function createJourney() {
     notes: [],
     meal: -1,
     coins: 24,
+    bag: freshBag(),
     bonds: [0, 0, 0, 0, 0, 0],
   };
 }
@@ -22,6 +25,7 @@ export function restoreJourney(data) {
   if (!data || !(Object.hasOwn(index, data.quest) || data.quest === "end"))
     return base;
   const p = { ...base, ...data };
+  restoreBag(p);
   if (![p.x, p.z, p.angle].every(Number.isFinite))
     Object.assign(p, { x: base.x, z: base.z, angle: base.angle });
   if (!Number.isInteger(p.fame) || p.fame < 0) p.fame = 0;
@@ -83,7 +87,7 @@ export function interactions(p) {
   );
   const focus = closest(p, targets);
   if (focus && distance(p, focus) <= reach) return focus;
-  const near = closest(p, others);
+  const near = closest(p, [...others, ...Object.keys(locations)]);
   if (near && distance(p, near) <= reach) return near;
 }
 export function inventory(p) {
@@ -185,13 +189,28 @@ export function complete(s, at, answer = [], choice) {
     s.pop += 3;
     if (p.route === "kitchen") s.mood = Math.min(100, s.mood + 12);
   }
-  return step.reward + " · 威望 +" + step.fame;
+  const prize = {
+    letter: 20001,
+    repair: 50002,
+    water: 20004,
+    medicine: 20010,
+    open: 20003,
+    festival: 50005,
+  }[step.id];
+  const extra = grant(p, step.title, prize ? [[prize, 1]] : [], prize ? 3 : 1);
+  return (
+    step.reward +
+    " · 威望 +" +
+    step.fame +
+    " · " +
+    extra.slice(step.title.length + 3)
+  );
 }
 export function readNote(p, id) {
   if (!letters[id] || p.notes.includes(id) || distance(p, id) > reach) return;
   p.notes.push(id);
   p.fame += 5;
-  p.coins += 6;
+  grant(p, "散落的家书", [], 0, 6);
   return (
     "旧信 " +
     p.notes.length +
@@ -210,6 +229,7 @@ export function eat(s) {
     return;
   p.meal = s.day;
   p.coins -= 2;
+  log(p, "请邻里吃面 · 私钱 -2 文");
   p.bonds[1] += 2;
   s.mood = Math.min(100, s.mood + 2);
   return "请邻里吃面 · 杜芸情谊 +2 · 民心 +2";

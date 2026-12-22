@@ -1,0 +1,141 @@
+// Original small ink-and-colour illustrations. All shapes share a 64-unit viewbox.
+const path = (d, fill = "none") => `<path d="${d}" fill="${fill}"/>`;
+const oval = (x, y, rx, ry, fill) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+const gold = "#edb953",
+  jade = "#4c927c",
+  red = "#c14c33",
+  cream = "#fff1c9",
+  wood = "#b57436";
+const leaf =
+  path("M31 51Q28 27 55 18Q56 42 31 51", jade) +
+  path("M30 47Q9 44 8 21Q33 23 30 47", "#9eb34f") +
+  path("M31 37Q21 19 36 6Q48 23 31 37", "#759841") +
+  path("M32 57L30 33M31 47L17 31M32 47L47 29");
+const bowl =
+  oval(32, 31, 24, 8, "#f3d391") +
+  path("M8 31Q30 44 56 31Q49 54 32 54Q15 54 8 31", cream) +
+  path("M14 41Q32 51 50 41M18 45Q32 53 46 45");
+const art = {
+  coin:
+    oval(32, 34, 23, 23, wood) +
+    oval(32, 30, 23, 23, gold) +
+    oval(32, 30, 18, 18, "#e7a836") +
+    path("M26 24H38V36H26Z", "#795332") +
+    path("M14 30H20M44 30H50M32 13V18M32 42V47"),
+  silver:
+    path("M5 19Q32 33 59 19L48 46Q32 54 16 46Z", "#9cabb1") +
+    oval(32, 23, 27, 8, "#f4f3df") +
+    oval(32, 22, 13, 9, "#c5d3d1") +
+    path("M15 33Q30 41 49 33"),
+  bun:
+    oval(32, 49, 25, 5, wood) +
+    path("M9 39Q8 21 30 14Q52 18 55 37C55 56 9 57 9 39", cream) +
+    path("M19 30Q21 20 31 14Q40 21 41 30M31 16V27M26 14L32 18L38 13"),
+  leaf,
+  bowl: bowl + path("M28 30L49 8M36 30L56 12M17 30Q22 24 28 30"),
+  cup:
+    path("M46 29Q66 24 49 42L43 43", cream) +
+    bowl +
+    oval(32, 32, 19, 5, "#98a951") +
+    path("M26 22C14 15 33 12 24 5M39 22C30 15 46 11 39 6"),
+  peach:
+    path(
+      "M31 56C-6 42 10 16 26 18L36 8C40 22 57 16 55 36Q52 50 31 56",
+      "#ef9680",
+    ) +
+    path("M36 15Q21 26 29 42") +
+    path("M33 55Q6 60 5 37Q24 39 33 55M32 55Q55 36 60 44Q51 59 32 55", jade),
+  fish:
+    path("M45 28L57 15L54 32L59 48L44 39Q23 56 5 32Q23 8 45 28", "#85a69a") +
+    oval(16, 30, 2, 2, "#34272a") +
+    path("M22 21Q32 33 22 43M28 34L39 29L35 37Z"),
+  rice:
+    bowl +
+    path("M11 31Q32 2 53 31Q32 38 11 31", cream) +
+    path("M22 26L26 24M34 29L37 27M31 21L32 23"),
+  wood:
+    [0, 1, 2]
+      .map(
+        (i) =>
+          `<g transform="translate(${i * 11 - 10} ${i * -4 + 3})">${path("M20 42L37 13L48 20L31 50", wood) + oval(25, 46, 7, 7, gold)} </g>`,
+      )
+      .join("") + path("M17 31L47 27M18 34L47 30"),
+  bamboo:
+    path("M9 47L39 10L47 16L16 53ZM27 51L49 21L56 26L35 57Z", jade) +
+    path("M17 34L27 42M28 20L37 28M38 34L48 42"),
+  root:
+    path("M34 14Q50 22 27 45L12 56L22 37Q20 23 34 14", gold) +
+    path("M32 19Q9 22 11 6Q23 5 32 19Q47 2 54 12Q45 23 32 19", jade) +
+    path("M28 43L25 57M36 32L46 47L42 54M24 29L13 34L9 46"),
+  silk:
+    path("M9 24L37 9L55 23V44L26 57L9 42Z", "#b65358") +
+    path("M9 24L26 36L55 23M26 36V57M10 33L26 45L55 32") +
+    path("M19 19L34 30L35 53L44 49V26L28 14Z", gold),
+  lamp:
+    path("M32 6V58M18 14H46M20 47H44") +
+    oval(32, 31, 21, 17, red) +
+    oval(32, 31, 12, 17, "#f78139") +
+    path("M29 15H35V47H29ZM29 49H35L37 59H27Z", gold),
+  scroll:
+    path("M14 11H50V53H14Z", cream) +
+    path("M10 8H54V14H10ZM10 50H54V56H10Z", wood) +
+    path("M19 39L29 26L36 34L42 29L47 39Z", jade) +
+    oval(40, 22, 4, 4, red),
+  book:
+    path("M12 12L48 8L52 51L16 56Z", "#4c7487") +
+    path("M20 11L24 54M13 20H24M14 31H24M16 44H25") +
+    path("M31 15L42 14L44 36L33 37Z", cream),
+  key:
+    oval(42, 19, 12, 12, gold) +
+    oval(42, 19, 6, 6, "#8e5f39") +
+    path("M31 23L7 48L14 56L22 47L26 50L30 45L26 42L38 30Z", gold),
+  basket:
+    path("M9 26H55L49 52H15Z", wood) +
+    path(
+      "M15 27Q32 -9 49 27M12 34H53M14 43H51M22 27L25 52M41 27L38 52M32 27V51",
+    ),
+  cake:
+    path("M8 26L33 13L56 25V41L32 54L8 41Z", gold) +
+    path("M8 26L32 39L56 25M32 39V53M10 33L32 46L54 33") +
+    oval(32, 25, 6, 4, red),
+};
+export function picture(item) {
+  const k = item.icon,
+    c = ["#70956b", "#478f89", "#4e769d", "#956293", "#dd9642"][
+      item.grade || 0
+    ];
+  let drawing = art[k];
+  if (k === "ore")
+    drawing =
+      path(
+        "M6 39L19 18L38 11L56 34L46 51L21 54Z",
+        item.id === 30004 ? wood : "#7d9297",
+      ) + path("M6 39L26 32L38 11L43 37L56 34M26 32L21 54M43 37L46 51");
+  if (k === "flask" || k === "pouch")
+    drawing =
+      path(
+        "M21 8H43L39 21C38 26 56 28 52 47Q49 58 32 56Q12 58 11 44C9 28 25 26 25 21Z",
+        k === "pouch" ? red : c,
+      ) +
+      path("M19 18H45V23H19Z", gold) +
+      oval(32, 39, 10, 10, cream) +
+      path("M26 39H38M32 33V45");
+  if (["rod", "axe", "pick", "hoe"].includes(k))
+    drawing =
+      path("M11 51L43 10L48 14L16 56Z", wood) +
+      path(
+        {
+          axe: "M28 12L48 18L55 36Q40 37 28 12",
+          pick: "M18 9Q48 0 57 38L40 18Z",
+          hoe: "M32 8L58 27L46 40L43 18Z",
+          rod: "M46 12L53 41Q59 53 47 48L46 44",
+        }[k],
+        "#889ca6",
+      );
+  if (!drawing)
+    drawing =
+      path("M29 5H35L52 20V54H12V20Z", red) +
+      `<text x="32" y="43" text-anchor="middle" stroke="none" fill="#ffedb6" font-size="26">${k}</text>`;
+  return `<svg aria-hidden="true" viewBox="0 0 64 64" stroke="#5b3929" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${drawing}</svg>`;
+}

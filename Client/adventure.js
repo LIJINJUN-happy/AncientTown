@@ -1,3 +1,4 @@
+import { locations } from "./inventory/catalog.js";
 import {
   steps,
   places,
@@ -16,7 +17,6 @@ import {
   objective,
   interactions,
   reach,
-  inventory,
   complete,
   readNote,
   eat,
@@ -85,7 +85,6 @@ export function adventure(s, ui) {
   function hud(playing) {
     const task = objective(p);
     return `<section id="storyHud">
-    ${p.quest === "letter" && playing ? '<div class="learn">WASD 移动　·　J 手记　·　B 行囊</div>' : ""}
     <button class="profile paper" data-action="bag" title="行囊 B">${avatar(6)}<span><b>林川</b><small>${rank(p)} · 威望 ${p.fame}</small></span>${ui.icon("Backpack")}</button>
     <div class="quest paper">
       ${command("story", `<span><small>初入云溪　·　${task ? names[task.chapter] : "终"}</small><b>${task?.title ?? "万家灯火"}</b></span>${ui.icon("ChevronRight")}`, "summary")}
@@ -93,6 +92,7 @@ export function adventure(s, ui) {
       ${task ? command("guide", ui.icon("Footprints") + '<span id="trail">前往目标</span>', "route") : command("story", "翻阅手记　·　旧信 " + p.notes.length + "/3", "route")}
     </div>
     <div class="mode paper">${command("toggle", ui.icon(playing ? "Map" : "Footprints") + (playing ? "全景" : "人物") + "<kbd>Tab</kbd>")}${command("atlas", ui.icon("Mountain") + "舆图")}</div>
+    ${p.quest === "letter" && playing ? '<div class="learn"><span><kbd>WASD</kbd> 移动</span><span><kbd>J</kbd> 手记</span><span><kbd>B</kbd> 行囊</span></div>' : ""}
     </section>`;
   }
   function status(near, target, dest, moving) {
@@ -107,7 +107,7 @@ export function adventure(s, ui) {
             ? "回家安寝"
             : near === "stall" && finished(p, "open")
               ? "请客吃面"
-              : "查看 · " + places[near][0]);
+              : (locations[near] ? "进入 · " : "查看 · ") + places[near][0]);
     prompt.hidden = ui.blocked() || !near;
     if (!prompt.hidden && lastStatus !== label) {
       prompt.innerHTML = "<kbd>E</kbd>" + label;
@@ -125,9 +125,9 @@ export function adventure(s, ui) {
   }
   function section(tab) {
     const task = objective(p);
-    if (tab === "bag")
+    if (tab === "friends")
       return [
-        "随身行囊",
+        "情谊与礼遇",
         `<div class="person">${avatar(6)}<span><b>林川 · ${rank(p)}</b><small>个人威望 ${p.fame}　私钱 ${p.coins} 文</small></span></div>
       <p>镇库与私钱分开记。办成乡里委托可得 8 文私钱、3 点威望。</p>
       <h3>威望礼遇</h3>${[
@@ -138,12 +138,6 @@ export function adventure(s, ui) {
         .map(
           ([n, label]) =>
             `<small class="perk ${p.fame >= n ? "earned" : ""}">${p.fame >= n ? "✓" : "◇"} ${n}　${label}</small>`,
-        )
-        .join("")}
-      <h3>随身物件</h3>${inventory(p)
-        .map(
-          ([name, desc]) =>
-            `<p class="item"><b>${name}</b><small>${desc}</small></p>`,
         )
         .join("")}
       <h3>乡里情谊</h3><div class="relations">${p.bonds.map((v, i) => command("approach:" + Object.keys(places).find((id) => places[id][3] === i), avatar(i) + faces[i] + " · " + v)).join("")}</div>
@@ -247,14 +241,18 @@ export function adventure(s, ui) {
     dialog.innerHTML = `<article role="dialog" aria-modal="true" aria-label="${scene.title}" class="paper ${tiles ? "board" : ""}">${command("leave", "×", "leave")}${body}<div class="answers">${actions}</div></article>`;
     q(".leave").setAttribute("aria-label", "暂时离开");
   }
-  function approach(id) {
+  function approach(id, sellId) {
     ui.play();
-    if (distance(p, id) <= reach) return interact(id);
+    const arrive = locations[id]
+      ? () => ui.show("bag", { key: id, sellId })
+      : null;
+    if (distance(p, id) <= reach) return arrive ? arrive() : interact(id);
     const [, x, z] = places[id];
-    ui.view().walker.go(x, z, id);
+    ui.view().walker.go(x, z, id, arrive);
   }
   function interact(id = interactions(p)) {
     if (!id || !ui.playing() || distance(p, id) > reach) return;
+    if (locations[id]) return ui.show("bag", { key: id });
     const task = objective(p);
     if (task?.at.includes(id))
       return begin({
@@ -418,6 +416,7 @@ export function adventure(s, ui) {
     section,
     handle,
     interact,
+    approach,
     shut,
     proceed,
     benefits,

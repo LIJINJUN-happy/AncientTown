@@ -1,0 +1,185 @@
+syntax = "proto3";
+package game;
+option go_package = "/pb";
+
+// ============================================================================
+// 《云溪镇 · 初入云溪》服务端业务协议（客户端 <-> actor_server）
+//
+// 协议名不带 CS_/SS_ 前缀；前缀只存在于 distribute_config.json 的路由表里。
+// JSON 模式下使用标准 Protobuf JSON 映射（protojson，输出采用原始 snake_case）。
+// 业务载荷上限 4092 字节：状态推送不携带镇志/账簿全文，请使用 C2SGameLog 分页读取。
+// ============================================================================
+
+// 业务返回码。0 表示成功（proto3 缺省值）。
+enum GameCode {
+  GAME_CODE_OK = 0;
+  GAME_CODE_INVALID_REQUEST = 1;   // 参数缺失/格式错误（含动作未知、坐标越界）
+  GAME_CODE_UNAUTHENTICATED = 2;   // 令牌无效或格式不合法
+  GAME_CODE_NOT_ENTERED = 3;       // 当前连接还未成功执行 C2SGameEnter
+  GAME_CODE_VERSION_CONFLICT = 4;  // expected_version 不是当前存档版本，state 为最新快照
+  GAME_CODE_RULE_REJECTED = 5;     // 规则校验未通过（资源不足、距离过远、谜题错误等）
+  GAME_CODE_NOT_FOUND = 6;         // 存档不存在（理论只在数据被手工删除时出现）
+  GAME_CODE_INTERNAL = 7;          // 服务端内部错误（存储失败等）
+}
+
+// 随身行囊（与客户端 hero.bag 字段一致）。
+message GameBag {
+  int32 silver = 1;                  // 银两
+  int32 merit = 2;                   // 功勋
+  int32 capacity = 3;                // 格数：40..100
+  map<int32, int32> goods = 4;       // 物品 ID -> 数量（每格堆叠上限见文档）
+  map<int32, int32> waiting = 5;     // 放不下的奖励：物品 ID -> 待领数量
+  repeated int32 unread = 6;         // 未读的新物品 ID
+  map<string, int32> harvest = 7;    // 采集点 key -> 最近采集的游戏日
+  double boost = 8;                  // 轻身散剩余秒数
+  int32 extra = 9;                   // 下次采集一次性加成
+  repeated string ledger = 10;       // 随身账簿；状态快照恒为空，用 C2SGameLog(kind=ledger) 分页
+}
+
+// 林川个人状态（与客户端 hero 一致，route 用空串表示客户端的 null）。
+message GameHero {
+  string quest = 1;                  // 当前主线节点 ID；第一章完成为 "end"
+  double x = 2;
+  double z = 3;
+  double angle = 4;
+  int32 fame = 5;                    // 个人威望
+  string route = 6;                  // "" / "kitchen" / "trade"
+  repeated string found = 7;         // 已拾取的修桥木料（timber 节点）
+  repeated string notes = 8;         // 已读家书 ID
+  int32 meal = 9;                    // 上次请客的游戏日，未请过为 -1
+  int32 coins = 10;                  // 私钱（与镇库 cash 独立）
+  GameBag bag = 11;
+  repeated int32 bonds = 12;         // 六位主事情谊，顺序见文档
+}
+
+// 一份完整的城镇快照（与客户端可序列化存档字段一致）。
+// history/ledger 在状态推送里恒为空，使用 C2SGameLog 分页读取。
+message GameSave {
+  GameHero hero = 1;
+  int32 day = 2;
+  double hour = 3;
+  int32 pop = 4;
+  int32 cash = 5;
+  int32 rice = 6;
+  int32 wood = 7;
+  int32 mood = 8;
+  int32 herbs = 9;
+  int32 ore = 10;
+  int32 tea = 11;
+  map<int32, int32> used = 12;       // 新增地点下标 -> 最近办理的游戏日
+  repeated int32 levels = 13;        // 18 处地标等级（1..4）
+  int32 job = 14;                    // 当前乡里委托下标 0..2
+  int32 stage = 15;                  // 0 未接取，1 已接取
+  int32 due = 16;                    // 委托到期游戏日
+  int32 done = 17;                   // 三类委托是否办成过的位标记
+  repeated string history = 18;      // 镇志；状态快照恒为空
+}
+
+// 服务端权威的游戏时钟。1 倍速下 1 游戏小时 = 5 秒真实时间（24 小时 = 2 分钟）。
+message GameClockInfo {
+  bool running = 1;
+  uint32 speed = 2;                  // 1 / 2 / 5
+  int64 server_time_ms = 3;          // 本次快照生成时的服务端时间（Unix 毫秒）
+}
+
+// 进入游戏：首次可不带 token 由服务端生成；建议客户端本地生成 32 字节随机令牌并回传，
+// 这样重试也安全。slot 为 1 或 2，两册存档互相独立（0 视为 1）。
+message C2SGameEnter {
+  string request_id = 1;
+  string token = 2;
+  uint32 slot = 3;
+}
+
+// 提交一个业务动作。只提交动作名与参数、客户端所见版本、请求编号；
+// 玩家身份由当前连接上的 Enter 会话绑定，资源与计时全部由服务端校验。
+message C2SGameCommand {
+  string request_id = 1;             // 幂等键：同一存档内重复提交只重放首次结果（最多保留 64 条）
+  uint32 expected_version = 2;       // 客户端所见状态版本
+  string action = 3;                 // complete/read_note/eat/use/trade/gather/claim/exchange/work/build/buy/sell/feast/accept/deliver
+  string place = 4;                  // 交互点 ID（complete、gather）
+  repeated int32 answer = 5;         // 谜题答案（complete）
+  string choice = 6;                 // 选择（complete 的 choose 节点：kitchen/trade）
+  string shop = 7;                   // 商铺 key（trade）
+  string side = 8;                   // buy / sell（trade）
+  int32 item_id = 9;                 // 物品 ID（trade、use）
+  int32 quantity = 10;               // 数量（trade、exchange）
+  int32 index = 11;                  // 下标（exchange 的兑换项；work/build/deliver 的地标）
+  string note_id = 12;               // 家书 ID（read_note）
+}
+
+// 同步林川位置。移动由客户端预测，仅用于交互距离与重启恢复；不消耗版本号。
+message C2SGameMove {
+  string request_id = 1;
+  double x = 2;
+  double z = 3;
+  double angle = 4;
+}
+
+// 设置或同步游戏时钟。sync_only=true 时仅作为心跳结算时间并返回最新快照，不改时钟设置。
+// 建议运行中每 5 秒发送一次心跳；超过 120 秒没有任何请求时服务端自动暂停，避免离线空耗。
+message C2SGameClock {
+  string request_id = 1;
+  uint32 expected_version = 2;       // 0 表示不校验；非 0 时与当前版本不一致返回冲突
+  bool running = 3;
+  uint32 speed = 4;                  // 1/2/5；0 表示保持原速度
+  bool sync_only = 5;
+}
+
+// 拉取最新快照（也会结算时钟）。不消耗版本号，是读操作。
+message C2SGameSync {
+  string request_id = 1;
+}
+
+// 分页读取镇志（kind=history）或随身账簿（kind=ledger），按最新在前排序。
+// offset 默认 0，limit 默认 10、最大 20；单页还会按 3000 字节预算截断。
+message C2SGameLog {
+  string request_id = 1;
+  string kind = 2;
+  uint32 offset = 3;
+  uint32 limit = 4;
+}
+
+// 所有会改变或读取快照的请求都返回这个结构。
+message S2CGameState {
+  GameCode code = 1;
+  string message = 2;                // 成功时是动作提示文案；失败时是原因
+  string request_id = 3;
+  string player_id = 4;
+  string token = 5;                  // 仅服务端新生成令牌的 Enter 响应会返回
+  uint32 slot = 6;
+  uint32 version = 7;                // 当前存档版本；只有成功动作会 +1
+  int64 server_time_ms = 8;
+  GameSave state = 9;                // 鉴权/进入失败且无会话时缺失
+  GameClockInfo clock = 10;
+  bool replayed = 11;                // true 表示命中了 request_id 幂等回执
+  repeated string events = 12;       // 本次请求中随时钟跨日新写入的镇志行；最多 5 条、合计 ≤600 字节，完整内容用 C2SGameLog
+  uint32 history_total = 13;
+  uint32 ledger_total = 14;
+  string rank = 15;                  // 当前个人威望称号
+  string growth = 16;                // 当前镇子气象
+  string protocol_version = 17;      // allprotocol.json 的 _Version_
+}
+
+// 位置同步的轻量回执。
+message S2CGameAck {
+  GameCode code = 1;
+  string message = 2;
+  string request_id = 3;
+  uint32 version = 4;
+  int64 server_time_ms = 5;
+  double x = 6;
+  double z = 7;
+  double angle = 8;
+}
+
+// 镇志/账簿的分页响应。
+message S2CGameLogPage {
+  GameCode code = 1;
+  string message = 2;
+  string request_id = 3;
+  string kind = 4;
+  repeated string lines = 5;         // 最新在前
+  uint32 total = 6;
+  uint32 offset = 7;
+  uint32 next_offset = 8;            // 下一页的 offset；本页为空时等于 offset
+}

@@ -1,0 +1,15 @@
+{
+  "C2STest": 1,
+  "S2CTestRet": 2,
+  "S2CBroadcast": 3,
+  "C2SGameEnter": 4,
+  "C2SGameCommand": 5,
+  "C2SGameMove": 6,
+  "C2SGameClock": 7,
+  "C2SGameSync": 8,
+  "C2SGameLog": 9,
+  "S2CGameState": 10,
+  "S2CGameAck": 11,
+  "S2CGameLogPage": 12,
+  "_Version_": "20261222GameV1"
+}
