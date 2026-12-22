@@ -753,6 +753,60 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
+/* 入屋坐坐：镇上的特色屋子入口。 */
+.interior-list {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+.interior-list .spot-button {
+  border-left: 3px solid var(--accent);
+  background: rgba(255, 255, 255, 0.32);
+  font-weight: 700;
+}
+.interior-list .spot-button small {
+  opacity: 1;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+.interior-list .spot-button:hover small {
+  color: var(--ink);
+}
+#spot-enter {
+  display: block;
+  width: 100%;
+  margin: 0 0 13px;
+  padding: 11px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff8ea;
+  font: 700 14px/1.1 var(--ui);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(30, 30, 20, 0.14);
+}
+#spot-enter:hover {
+  filter: brightness(1.09);
+}
+#spot-enter[hidden] {
+  display: none;
+}
+
+/* 室内页盖住外景时，把镇页自己的所有浮层都收起来（室内页按钮在 #house-interior 里）。 */
+body[data-town].inside #scene,
+body[data-town].inside .atmosphere,
+body[data-town].inside #hotspots,
+body[data-town].inside .town-top,
+body[data-town].inside .town-brand,
+body[data-town].inside .town-panel,
+body[data-town].inside .town-tools,
+body[data-town].inside .town-foot,
+body[data-town].inside #spot-card,
+body[data-town].inside #loading {
+  display: none !important;
+}
+
 @media (max-width: 900px) {
   .town-top {
     padding: 12px 12px;

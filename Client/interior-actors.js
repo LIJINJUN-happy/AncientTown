@@ -121,6 +121,15 @@ export function workGesture(model, kind, time, seed = 0) {
       head.rotation.x += 0.1;
       break;
     }
+    case "story": {
+      const sweep = Math.sin(time * 1.9 + seed);
+      rightArm.rotation.x = -0.95 + sweep * 0.26;
+      rightArm.rotation.z = 0.24 + sweep * 0.2;
+      leftArm.rotation.x = -0.7;
+      leftArm.rotation.z = -0.14;
+      head.rotation.x += 0.05 + Math.sin(time * 2.4 + seed) * 0.04;
+      break;
+    }
     default:
       break;
   }
@@ -137,6 +146,7 @@ export function indoorActor({
   name,
   role,
   primary = false,
+  fixed = false,
   nodes,
   seed = 1,
   start = 0,
@@ -153,6 +163,7 @@ export function indoorActor({
     name,
     role,
     primary,
+    fixed,
     nodes,
     seed,
     speed,
@@ -161,7 +172,7 @@ export function indoorActor({
     targetIndex: start,
     moving: 0,
     stride: random() * TAU,
-    timer: primary ? Infinity : firstDelay + random() * 2.2,
+    timer: primary || fixed ? Infinity : firstDelay + random() * 2.2,
     direction: random() < 0.5 ? 1 : -1,
     activity: spawn.work ?? "idle",
     get x() {
@@ -175,7 +186,7 @@ export function indoorActor({
     },
     update(dt, time, talking = false) {
       const safeDt = Math.max(0, Math.min(0.1, dt));
-      if (primary) {
+      if (primary || fixed) {
         actor.state = "work";
         actor.activity = nodes[actor.index].work ?? "idle";
         model.rotation.y = turnToward(
@@ -185,7 +196,7 @@ export function indoorActor({
         );
         pose(model, seed, time, actor.stride, 0);
         workGesture(model, actor.activity, time, seed);
-        if (talking)
+        if (talking && actor.primary)
           model.children[0].rotation.x += Math.sin(time * 4.7) * 0.027;
         model.children[0].position.y += Math.sin(time * 1.5 + seed) * 0.003;
         return;

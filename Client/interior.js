@@ -914,10 +914,13 @@ function spherePart(parent, geometry, material, x, y, z, scale, segments = 1) {
 /**
  * 浏览器里的室内页面：独立的 canvas、镜头、灯光与 UI。
  * 缓存各间室内场景，切换时只换当前场景/Controls/人物标签，不刷新页面。
- * handlers: { onExit(), onShop(), onConsult()→提示文字 }
+ * handlers: { onExit(), onShop()→可选提示文字, onConsult()→提示文字 }
+ * registry 可传 { rooms, builders }；缺省用云溪的 INTERIORS / INTERIOR_BUILDERS。
  */
-export function createInteriorPage(handlers) {
+export function createInteriorPage(handlers, registry = {}) {
   if (typeof document === "undefined") return null;
+  const rooms = registry.rooms ?? INTERIORS;
+  const builders = registry.builders ?? INTERIOR_BUILDERS;
   const root = document.createElement("section");
   root.id = "house-interior";
   root.className = "house-interior";
@@ -1031,7 +1034,7 @@ export function createInteriorPage(handlers) {
 
   function getEntry(id) {
     if (entries.has(id)) return entries.get(id);
-    const builder = INTERIOR_BUILDERS[id];
+    const builder = builders[id];
     if (!builder) return null;
     const built = builder();
     const entry = {
@@ -1083,7 +1086,7 @@ export function createInteriorPage(handlers) {
 
   function openTalk() {
     if (!activeId) return;
-    const room = INTERIORS[activeId];
+    const room = rooms[activeId];
     kicker.textContent = `${room.name} · ${room.role}`;
     speaker.textContent = room.keeper;
     line.textContent = "“" + room.greeting + "”";
@@ -1095,7 +1098,7 @@ export function createInteriorPage(handlers) {
   }
 
   function enter(id, options = {}) {
-    if (!Object.hasOwn(INTERIORS, id)) return false;
+    if (!Object.hasOwn(rooms, id)) return false;
     ensureRenderer();
     const entry = getEntry(id);
     if (!entry) return false;
@@ -1103,7 +1106,7 @@ export function createInteriorPage(handlers) {
     activeId = id;
     root.hidden = false;
     document.body.classList.add("inside");
-    applyRoom(INTERIORS[id]);
+    applyRoom(rooms[id]);
     tagContainer.replaceChildren(...entry.tags.map((tag) => tag.element));
     entry.controls.target.set(0, 1.75, -0.3);
     entry.camera.position.set(8.2, 9.2, 13.4);
@@ -1148,8 +1151,12 @@ export function createInteriorPage(handlers) {
     else if (action === "talk") openTalk();
     else if (action === "close-talk") closeTalk();
     else if (action === "shop") {
-      closeTalk();
-      handlers.onShop?.();
+      const message = handlers.onShop?.();
+      if (typeof message === "string" && message) {
+        line.textContent = "“" + message + "”";
+      } else {
+        closeTalk();
+      }
     } else if (action === "consult") {
       const message = handlers.onConsult?.();
       if (message) line.textContent = "“" + message + "”";

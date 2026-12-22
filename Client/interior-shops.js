@@ -29,6 +29,7 @@ function signTexture(text, options = {}) {
     fontSize = 150,
     vertical = false,
     seal = false,
+    sealText = "云溪",
   } = options;
   return canvasTexture(width, height, (ctx) => {
     ctx.fillStyle = background;
@@ -59,7 +60,7 @@ function signTexture(text, options = {}) {
       ctx.fillRect(width - 118, height - 112, 60, 60);
       ctx.fillStyle = "#f7e4b8";
       ctx.font = `bold 32px ${FONT}`;
-      ctx.fillText("云溪", width - 88, height - 82);
+      ctx.fillText(sealText, width - 88, height - 82);
     }
   });
 }
@@ -263,6 +264,7 @@ function addSign(room, text, options = {}) {
     border = "#b58b50",
     fontSize = 150,
     seal = false,
+    sealText = "云溪",
   } = options;
   const map = signTexture(text, {
     background,
@@ -270,6 +272,7 @@ function addSign(room, text, options = {}) {
     border,
     fontSize,
     seal,
+    sealText,
   });
   const material = new T.MeshStandardMaterial({
     map,
@@ -1772,3 +1775,20 @@ export function buildGeneralStoreInterior() {
   const actors = [owner, helper];
   return { scene, camera, actors, update: makeActorsUpdate(actors) };
 }
+
+// 青岚、临江两镇的室内构造共用同一套材质、招牌、柜台与人物工厂。
+export {
+  addBox,
+  addHangingLamp,
+  addPlane,
+  addResident,
+  addShopCounter,
+  addSign,
+  addSphere,
+  canvasTexture,
+  makeActorsUpdate,
+  mat,
+  rugTexture,
+  signTexture,
+  themePalette,
+};

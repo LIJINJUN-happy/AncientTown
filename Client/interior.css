@@ -11,12 +11,26 @@ body.inside #arrival {
   display: none !important;
 }
 .house-interior {
+  --paper: linear-gradient(115deg, #fffaeb, #f9edcf);
+  --border: 1px solid #ab855677;
   position: fixed;
   inset: 0;
   z-index: 30;
   overflow: hidden;
   background: #e9dcc1;
   color: #273f39;
+  font-family: STKaiti, KaiTi, "Noto Serif SC", SimSun, serif;
+}
+/* 主游戏与青岚/临江镇页共享同一套室内 UI。两页基础样式不同，纸张表面在这里自给。 */
+.house-interior .paper {
+  background: var(--paper);
+  border: var(--border);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 3px #fff3da,
+    inset 0 0 0 4px #c2a16c77,
+    0 5px 16px #39291330;
+  pointer-events: auto;
 }
 .house-interior[hidden] {
   display: none !important;

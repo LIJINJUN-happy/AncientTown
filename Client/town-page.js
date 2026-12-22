@@ -6,6 +6,9 @@ import { linjiangActivities } from "./linjiang-life.js";
 import { qinglanActivities } from "./qinglan-life.js";
 import { traveller, resident, pose } from "./villagers.js";
 import { applyRoofTiles } from "./surfaces.js";
+import { createInteriorPage } from "./interior.js";
+import { interiorsForTown, TOWN_INTERIOR_BUILDERS } from "./town-interiors.js";
+import "./interior.css";
 
 const townId = document.body.dataset.town;
 const town = otherTownById[townId];
@@ -245,6 +248,42 @@ const markers = entries.map(({ spot, kind, i }) => {
   return { spot, marker: b, row: li, kind, height, state };
 });
 
+// ── 可进入的特色屋子（青岚三间、临江三间） ───────────────────────────────────
+const townInteriors = interiorsForTown(townId);
+const interiorBySpot = Object.fromEntries(
+  Object.values(townInteriors)
+    .filter((room) => room.spotId)
+    .map((room) => [room.spotId, room.id]),
+);
+const interiorPage = createInteriorPage(
+  {
+    onExit: () => interiorPage.exit(),
+    onShop: () => townInteriors[interiorPage.active]?.shopReply ?? "",
+    onConsult: () => townInteriors[interiorPage.active]?.workReply ?? "",
+  },
+  { rooms: townInteriors, builders: TOWN_INTERIOR_BUILDERS },
+);
+const interiorListHost = $("#interior-list");
+for (const room of Object.values(townInteriors)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "spot-button interior-button";
+  button.dataset.interior = room.id;
+  button.innerHTML = `<span>${room.name}</span><small>入屋 ›</small>`;
+  button.title = `${room.keeper} · ${room.badgeNote}`;
+  button.addEventListener("click", () => enterTownInterior(room.id));
+  interiorListHost.append(button);
+}
+function enterTownInterior(id) {
+  if (!interiorPage || !Object.hasOwn(townInteriors, id)) return false;
+  closeSpot();
+  focusGoal = null;
+  const opened = interiorPage.enter(id);
+  if (opened && document.activeElement instanceof HTMLElement)
+    document.activeElement.blur();
+  return opened;
+}
+
 function drawCard() {
   if (!activeSpot) return;
   const [who, line] = activeSpot.pages[page].split("｜");
@@ -256,6 +295,15 @@ function drawCard() {
   $("#page-count").textContent = `${page + 1} / ${activeSpot.pages.length}`;
   $("#prev-page").disabled = page === 0;
   $("#next-page").disabled = page === activeSpot.pages.length - 1;
+  const enterId = activeKind === "spot" ? interiorBySpot[activeSpot.id] : null;
+  const enterButton = $("#spot-enter");
+  enterButton.hidden = !enterId;
+  if (enterId) {
+    enterButton.textContent = `进入 · ${townInteriors[enterId].name}`;
+    enterButton.dataset.interior = enterId;
+  } else {
+    delete enterButton.dataset.interior;
+  }
 }
 function openSpot(id) {
   const hit =
@@ -287,6 +335,10 @@ function closeSpot() {
   }
 }
 $("#close-card").addEventListener("click", closeSpot);
+$("#spot-enter").addEventListener("click", () => {
+  const id = $("#spot-enter").dataset.interior;
+  if (id) enterTownInterior(id);
+});
 $("#prev-page").addEventListener("click", () => {
   if (!activeSpot || page === 0) return;
   page--;
@@ -298,6 +350,10 @@ $("#next-page").addEventListener("click", () => {
   drawCard();
 });
 addEventListener("keydown", (e) => {
+  if (interiorPage.active) {
+    if (interiorPage.keydown(e)) e.preventDefault();
+    return;
+  }
   if (!activeSpot) return;
   if (e.key === "Escape") return closeSpot();
   if (e.key === "ArrowLeft" && page > 0) {
@@ -357,6 +413,8 @@ function updateMarkers() {
 }
 
 function animate(now) {
+  requestAnimationFrame(animate);
+  if (interiorPage.active) return;
   const sec = now / 1000;
   controls.update();
   if (focusGoal) {
@@ -379,7 +437,6 @@ function animate(now) {
   updateMarkers();
   if (!document.body.classList.contains("ready"))
     requestAnimationFrame(() => document.body.classList.add("ready"));
-  requestAnimationFrame(animate);
 }
 requestAnimationFrame(animate);
 
@@ -388,3 +445,8 @@ addEventListener("resize", () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
+
+// 验收直达：qinglan.html?interior=qinglanInn、linjiang.html?interior=tingchao 等。
+const requestedInterior = params.get("interior");
+if (requestedInterior && Object.hasOwn(townInteriors, requestedInterior))
+  enterTownInterior(requestedInterior);
