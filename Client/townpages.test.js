@@ -30,29 +30,40 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
     assert.equal(town.file, town.id + ".html");
     assert.ok(town.spots.length >= 4);
     assert.ok(town.weather.length === 2);
-    const ids = town.spots.map((s) => s.id);
+    const ids = [...town.spots, ...(town.npcs || [])].map((s) => s.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const spot of town.spots) {
       assert.ok(Number.isFinite(spot.x) && Number.isFinite(spot.z), spot.id);
       assert.ok(spot.pages.length >= 3, spot.id);
       for (const p of spot.pages) assert.ok(p.includes("｜"), spot.id);
     }
+    assert.ok(
+      (town.npcs || []).length >= 6,
+      town.id + " should have townsfolk",
+    );
+    for (const npc of town.npcs) {
+      assert.ok(Number.isFinite(npc.x) && Number.isFinite(npc.z), npc.id);
+      assert.ok(npc.pages.length >= 2, npc.id);
+      for (const p of npc.pages) assert.ok(p.includes("｜"), npc.id);
+    }
   }
+  assert.equal(otherTowns[0].spots.length, 5);
+  assert.equal(otherTowns[1].spots.length, 8);
 
   const qinglan = new Scene();
   qinglanLandscape(qinglan);
   const q = qinglan.children.map((o) => o.userData.style).filter(Boolean);
-  assert.equal(q.filter((s) => s === "qinglan-mountain").length, 12);
+  assert.equal(q.filter((s) => s === "qinglan-mountain").length, 18);
   assert.equal(q.filter((s) => s === "linjiang-water").length, 0);
   checkScene(qinglan);
 
   const linjiang = new Scene();
   linjiangLandscape(linjiang);
   const l = linjiang.children.map((o) => o.userData.style).filter(Boolean);
-  assert.equal(l.filter((s) => s === "linjiang-water").length, 9);
+  assert.equal(l.filter((s) => s === "linjiang-water").length, 17);
   assert.equal(l.filter((s) => s === "linjiang-tower").length, 1);
-  assert.equal(l.filter((s) => s === "linjiang-pavilion").length, 1);
+  assert.equal(l.filter((s) => s === "linjiang-pavilion").length, 2);
   assert.equal(l.filter((s) => s === "qinglan-mountain").length, 0);
   checkScene(linjiang);
-  assert.ok(linjiangLake.rx > 0 && linjiangLake.rz > 0);
+  assert.ok(linjiangLake.rx > 18.5 && linjiangLake.rz > 11.5);
 });

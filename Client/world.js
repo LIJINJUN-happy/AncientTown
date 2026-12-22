@@ -9,6 +9,7 @@ import { resident, walk, detailLevel, newcomers, pose } from "./villagers.js";
 import { sites } from "./town.js";
 import { walking, portraits } from "./walking.js";
 import { revival } from "./revival.js";
+import { buildUpgrades, levelName } from "./upgrades.js";
 import { finished } from "./journey.js";
 import { crossings, explorePlaces } from "./worldmap.js";
 export function world(select, time, follow, app) {
@@ -185,6 +186,11 @@ export function world(select, time, follow, app) {
     faces[6] = portraits(renderer, [walker.player], 0)[0];
   }
   const develop = revival(scene, town, app.hero);
+  const upgrade = buildUpgrades(scene, {
+    spotX: (i) => spots[i][0],
+    spotZ: (i) => spots[i][2],
+    levels: app.levels,
+  });
   const move = navigation(
     camera,
     controls,
@@ -238,6 +244,18 @@ export function world(select, time, follow, app) {
     root.append(b);
     return b;
   });
+  const shownLevels = [];
+  function refreshLevelLabels() {
+    const levels = app.levels?.() || [];
+    for (let i = 0; i < sites.length; i++) {
+      const lv = levels[i] || 1;
+      if (shownLevels[i] === lv) continue;
+      shownLevels[i] = lv;
+      labels[i].textContent = `${sites[i]} · ${levelName(i, lv)}`;
+      labels[i].dataset.level = String(lv);
+    }
+  }
+  refreshLevelLabels();
   let marketTime = null;
   let t = 0,
     last = performance.now();
@@ -256,6 +274,8 @@ export function world(select, time, follow, app) {
     );
     walker.update(now / 1000);
     develop(t);
+    upgrade(app.levels?.());
+    refreshLevelLabels();
     sun.target.position.set(controls.target.x, 0, controls.target.z);
     sun.position.set(-16, 26, 11).add(sun.target.position);
     sun.intensity = 0.18 + light * 2;

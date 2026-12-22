@@ -2,7 +2,7 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { otherTowns, otherTownById, withSlot } from "./othertowns.js";
 import { qinglanLandscape, linjiangLandscape } from "./townpages.js";
-import { traveller, pose } from "./villagers.js";
+import { traveller, resident, pose } from "./villagers.js";
 import { applyRoofTiles } from "./surfaces.js";
 
 const townId = document.body.dataset.town;
@@ -53,12 +53,12 @@ sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.bias = -0.00025;
 sun.shadow.normalBias = 0.035;
 Object.assign(sun.shadow.camera, {
-  left: -45,
-  right: 45,
-  top: 45,
-  bottom: -45,
+  left: -58,
+  right: 58,
+  top: 58,
+  bottom: -58,
   near: 0.5,
-  far: 200,
+  far: 230,
 });
 scene.add(hemi, sun, sun.target);
 
@@ -103,12 +103,12 @@ const looks = {
       bg: 0x16283a,
       near: 26,
       far: 118,
-      sunColor: 0xffb56f,
-      sunIntensity: 0.58,
-      sky: 0x6b8ca9,
+      sunColor: 0xffc081,
+      sunIntensity: 0.72,
+      sky: 0x7697b3,
       ground: 0x1b2832,
-      hemiIntensity: 0.66,
-      exposure: 0.92,
+      hemiIntensity: 0.8,
+      exposure: 0.98,
     },
   },
 };
@@ -182,20 +182,39 @@ try {
   hero = null;
 }
 
+// 镇上的人：每人有名字、站位与几句可听的话；与风物路牌共用卡片。
+const npcs = (town.npcs || []).map((npc, i) => {
+  const model = resident(npc.kind ?? i + 1);
+  model.name = npc.name;
+  model.position.set(npc.x, 0.022, npc.z);
+  model.rotation.y = npc.angle ?? 0;
+  scene.add(model);
+  return { npc, model, phase: i };
+});
+
 // ── 风物路牌、导览清单与卡片 ────────────────────────────────────────────────────
 const hotspotHost = $("#hotspots");
 const listHost = $("#spot-list");
+const npcListHost = $("#npc-list");
 const card = $("#spot-card");
 let activeSpot = null,
+  activeKind = "spot",
   page = 0,
   focusGoal = null;
 
-const markers = town.spots.map((spot, i) => {
+const entries = [
+  ...town.spots.map((spot, i) => ({ spot, kind: "spot", i })),
+  ...(town.npcs || []).map((spot, i) => ({ spot, kind: "npc", i })),
+];
+const markers = entries.map(({ spot, kind, i }) => {
   const b = document.createElement("button");
   b.type = "button";
-  b.className = "hotspot";
+  b.className = kind === "npc" ? "hotspot npc" : "hotspot";
   b.dataset.spot = spot.id;
-  b.textContent = spot.name;
+  // 人物在场景里只露一个单字铜印，悬停/聚焦才展开全名；完整名字在左侧「镇上的人」。
+  b.textContent =
+    kind === "npc" ? spot.name.split("·").pop().slice(-1) : spot.name;
+  if (kind === "npc") b.dataset.label = spot.name;
   b.setAttribute("aria-label", "查看" + spot.name);
   b.addEventListener("click", () => openSpot(spot.id));
   hotspotHost.append(b);
@@ -206,14 +225,18 @@ const markers = town.spots.map((spot, i) => {
   li.dataset.spot = spot.id;
   li.innerHTML = `<span>${spot.name}</span><small>${String(i + 1).padStart(2, "0")}</small>`;
   li.addEventListener("click", () => openSpot(spot.id));
-  listHost.append(li);
-  return { spot, marker: b, row: li };
+  (kind === "npc" ? npcListHost : listHost).append(li);
+  // 人物的小铜印贴在人物头顶附近，给它一个独立高度，别压住屋檐上的风物路牌。
+  const height =
+    kind === "npc" ? Math.max(0.55, spot.height - 0.9) : spot.height;
+  return { spot, marker: b, row: li, kind, height };
 });
 
 function drawCard() {
   if (!activeSpot) return;
   const [who, line] = activeSpot.pages[page].split("｜");
-  $("#spot-kicker").textContent = town.name + " · 风物志";
+  $("#spot-kicker").textContent =
+    town.name + (activeKind === "npc" ? " · 镇上的人" : " · 风物志");
   $("#spot-title").textContent = activeSpot.name;
   $("#spot-speaker").textContent = who || "";
   $("#spot-text").textContent = line || "";
@@ -222,9 +245,12 @@ function drawCard() {
   $("#next-page").disabled = page === activeSpot.pages.length - 1;
 }
 function openSpot(id) {
-  const hit = town.spots.find((s) => s.id === id);
+  const hit =
+    town.spots.find((s) => s.id === id) ||
+    (town.npcs || []).find((s) => s.id === id);
   if (!hit) return;
   activeSpot = hit;
+  activeKind = (town.npcs || []).some((s) => s.id === id) ? "npc" : "spot";
   page = 0;
   card.hidden = false;
   drawCard();
@@ -294,8 +320,8 @@ function clampTarget() {
   t.z = nz;
 }
 function updateMarkers() {
-  for (const { spot, marker } of markers) {
-    projected.set(spot.x, spot.height, spot.z).project(camera);
+  for (const { spot, marker, height } of markers) {
+    projected.set(spot.x, height, spot.z).project(camera);
     const x = (projected.x * 0.5 + 0.5) * innerWidth,
       y = (-projected.y * 0.5 + 0.5) * innerHeight;
     const on =
@@ -312,6 +338,7 @@ function updateMarkers() {
 }
 
 function animate(now) {
+  const sec = now / 1000;
   controls.update();
   if (focusGoal) {
     delta.copy(focusGoal).sub(controls.target).multiplyScalar(0.09);
@@ -324,7 +351,10 @@ function animate(now) {
     controls.update();
   }
   clampTarget();
-  if (hero) pose(hero, 6, now / 1000);
+  if (hero) pose(hero, 6, sec);
+  for (const { model, phase } of npcs) pose(model, phase, sec);
+  const wheel = scene.userData.qlWheel;
+  if (wheel) wheel.rotation.z = sec * 0.42;
   renderer.render(scene, camera);
   updateMarkers();
   if (!document.body.classList.contains("ready"))

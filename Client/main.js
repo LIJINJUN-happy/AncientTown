@@ -7,6 +7,7 @@ import { growth } from "./journey.js";
 import { places } from "./story.js";
 import { exploreGroups, explorePlaces } from "./worldmap.js";
 import { otherTowns, withSlot } from "./othertowns.js";
+import { levelName } from "./upgrades.js";
 import {
   start,
   restore,
@@ -281,7 +282,7 @@ function renderPanel() {
     const effect = d
       ? "每次多得 " + d.bonus + " " + units[Object.keys(d.gain)[0]]
       : effects[idx];
-    content = `${intro}${s.stage && where === idx ? btn("deliver", "交付 " + n + " " + units[k] + " · " + title, "ScrollText", "primary") : ""}<h3>当前 ${s.levels[idx]} 级</h3>${s.levels[idx] < 4 ? `<p>升一级，${effect}。</p>${btn("build", `修缮 · ${bill.cash} 文钱、${bill.wood} 木材`, "Landmark", "primary")}` : "已修至最高级"}${btn("town", "查看其他地点", "", "row")}`;
+    content = `${intro}${s.stage && where === idx ? btn("deliver", "交付 " + n + " " + units[k] + " · " + title, "ScrollText", "primary") : ""}<h3>当前 ${s.levels[idx]} 级 · ${levelName(idx, s.levels[idx])}</h3>${s.levels[idx] < 4 ? `<p>升一级，${effect}。</p>${btn("build", `修缮 · ${bill.cash} 文钱、${bill.wood} 木材`, "Landmark", "primary")}` : "已修至最高级"}${btn("town", "查看其他地点", "", "row")}`;
   }
   if (tab === "job") {
     heading = "乡里委托";
@@ -418,6 +419,7 @@ const view = world((i) => show("site", i), tick, visit, {
   status: book.status,
   notify,
   approach: (id) => book.approach(id),
+  levels: () => s.levels,
 });
 q("#arrival").remove();
 window.addEventListener("pagehide", save);

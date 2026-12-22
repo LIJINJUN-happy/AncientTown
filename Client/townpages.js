@@ -12,7 +12,36 @@ import {
 // 邻镇是独立页面：这里只搭各自的场景，不再与云溪共用一张可走地图。
 // 两页的坐标各自在自己的世界里（青岚以西、临江以东），只被 town-page.js 的镜头使用。
 
-export const linjiangLake = { x: 98, z: 36, rx: 18.5, rz: 11.5 };
+export const linjiangLake = { x: 98, z: 36, rx: 20, rz: 12.2 };
+
+function waterWheel(scene, x, y, z, r = 1.35) {
+  const wood = new T.MeshStandardMaterial({ color: 0x724c34, roughness: 0.9 });
+  const dark = new T.MeshStandardMaterial({ color: 0x543824, roughness: 0.92 });
+  const wheel = new T.Group();
+  wheel.position.set(x, y, z);
+  const rim = new T.Mesh(new T.TorusGeometry(r, 0.1, 8, 30), wood);
+  wheel.add(rim);
+  const rimInner = new T.Mesh(new T.TorusGeometry(r * 0.5, 0.055, 7, 24), dark);
+  wheel.add(rimInner);
+  const hub = new T.Mesh(new T.CylinderGeometry(0.19, 0.19, 0.42, 12), dark);
+  hub.rotation.x = Math.PI / 2;
+  wheel.add(hub);
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const spoke = new T.Mesh(new T.BoxGeometry(r * 1.95, 0.075, 0.085), wood);
+    spoke.rotation.z = a;
+    wheel.add(spoke);
+    const paddle = new T.Mesh(new T.BoxGeometry(0.33, 0.16, 0.34), dark);
+    paddle.position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
+    paddle.rotation.z = a + Math.PI / 2;
+    wheel.add(paddle);
+  }
+  wheel.traverse((m) => {
+    m.castShadow = m.receiveShadow = true;
+  });
+  scene.add(wheel);
+  return wheel;
+}
 
 function waterBand(scene, xMin, xMax) {
   box("#bcb19b", (xMin + xMax) / 2, 0.035, 0.46, xMax - xMin, 0.075, 0.56);
@@ -127,6 +156,58 @@ function buildLinjiangLake(scene) {
   cone("#4d5553", -0.22, 0.48, 0, 0.72, 0.36, 0.56);
   box("#5e3d2a", 1.45, 0.62, 0.1, 0.05, 1.45, 0.05, -0.25);
   flush(scene, lake.x - 2.4, 0.01, lake.z + 1.2).rotation.y = -0.35;
+
+  // 落星岛的树、亭、石灯与通往岛上的木栈，让湖面不再只是一块空水。
+  const isle = { x: 100, z: 35.8, rx: 3.05, rz: 2.35 };
+  const islandShore = new T.Mesh(
+    new T.RingGeometry(0.92, 1.1, 48),
+    new T.MeshStandardMaterial({ color: 0xd6c59d, roughness: 1 }),
+  );
+  islandShore.rotation.x = -Math.PI / 2;
+  islandShore.position.set(isle.x, 0.034, isle.z);
+  islandShore.scale.set(isle.rx * 1.06, isle.rz * 1.06, 1);
+  scene.add(islandShore);
+  const islandLand = new T.Mesh(
+    new T.CircleGeometry(1, 48),
+    new T.MeshStandardMaterial({ color: 0x89a374, roughness: 0.9 }),
+  );
+  islandLand.rotation.x = -Math.PI / 2;
+  islandLand.position.set(isle.x, 0.041, isle.z);
+  islandLand.scale.set(isle.rx, isle.rz, 1);
+  islandLand.receiveShadow = true;
+  scene.add(islandLand);
+  waterPavilion(scene, isle.x, isle.z);
+  pine(scene, 97.85, 35.95, 2.1);
+  pine(scene, 102.25, 35.75, 1.8);
+  box("#9b9583", 100.0, 0.32, 33.78, 0.42, 0.5, 0.42);
+  box("#b7ac93", 100.0, 0.68, 33.78, 0.25, 0.3, 0.25);
+  lantern(100.0, 0.98, 33.78);
+  box("#d8c397", 101.9, 0.42, 37.3, 0.85, 0.18, 0.48);
+  box("#618a74", 101.9, 0.54, 37.3, 0.66, 0.1, 0.34);
+  for (let i = 0; i < 8; i++) {
+    const t = (i + 0.5) / 8,
+      x = 94.6 + (100.25 - 94.6) * t + Math.sin(t * Math.PI) * 0.85,
+      z = 24.07 + (33.5 - 24.07) * t;
+    box(
+      i % 2 ? "#9b6c43" : "#8a603b",
+      x,
+      0.072 + Math.sin(t * Math.PI) * 0.07,
+      z,
+      1.05,
+      0.1,
+      1.28,
+      -0.24 * Math.cos(t * Math.PI),
+    );
+    if (i % 2 === 0) {
+      for (const s of [-1, 1])
+        box("#593b29", x + s * 0.52, 0.37, z, 0.055, 0.68, 0.055);
+      if (i % 4 === 0) {
+        lantern(x - 0.55, 0.79, z);
+        lantern(x + 0.55, 0.79, z);
+      }
+    }
+  }
+  flush(scene);
 }
 
 // ── 青岚镇：石木山居、望楼、晒秋与苍梧山 ─────────────────────────────────────
@@ -176,6 +257,15 @@ const qlPines = [
   [-115, 14, 5.1],
   [-84, -44, 5.1],
   [-66, -42, 4.9],
+  [-46.6, -27.4, 5.2],
+  [-41.0, -23.8, 4.9],
+  [-38.0, -18.3, 4.8],
+  [-36.5, -11.0, 4.7],
+  [-43.8, -2.6, 4.8],
+  [-53.6, -4.6, 4.9],
+  [-64.5, -4.9, 5.0],
+  [-66.4, -27.4, 5.1],
+  [-65.6, -11.2, 4.7],
 ];
 
 export function qinglanLandscape(scene) {
@@ -183,13 +273,15 @@ export function qinglanLandscape(scene) {
   waterBand(scene, -161, -11);
   flush(scene);
 
-  road(scene, -107, -16, -64.5, -16, 2.2);
+  road(scene, -107, -16, -48.0, -16, 2.2);
   road(scene, -86, -34.6, -86, -4.6, 2.2);
   road(scene, -86, -34.8, -86, -37.2, 1.8);
   road(scene, -86, -37.2, -99.4, -37.2, 1.6);
   road(scene, -86, -8.2, -82.1, -8.2, 1.2);
   road(scene, -82.1, -8.2, -82.1, -0.15, 1.3);
   road(scene, -86, -4.6, -86, -0.15, 1.2);
+  road(scene, -56, -16, -56, -7.3, 1.7);
+  road(scene, -56, -7.3, -49.4, -7.3, 1.5);
   flush(scene);
 
   const houses = [
@@ -205,6 +297,12 @@ export function qinglanLandscape(scene) {
     [-78.6, -27.4, 3.4, 2.0, 1, -0.03],
     [-93.3, -34.3, 3.2, 2.0, 1, 0],
     [-78.8, -34.3, 3.2, 2.0, 2, 0],
+    [-59.4, -20.2, 3.4, 2.0, 1, 0.03],
+    [-52.0, -20.0, 3.4, 2.0, 2, -0.02],
+    [-59.2, -11.9, 3.2, 2.0, 1, -0.03],
+    [-52.3, -12.0, 3.2, 2.0, 1, 0.04],
+    [-59.4, -8.0, 2.8, 1.8, 1, 0.02],
+    [-49.4, -9.2, 3.6, 2.1, 1, 0.03], // 青岚水磨
   ];
   for (const [x, z, w, d, floors, angle, watch] of houses)
     mountainHouse(scene, x, z, w, d, floors, angle || 0, {
@@ -263,11 +361,46 @@ export function qinglanLandscape(scene) {
     box("#c2663c", x - 0.28, 0.59, z, 0.24, 0.26, 0.26);
   }
   flush(scene);
+  // 青岚水磨：从溪边引一脉细水，推动磨坊外的大木轮。
+  box("#6f5642", -46.2, 0.018, -3.9, 0.78, 0.055, 9.0);
+  for (let i = 0; i < 8; i++) {
+    const z = -7.8 + i * 1.05;
+    box("#6b9d8e", -46.2, 0.048, z, 0.56, 0.024, 0.95);
+    box("#dcd3b8", -46.62, 0.075, z, 0.09, 0.075, 0.95);
+    box("#dcd3b8", -45.78, 0.075, z, 0.09, 0.075, 0.95);
+  }
+  box("#918b7c", -46.2, 0.055, -8.55, 1.28, 0.1, 0.82);
+  box("#9c7650", -50.4, 0.78, -4.8, 0.08, 1.5, 0.08);
+  box("#d6c091", -49.95, 1.38, -4.8, 0.8, 0.28, 0.055);
+  box("#9f4930", -49.95, 1.38, -4.83, 0.58, 0.055, 0.022);
+  flush(scene);
+  const qlWheel = waterWheel(scene, -46.2, 1.54, -8.55, 1.35);
+  scene.userData.qlWheel = qlWheel;
+
+  // 水磨东侧的一小片坡地梯田，扩大镇外可看的田园范围。
+  for (let k = 0; k < 3; k++) {
+    const z = -10.9 + k * 1.58,
+      y = 0.015 + k * 0.16;
+    box("#8d7e62", -39.4, y, z, 6.5, 0.16, 1.64);
+    box("#7f8f67", -39.4, y + 0.1, z - 0.56, 6.25, 0.05, 0.5);
+    for (let i = 0; i < 7; i++)
+      cone(
+        k % 2 ? "#d4b55f" : "#87aa6a",
+        -42.38 + i * 0.95,
+        y + 0.29,
+        z + 0.38,
+        0.16,
+        0.46,
+        0.035,
+      );
+  }
+  flush(scene);
   for (const [x, z, r, h] of qlPeaks) peak(scene, x, z, r, h);
   flush(scene);
   for (const [x, z, h] of qlPines) pine(scene, x, z, h);
   flush(scene);
   styledArch(scene, { x: -66.8, z: -16, span: 5.4, style: "mountain" });
+  styledArch(scene, { x: -48.9, z: -16, span: 4.8, style: "mountain" });
   styledArch(scene, { x: -86, z: -36.1, span: 4.2, style: "mountain" });
 }
 
@@ -322,6 +455,14 @@ const ljPines = [
   [115, -3, 5.1],
   [61, -9, 5],
   [120, -9, 4.8],
+  [49.4, 13.2, 4.8],
+  [49.4, 20.5, 4.9],
+  [66.7, 10.2, 4.8],
+  [66.9, 22.2, 4.8],
+  [117.1, 24.4, 5.0],
+  [130.2, 12.5, 5.0],
+  [130.0, 22.5, 5.0],
+  [121.1, 24.2, 4.8],
 ];
 
 export function linjiangLandscape(scene) {
@@ -329,11 +470,13 @@ export function linjiangLandscape(scene) {
   waterBand(scene, 17, 167);
   flush(scene);
 
-  road(scene, 68.4, 16, 113, 16, 2.2);
+  road(scene, 48, 16, 128, 16, 2.2);
   road(scene, 86, 8.6, 86, 24.8, 2.0);
   road(scene, 82.1, 8.35, 82.1, 16, 1.7);
   road(scene, 101, 8.35, 101, 16, 1.7);
   road(scene, 86, 24.8, 84.4, 26.1, 1.4);
+  road(scene, 59, 16, 59, 25.2, 1.6);
+  road(scene, 121, 16, 121, 25, 1.6);
   flush(scene);
 
   const houses = [
@@ -347,6 +490,15 @@ export function linjiangLandscape(scene) {
     [95.8, 21.0, 4.0, 2.6, 2, 0, true], // 听潮楼
     [102.4, 22.0, 3.1, 2.0, 1, 0.03],
     [105.9, 19.9, 3.4, 2.0, 1, 0.02],
+    // 西边的临江渔市与东边的湖东里：把街市向外再拉长两段。
+    [53.8, 13.1, 3.4, 2.0, 1, 0.02],
+    [60.8, 13.2, 3.6, 2.0, 2, -0.02],
+    [54.8, 20.1, 3.2, 2.0, 1, 0.03],
+    [61.5, 20.1, 3.1, 2.0, 1, -0.03],
+    [118.6, 13.1, 3.6, 2.0, 2, -0.02],
+    [125.3, 13.2, 3.4, 2.0, 1, 0.03],
+    [118.9, 20.1, 3.2, 2.0, 1, 0.03],
+    [125.5, 20.0, 3.4, 2.0, 1, -0.03],
   ];
   const accents = ["#2e6a70", "#b44732", "#3c5878", "#ae7e3d"];
   houses.forEach(([x, z, w, d, floors, angle, tower], i) => {
@@ -365,6 +517,33 @@ export function linjiangLandscape(scene) {
     lantern(x, 1.82, 25.4);
   }
   flush(scene);
+  // 临江渔市、湖东里的沿街摊棚与晒鱼架。
+  for (const [x, z, color] of [
+    [55.6, 18.15, "#2e6a70"],
+    [63.4, 18.15, "#b44732"],
+    [117.2, 18.15, "#ae7e3d"],
+    [123.8, 18.15, "#2e6a70"],
+  ]) {
+    for (const s of [-1, 1])
+      box("#5d3d2a", x + s * 0.78, 0.85, z, 0.065, 1.7, 0.065);
+    box(color, x, 1.68, z, 1.9, 0.08, 0.86);
+    box("#f1d79d", x, 1.73, z, 1.5, 0.025, 0.16);
+    box("#755038", x, 0.53, z, 1.45, 0.11, 0.5);
+    box("#5d3d2a", x - 0.55, 0.28, z, 0.07, 0.5, 0.07);
+    box("#5d3d2a", x + 0.55, 0.28, z, 0.07, 0.5, 0.07);
+    for (let i = 0; i < 3; i++)
+      box(
+        i % 2 ? "#c9d6cf" : "#dfd3ac",
+        x - 0.4 + i * 0.36,
+        0.63,
+        z,
+        0.23,
+        0.14,
+        0.3,
+      );
+    lantern(x + 0.78, 1.58, z);
+  }
+  flush(scene);
   for (const [x, z, color] of [
     [72.5, 15.0, "#a2412d"],
     [99.5, 16.9, "#2f6b6e"],
@@ -379,4 +558,5 @@ export function linjiangLandscape(scene) {
   for (const [x, z, h] of ljPines) pine(scene, x, z, h);
   flush(scene);
   styledArch(scene, { x: 69.8, z: 16, span: 5.4, style: "water" });
+  styledArch(scene, { x: 128.2, z: 16, span: 5.2, style: "water" });
 }

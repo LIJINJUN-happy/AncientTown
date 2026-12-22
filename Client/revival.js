@@ -129,8 +129,11 @@ export function revival(scene, land, p) {
   return (t) => {
     land.bridge.visible = finished(p, "repair");
     fence.visible = !land.bridge.visible;
-    channels.visible = land.crops.visible = finished(p, "water");
-    mud.visible = !land.crops.visible;
+    // 稻香田的四档样貌由 upgrades.js 按 town.levels[0] 绘制。旧秧田与湿地遮罩
+    // 改为隐藏，水渠仍是“修渠疏水”主线给这片田留下的可见成果。
+    channels.visible = finished(p, "water");
+    land.crops.visible = false;
+    mud.visible = false;
     market.visible = banner.visible = land.stalls.visible = finished(p, "open");
     charity.visible = market.visible && p.route === "kitchen";
     trade.visible = market.visible && p.route === "trade";
