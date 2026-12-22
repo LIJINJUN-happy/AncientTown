@@ -269,6 +269,28 @@ function sculptHead(g, kind, skin, accent) {
   for (const s of sides)
     g.oval("#995038", s * 0.017, -0.104, 0.229, 0.006, 0.0028, 0.004);
   g.oval(woman ? "#cb544d" : "#b3604a", 0, -0.152, 0.21, 0.038, 0.011, 0.007);
+  // Fine facial planes keep the smaller face readable at close range.
+  g.stroke(
+    "#e7a48a",
+    [
+      [-0.008, -0.115, 0.229],
+      [0.008, -0.124, 0.23],
+      [0.026, -0.12, 0.225],
+    ],
+    [0.002, 0.003, 0.0001],
+  );
+  g.stroke(
+    "#a45c4e",
+    [
+      [-0.105, -0.182, 0.159],
+      [-0.058, -0.203, 0.174],
+      [0, -0.208, 0.18],
+      [0.058, -0.203, 0.174],
+      [0.105, -0.182, 0.159],
+    ],
+    [0.001, 0.0025, 0.003, 0.0025, 0.001],
+    0.7,
+  );
   g.stroke(
     woman ? "#9b342e" : "#743e32",
     [
@@ -816,6 +838,9 @@ function makeTemplate(kind, distant, player = false, look = null) {
     : sculptHead(g, kind, skin, belt);
   const face = g.finish("head", 0, 1.518, 0);
   face.add(eyes);
+  // Keep the face delicate against the larger costume silhouette.
+  face.scale.setScalar(player ? 0.94 : 0.9);
+  face.position.y += player ? 0.04 : 0.055;
   m.add(face);
   const bottom = long ? 0.176 : 0.451;
   g.shape(
