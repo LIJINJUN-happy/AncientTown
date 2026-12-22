@@ -23,6 +23,7 @@ import { boatPose } from "./river-boats.js";
 import { rainAgeHours, rainAt } from "./rain-schedule.js";
 import { rainWeather } from "./rain-weather.js";
 import { rainPuddles } from "./rain-puddles.js";
+import { createSnowmen } from "./snowmen.js";
 import { createUmbrellas, selectUmbrellaModels } from "./umbrella.js";
 export function world(select, time, follow, app) {
   const root = document.querySelector("#world"),
@@ -214,6 +215,7 @@ export function world(select, time, follow, app) {
   const nightShift = nightWatch(scene, walker.pass, Math.random, routing);
   const rainView = rainWeather(scene);
   const puddles = rainPuddles(scene, walker.pass);
+  const snowmen = createSnowmen(scene);
   const rainOverride = (() => {
     if (typeof location === "undefined") return null;
     const r = new URLSearchParams(location.search).get("rain");
@@ -420,6 +422,7 @@ export function world(select, time, follow, app) {
       quality,
     );
     puddles.update(rainState, rainAge);
+    snowmen.update(look);
     animals.update(dt, ambientTime, look, camera, app.hero, hour.clock);
     nocturnal.update(dt, hour.clock, look, ambientTime, camera, rainState);
     village.update(dt, ambientTime, hour.clock);
