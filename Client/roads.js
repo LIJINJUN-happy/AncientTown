@@ -1,4 +1,11 @@
-import { limits, crossings, extraBlocks, inWater } from "./worldmap.js";
+import {
+  limits,
+  crossings,
+  extraBlocks,
+  inWater,
+  WOOD_BRIDGE_ARCH,
+  woodBridgeDeckY,
+} from "./worldmap.js";
 import { finished, reach } from "./journey.js";
 
 const { west, east, north, south } = limits;
@@ -12,9 +19,11 @@ export function ground(x, z) {
   if (
     z > 0.5 &&
     z < 7.5 &&
-    crossings.some((u) => Math.abs(Math.abs(x) - u) < 0.85)
+    crossings.some(
+      (u) => Math.abs(Math.abs(x) - u) < WOOD_BRIDGE_ARCH.halfWidth,
+    )
   )
-    return 0.28;
+    return woodBridgeDeckY(z);
   if (z >= 4.7 && z < 7.31 && x > 3.86 && x < 6.68) return 0.16;
   if (z >= 5.32 && z < 8.25 && x > -31.5 && x < -26.4) return 0.22;
   return 0.022;

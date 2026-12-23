@@ -7,8 +7,24 @@ import { YUNXI_EXTERIOR } from "./yunxi-expansion.js";
 
 export const limits = { west: -62, east: 62, north: -58, south: 72 };
 
-// 云溪镇原有的四座跨河木桥：central |x|<0.7（归雁桥）与 |x|=13、26 的木桥。
+// 云溪镇原有的四座跨河木桥：central |x|<0.7（归雁桥）与 |x|=13、26 的四座木拱桥。
+// 木拱桥沿 z 轴跨度 7，桥面是一条抛物线，桥下留出游船通过的高度。
 export const crossings = [13, 26];
+
+export const WOOD_BRIDGE_ARCH = Object.freeze({
+  centerZ: 4,
+  halfSpan: 3.5,
+  endY: 0.28,
+  rise: 1.15,
+  halfWidth: 0.85,
+  deckThickness: 0.14,
+});
+
+export function woodBridgeDeckY(z) {
+  const t = (z - WOOD_BRIDGE_ARCH.centerZ) / WOOD_BRIDGE_ARCH.halfSpan;
+  if (t * t >= 1) return WOOD_BRIDGE_ARCH.endY;
+  return WOOD_BRIDGE_ARCH.endY + WOOD_BRIDGE_ARCH.rise * (1 - t * t);
+}
 
 // 云溪这张地图上没有湖面；保留通用字段，烤图脚本仍会写一棵空的 waters 数组。
 // 邻镇的落星湖在临江镇自己的场景里，不再参与云溪镇的服务端移动碰撞。

@@ -1,7 +1,7 @@
 import { districts } from "./districts.js";
 import { outskirts } from "./outskirts.js";
 import { hinterland } from "./hinterland.js";
-import { crossings } from "./worldmap.js";
+import { crossings, WOOD_BRIDGE_ARCH, woodBridgeDeckY } from "./worldmap.js";
 import {
   box,
   cone,
@@ -83,11 +83,67 @@ export function landscape(scene, levels) {
     }
     if (i === -6 || i === 5 || i === 12) span.push(flush(scene));
   }
+  // 四座跨河木桥从平板改成拱桥：桥板、桥帮与扶栏都沿 woodBridgeDeckY 起拱，
+  // 中段不再向水里打桩，游船可从桥洞下穿过。步行的 ground(x,z) 也读同一条弧线。
+  const bridgeSteps = 25;
+  const bridgeDepth = 7 / bridgeSteps;
   for (const x of crossings.flatMap((c) => [-c, c])) {
-    box("#875433", x, 0.16, 4, 1.6, 0.22, 7);
-    for (let s of [-1, 1])
-      for (let z = 1; z <= 7; z++)
-        box("#673a23", x + s * 0.67, 0, z, 0.14, 1.6, 0.14);
+    for (let i = 0; i < bridgeSteps; i++) {
+      const z = 0.5 + (i + 0.5) * bridgeDepth;
+      const top = woodBridgeDeckY(z);
+      box(
+        i % 2 ? "#9a6840" : "#8d5d38",
+        x,
+        top - WOOD_BRIDGE_ARCH.deckThickness / 2,
+        z,
+        1.72,
+        WOOD_BRIDGE_ARCH.deckThickness,
+        bridgeDepth + 0.012,
+      );
+      for (const s of [-1, 1]) {
+        box(
+          "#6a3d26",
+          x + s * 0.78,
+          top - 0.065,
+          z,
+          0.14,
+          0.21,
+          bridgeDepth + 0.012,
+        );
+        box(
+          "#a86c42",
+          x + s * 0.8,
+          top + 0.59,
+          z,
+          0.075,
+          0.075,
+          bridgeDepth + 0.012,
+        );
+        box(
+          "#7e4a2c",
+          x + s * 0.8,
+          top + 0.27,
+          z,
+          0.055,
+          0.055,
+          bridgeDepth + 0.012,
+        );
+      }
+    }
+    // 随桥面起伏的立柱和柱帽。
+    for (let i = 0; i <= 8; i++) {
+      const z = 0.85 + i * 0.7875;
+      const top = woodBridgeDeckY(z);
+      for (const s of [-1, 1]) {
+        box("#643720", x + s * 0.8, top + 0.34, z, 0.1, 0.7, 0.1);
+        box("#b98354", x + s * 0.8, top + 0.7, z, 0.14, 0.055, 0.14);
+      }
+    }
+    // 桥头的石砌桥墩只落在两岸，不挡桥洞。
+    for (const z of [0.5, 7.5]) {
+      box("#807768", x, 0.13, z, 1.9, 0.3, 0.42);
+      box("#a39782", x, 0.3, z, 1.98, 0.055, 0.48);
+    }
   }
   for (let i = 0; i < 12; i++)
     box("#ab7244", 4 + i * 0.23, 0.07, 6, 0.215, 0.15, 2.6);
