@@ -1025,12 +1025,13 @@ export function addYunxiAmbient(scene, options = {}) {
   const fish = addYunxiFish(scene);
   const pads = addLotusPads(scene);
   const wingMat = soft(0xd8ece9, 0.58);
-  const dragonflies = [0, 2, 4, 8].map((padIndex, i) =>
+  // 蜻蜓与青蛙各有自己的荷叶；青蛙落水点也留在自己荷叶旁，避免叠在同一片叶上。
+  const dragonflies = [0, 3, 4, 8].map((padIndex, i) =>
     addDragonfly(scene, pads[padIndex], i, wingMat),
   );
   const frogs = [
-    addFrog(scene, pads[2], { x: 6.32, z: 3.3, y: YUNXI_WATER }, 0),
-    addFrog(scene, pads[6], { x: -2.35, z: 4.25, y: YUNXI_WATER }, 1),
+    addFrog(scene, pads[2], { x: -9.55, z: 3.1, y: YUNXI_WATER }, 0),
+    addFrog(scene, pads[6], { x: -0.9, z: 4.2, y: YUNXI_WATER }, 1),
   ];
   const flowerClusters = [
     addFlowers(

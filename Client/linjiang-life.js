@@ -494,8 +494,9 @@ function addDucks(scene, updaters) {
         const dx = -f.rx * Math.sin(a) * speed;
         const dz = f.rz * Math.cos(a) * speed;
         g.position.set(x, 0.039 + Math.sin(t * 1.9 + phase) * 0.007, z);
+        // 鸭头朝本地 +Z：让长颈沿航线切线朝前，不再横着漂。
         g.rotation.y =
-          Math.atan2(-dz, dx) + (adult ? 0 : Math.sin(t + phase) * 0.14);
+          Math.atan2(dx, dz) + (adult ? 0 : Math.sin(t + phase) * 0.14);
         g.rotation.z = Math.sin(t * 1.4 + phase) * 0.035;
         wake.scale.x = 0.72 + Math.sin(t * 1.5 + phase) * 0.08;
       });

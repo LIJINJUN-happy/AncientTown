@@ -23,6 +23,13 @@ test("云溪河里有鱼影、荷上蜻蜓与跳水的青蛙，花间有蜂、�
   assert.equal(life.frogs.length, 2);
   assert.equal(life.bees.length, 24);
   assert.equal(life.snakes.length, 2);
+  const anchors = [...life.dragonflies, ...life.frogs].map((a) => a.pad);
+  assert.equal(new Set(anchors).size, 6, "蜻蜓与青蛙不共用停留的荷叶");
+  for (const frog of life.frogs)
+    assert.ok(
+      Math.hypot(frog.water.x - frog.pad.x, frog.water.z - frog.pad.z) < 3,
+      "青蛙落水点应紧邻自己的荷叶",
+    );
   assert.ok(life.dragonflies.some((d) => d.landed));
   assert.ok(life.dragonflies.some((d) => !d.landed));
   assert.deepEqual(

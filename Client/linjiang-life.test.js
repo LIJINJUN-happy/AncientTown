@@ -86,3 +86,28 @@ test("柳翁与老谭的鱼竿朝水面伸出，竿尖在浮子一侧而不是�
     assert.ok(tip.distanceTo(float.position) < 5, `${name} 鱼竿应伸向浮子`);
   }
 });
+
+test("临江鸭子朝航线前方游，不是横着漂移", () => {
+  const scene = new Scene();
+  linjiangLandscape(scene);
+  const life = linjiangActivities(scene, linjiang.npcs);
+  for (const time of [0, 4.2, 11.7]) {
+    life.update(time);
+    const before = life.ducks.map((duck) => ({
+      x: duck.group.position.x,
+      z: duck.group.position.z,
+      yaw: duck.group.rotation.y,
+    }));
+    life.update(time + 0.05);
+    for (let i = 0; i < life.ducks.length; i++) {
+      const duck = life.ducks[i].group;
+      const dx = duck.position.x - before[i].x;
+      const dz = duck.position.z - before[i].z;
+      const length = Math.hypot(dx, dz);
+      assert.ok(length > 1e-5, "鸭子应正在游动");
+      const facing =
+        (Math.sin(before[i].yaw) * dx + Math.cos(before[i].yaw) * dz) / length;
+      assert.ok(facing > 0.94, `第 ${i + 1} 只鸭子应面朝前进方向，dot=${facing}`);
+    }
+  }
+});
