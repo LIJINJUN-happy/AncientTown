@@ -22,7 +22,7 @@ const rows = [
     desc: "诗落凝回镇时穿的旧衣。青布洗得发白，针脚却密实。",
     stats: stat(),
     source: source("initial"),
-    look: { coat: "#3e6d76", hem: "#29454d", belt: "#8a4733", gear: "pouch" },
+    look: { coat: "#789573", hem: "#4e6652", belt: "#a76047", gear: "pouch" },
   },
   {
     id: 60002,

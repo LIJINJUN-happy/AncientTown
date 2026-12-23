@@ -62,6 +62,12 @@ test("穿戴与卸下只换外观，衣橱不再有战斗数值或套装加成",
   assert.equal(wardrobe.powerOf, undefined);
   assert.equal(wardrobe.outfitSets, undefined);
   assert.equal(outfitList.length, 12);
+  assert.deepEqual(outfits.get(60001).look, {
+    coat: "#789573",
+    hem: "#4e6652",
+    belt: "#a76047",
+    gear: "pouch",
+  });
   assert.ok(!wardrobe.outfits.has(60007));
   for (const o of outfitList)
     assert.deepEqual(Object.keys(o.stats).sort(), [
