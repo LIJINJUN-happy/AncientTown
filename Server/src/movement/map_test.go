@@ -131,6 +131,25 @@ func TestPassRulesAndDynamicGates(t *testing.T) {
 	}
 }
 
+func TestRemovedSluiceBridgeStaysBlocked(t *testing.T) {
+	m, err := DefaultMap()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 稻田水闸正对的西侧 x=-13 木桥已拆；-26、13、26 三座保留。
+	for _, quest := range []string{"plan", "farmer", "end"} {
+		scene := SceneForQuest(quest)
+		if m.Pass(-13, 4, scene) {
+			t.Fatalf("quest %s: removed bridge at x=-13 must be open water", quest)
+		}
+		for _, x := range []float64{-26, 13, 26} {
+			if !m.Pass(x, 4, scene) {
+				t.Fatalf("quest %s: remaining bridge at x=%v must stay walkable", quest, x)
+			}
+		}
+	}
+}
+
 func findOpenArea(m *Map, scene SceneState, radius float64) (float64, float64) {
 	for z := m.Bounds.North + radius; z < m.Bounds.South-radius; z += 0.37 {
 		for x := m.Bounds.West + radius; x < m.Bounds.East-radius; x += 0.41 {

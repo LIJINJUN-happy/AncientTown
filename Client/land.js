@@ -83,11 +83,11 @@ export function landscape(scene, levels) {
     }
     if (i === -6 || i === 5 || i === 12) span.push(flush(scene));
   }
-  // 四座跨河木桥从平板改成拱桥：桥板、桥帮与扶栏都沿 woodBridgeDeckY 起拱，
+  // 保留的三座跨河木桥都是拱桥：桥板、桥帮与扶栏都沿 woodBridgeDeckY 起拱，
   // 中段不再向水里打桩，游船可从桥洞下穿过。步行的 ground(x,z) 也读同一条弧线。
   const bridgeSteps = 25;
   const bridgeDepth = 7 / bridgeSteps;
-  for (const x of crossings.flatMap((c) => [-c, c])) {
+  for (const x of crossings) {
     for (let i = 0; i < bridgeSteps; i++) {
       const z = 0.5 + (i + 0.5) * bridgeDepth;
       const top = woodBridgeDeckY(z);

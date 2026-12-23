@@ -72,10 +72,11 @@ type Water struct {
 }
 
 // River 描述河道与桥面缺口。规则与 Client/roads.js 的 river() 保持一致。
+// CrossingsX 是桥位的带符号 x 坐标；西侧 -13 正对稻田水闸的桥已拆，不能按左右对称处理。
 type River struct {
 	ZMin              float64   `json:"z_min"`
 	ZMax              float64   `json:"z_max"`
-	CrossingsAbsX     []float64 `json:"crossings_abs_x"`
+	CrossingsX        []float64 `json:"crossings_x"`
 	CrossingHalfWidth float64   `json:"crossing_half_width"`
 	CenterHalfWidth   float64   `json:"center_half_width"`
 	BridgeZMin        float64   `json:"bridge_z_min"`
@@ -208,8 +209,8 @@ func (m *Map) inRiver(x, z float64, scene SceneState) bool {
 	if ax < r.CenterHalfWidth {
 		return !scene.BridgeRepaired && z > r.BridgeZMin && z < r.BridgeZMax
 	}
-	for _, c := range r.CrossingsAbsX {
-		if math.Abs(ax-c) < r.CrossingHalfWidth {
+	for _, c := range r.CrossingsX {
+		if math.Abs(x-c) < r.CrossingHalfWidth {
 			return false
 		}
 	}

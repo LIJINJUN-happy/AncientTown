@@ -7,9 +7,10 @@ import { YUNXI_EXTERIOR } from "./yunxi-expansion.js";
 
 export const limits = { west: -62, east: 62, north: -58, south: 72 };
 
-// 云溪镇原有的四座跨河木桥：central |x|<0.7（归雁桥）与 |x|=13、26 的四座木拱桥。
+// 云溪镇保留的三座跨河木桥：西侧 -26、东侧 13 与 26。
+// 原先在 x=-13 正对稻田水闸的木桥已拆除，这里直接记录桥的 x 坐标，不再按绝对值左右对称。
 // 木拱桥沿 z 轴跨度 7，桥面是一条抛物线，桥下留出游船通过的高度。
-export const crossings = [13, 26];
+export const crossings = [-26, 13, 26];
 
 export const WOOD_BRIDGE_ARCH = Object.freeze({
   centerZ: 4,

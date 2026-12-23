@@ -19,9 +19,7 @@ export function ground(x, z) {
   if (
     z > 0.5 &&
     z < 7.5 &&
-    crossings.some(
-      (u) => Math.abs(Math.abs(x) - u) < WOOD_BRIDGE_ARCH.halfWidth,
-    )
+    crossings.some((u) => Math.abs(x - u) < WOOD_BRIDGE_ARCH.halfWidth)
   )
     return woodBridgeDeckY(z);
   if (z >= 4.7 && z < 7.31 && x > 3.86 && x < 6.68) return 0.16;
@@ -31,8 +29,7 @@ export function ground(x, z) {
 function river(x, z, open, pad) {
   if (z <= 0.77 || z >= 7.23) return false;
   if (Math.abs(x) < 0.7) return !open && z > 2.18 && z < 5.82;
-  if (crossings.some((u) => Math.abs(Math.abs(x) - u) < 0.52 - pad))
-    return false;
+  if (crossings.some((u) => Math.abs(x - u) < 0.52 - pad)) return false;
   if (z > 4.97 && x > 4.12 && x < 6.36) return false;
   if (z > 5.61 && x > -31.24 && x < -26.68) return false;
   return true;

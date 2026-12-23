@@ -1,6 +1,6 @@
 {
   "id": "yunxi",
-  "version": 4,
+  "version": 5,
   "source": "Client/land.js landscape + Client/garden.js grove + Client/roads.js colliders",
   "bounds": {
     "west": -62,
@@ -24,7 +24,8 @@
   "river": {
     "z_min": 0.77,
     "z_max": 7.23,
-    "crossings_abs_x": [
+    "crossings_x": [
+      -26,
       13,
       26
     ],

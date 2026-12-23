@@ -6,16 +6,19 @@ import { crossings, WOOD_BRIDGE_ARCH, woodBridgeDeckY } from "./worldmap.js";
 // 船模型最高处在局部 y≈1.02（船篷/小亭顶）；boatPose.y 已经包含在水面的起伏。
 const BOAT_TOP_LOCAL = 1.02;
 
-test("五条游船在半个河道长距离往返，连续穿过两座木拱桥桥洞", () => {
+test("五条游船在半个河道长距离往返，依次穿过保留的木拱桥桥洞", () => {
   assert.equal(BOAT_LANES.length, 5);
-  const sideBridges = crossings.flatMap((c) => [-c, c]);
   for (let i = 0; i < BOAT_LANES.length; i++) {
     const lane = BOAT_LANES[i];
     assert.ok(lane.to - lane.from > 40, "should travel a long half-river lane");
-    const crossed = sideBridges.filter(
+    const crossed = crossings.filter(
       (c) => c > lane.from + 0.1 && c < lane.to - 0.1,
     );
-    assert.equal(crossed.length, 2, `lane ${i} should cross two bridges`);
+    assert.deepEqual(
+      crossed,
+      lane.from < 0 ? [-26] : [13, 26],
+      `lane ${i} should cross only the remaining bridges on its side`,
+    );
     const seen = new Set();
     let last = null;
     for (let frame = 0; frame <= 12000; frame++) {

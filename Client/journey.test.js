@@ -169,6 +169,12 @@ test("急跑不能过河、穿屋或跨断桥，修复后桥面升降正常，�
   Object.assign(p, { x: 13, z: 8 });
   grid.move(0, -8);
   assert.ok(p.z < 0.1);
+  // 稻田水闸正对的 x=-13 木桥已拆，桥位恢复成河面，不能从那里过河。
+  Object.assign(p, { x: -13, z: 8 });
+  grid.move(0, -8);
+  assert.ok(p.z >= 7.23);
+  assert.equal(grid.pass(-13, 4), false);
+  assert.equal(grid.route(-12.2, 0.29, 0.3)?.length > 0, true);
   Object.assign(p, { x: 16, z: 8 });
   grid.move(0, -8);
   assert.ok(p.z >= 7.23);

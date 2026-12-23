@@ -56,7 +56,9 @@ const { landscape } = await import(client("land.js"));
 const { grove } = await import(client("garden.js"));
 const { roads } = await import(client("roads.js"));
 const { createJourney } = await import(client("journey.js"));
-const { limits, extraBlocks, waters } = await import(client("worldmap.js"));
+const { limits, crossings, extraBlocks, waters } = await import(
+  client("worldmap.js")
+);
 
 const round = (n) => Number(n.toFixed(9));
 function sceneColliders() {
@@ -103,7 +105,7 @@ function sceneColliders() {
 
 const map = {
   id: "yunxi",
-  version: 4,
+  version: 5,
   source:
     "Client/land.js landscape + Client/garden.js grove + Client/roads.js colliders",
   bounds: limits,
@@ -113,7 +115,7 @@ const map = {
   river: {
     z_min: 0.77,
     z_max: 7.23,
-    crossings_abs_x: [13, 26],
+    crossings_x: crossings,
     crossing_half_width: 0.52,
     center_half_width: 0.7,
     bridge_z_min: 2.18,
@@ -169,6 +171,8 @@ const special = [
   [0, 5.9],
   [0.71, 4],
   [12.4, 4],
+  [-13, 4],
+  [-26, 4],
   [13, 4],
   [26, 4],
   [5.7, 0.45],
