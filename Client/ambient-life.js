@@ -8,6 +8,7 @@ import { ground } from "./roads.js";
 
 const TAU = Math.PI * 2;
 const WATER_Y = -0.38; // 与 surfaces.js 的河面平齐
+const YUNXI_GRASS_Y = -0.05; // land.js 草地顶面，低于角色行走高度
 const YUNXI_WATER = WATER_Y + 0.011;
 const YUNXI_PAD = WATER_Y + 0.017;
 const RIVER_SHADOW_COLOR = 0x173f3b;
@@ -555,7 +556,7 @@ function updateBee(bee, time) {
   const a = bee.phase + time * bee.speed;
   let x = bee.center.x + Math.cos(a) * bee.radius;
   let z = bee.center.z + Math.sin(a) * bee.radius * 0.58;
-  let y = ground(bee.center.x, bee.center.z) + 0.35 + Math.sin(a * 1.7) * 0.12;
+  let y = YUNXI_GRASS_Y + 0.35 + Math.sin(a * 1.7) * 0.12;
   if (sipping && bee.anchor) {
     x = bee.anchor.x + Math.sin(time * 4.1 + bee.phase) * 0.035;
     z = bee.anchor.z + Math.cos(time * 3.7 + bee.phase) * 0.035;
@@ -1033,23 +1034,14 @@ export function addYunxiAmbient(scene, options = {}) {
     addFrog(scene, pads[2], { x: -9.55, z: 3.1, y: YUNXI_WATER }, 0),
     addFrog(scene, pads[6], { x: -0.9, z: 4.2, y: YUNXI_WATER }, 1),
   ];
+  // 花丛中心与路沿至少相隔 1.35，给最外圈的花瓣和蜜蜂留出草地。
   const flowerClusters = [
-    addFlowers(
-      scene,
-      { x: -12.2, z: -16.7, count: 11, phase: 0.2, label: "百草园野花" },
-      { pass },
-    ),
-    addFlowers(
-      scene,
-      { x: -24.5, z: 18.4, count: 9, phase: 1.7, label: "桃林边野花" },
-      { pass },
-    ),
-    addFlowers(
-      scene,
-      { x: 28, z: -15, count: 9, phase: 3.2, label: "东岭野花" },
-      { pass },
-    ),
-  ];
+    { x: -15.5, z: -14.5, count: 11, phase: 0.2, label: "百草园野花" },
+    { x: -23.75, z: 23.75, count: 9, phase: 1.7, label: "桃林边野花" },
+    { x: 23.75, z: -15.25, count: 9, phase: 3.2, label: "东岭野花" },
+  ].map((spec) =>
+    addFlowers(scene, spec, { pass, height: () => YUNXI_GRASS_Y }),
+  );
   const bees = flowerClusters.flatMap((cluster) =>
     addBeeSwarm(scene, cluster, random),
   );

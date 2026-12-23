@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Scene } from "three";
+import { PAVED_AREAS } from "./surfaces.js";
 import {
   addLinjiangAmbient,
   addQinglanAmbient,
@@ -62,6 +63,39 @@ test("云溪河里有鱼影、荷上蜻蜓与跳水的青蛙，花间有蜂、�
   const world = readFileSync(new URL("./world.js", import.meta.url), "utf8");
   assert.match(world, /addYunxiAmbient\(scene/);
   assert.match(world, /ambientLife\.update\(/);
+});
+
+test("云溪三处野花和蜜蜂在草地上，花瓣、盘旋和采蜜都不越过路沿", () => {
+  // 玩家能走上石板路，单靠 pass 无法区分路面和草地。
+  const life = addYunxiAmbient(new Scene(), {
+    pass: () => true,
+    random: () => 0.5,
+  });
+  function clearOfRoad({ x, z }, margin) {
+    for (const area of PAVED_AREAS) {
+      const dx = x - area.x,
+        dz = z - area.z;
+      const c = Math.cos(area.rotation),
+        s = Math.sin(area.rotation);
+      assert.ok(
+        Math.abs(dx * c - dz * s) > area.along / 2 + margin ||
+          Math.abs(dx * s + dz * c) > area.across / 2 + margin,
+        `野花或蜜蜂太靠近路面 (${x}, ${z})`,
+      );
+    }
+  }
+  assert.deepEqual(
+    life.flowerClusters.map((c) => c.flowers.length),
+    [11, 9, 9],
+  );
+  for (const cluster of life.flowerClusters) {
+    // 留出花瓣、采蜜时的摆动和翅膀的空间。
+    for (const flower of cluster.flowers) clearOfRoad(flower, 0.2);
+  }
+  for (const bee of life.bees) {
+    assert.ok(bee.anchor);
+    clearOfRoad(bee.center, bee.radius + 0.12);
+  }
 });
 
 test("临江新增大小鱼、乌龟、鹅和两头陆地猪，并继续保留鸭群", () => {
