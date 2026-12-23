@@ -25,8 +25,8 @@ test("四只狗里三只是街坊流浪狗，元宝固定在杂货铺门口", ()
   assert.equal(guard.shop, "云溪杂货铺");
   for (const dog of DOG_COATS) {
     assert.ok(dog.home.every(Number.isFinite));
-    // 外观调校：狗在旧尺寸上收小约一成，但仍比猫大一圈。
-    assert.ok(dog.scale >= 0.7 && dog.scale <= 0.76);
+    // 外观调校：狗在两次收小后仍比猫大一圈。
+    assert.ok(dog.scale >= 0.6 && dog.scale <= 0.65);
   }
   assert.equal(new Set(DOG_COATS.map((dog) => dog.name)).size, 4);
 });
@@ -42,7 +42,7 @@ test("两只流浪猫各有街巷落脚点，不跟狗抢看门的位置", () =>
     assert.equal(cat.species, "cat");
     assert.ok(cat.roam > 2 && cat.speed > 0);
     assert.ok(cat.home.every(Number.isFinite));
-    assert.ok(cat.scale >= 0.55 && cat.scale <= 0.58);
+    assert.ok(cat.scale >= 0.47 && cat.scale <= 0.49);
     assert.ok(
       !DOG_COATS.some(
         (dog) => dog.home[0] === cat.home[0] && dog.home[1] === cat.home[1],

@@ -54,7 +54,7 @@ export const DOG_COATS = [
     collar: "#a23f2f",
     ears: "droop",
     facing: Math.atan2(5.15 - 5.65, 6.74 - 8.42),
-    scale: 0.74,
+    scale: 0.63,
   },
   {
     name: "阿黄",
@@ -68,7 +68,7 @@ export const DOG_COATS = [
     collar: "#2d6d68",
     ears: "perk",
     facing: Math.PI / 2,
-    scale: 0.76,
+    scale: 0.65,
   },
   {
     name: "墨团",
@@ -82,7 +82,7 @@ export const DOG_COATS = [
     collar: "#b44a35",
     ears: "perk",
     facing: -Math.PI / 2,
-    scale: 0.7,
+    scale: 0.6,
   },
   {
     name: "花卷",
@@ -97,7 +97,7 @@ export const DOG_COATS = [
     collar: "#4e7668",
     ears: "droop",
     facing: -Math.PI / 2,
-    scale: 0.73,
+    scale: 0.62,
   },
 ];
 
@@ -202,7 +202,7 @@ export const CAT_COATS = [
     stripe: "#9f612e",
     ears: "perk",
     facing: Math.PI / 2,
-    scale: 0.58,
+    scale: 0.49,
   },
   {
     name: "乌梅",
@@ -216,7 +216,7 @@ export const CAT_COATS = [
     accent: "#19181c",
     ears: "perk",
     facing: -Math.PI / 2,
-    scale: 0.55,
+    scale: 0.47,
   },
 ];
 

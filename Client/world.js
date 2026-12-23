@@ -21,6 +21,7 @@ import { explorePlaces } from "./worldmap.js";
 import { seasonLook } from "./seasons.js";
 import { seasonWeather } from "./season-weather.js";
 import { wildlife } from "./wildlife.js";
+import { treeWildlife } from "./tree-wildlife.js";
 import { nightWildlife } from "./night-wildlife.js";
 import { nightWatch } from "./night-watch.js";
 import { villageLife } from "./village-life.js";
@@ -207,6 +208,7 @@ export function world(select, time, follow, app) {
   const develop = revival(scene, town, app.hero);
   const weatherView = seasonWeather(scene);
   const animals = wildlife(scene, walker.pass);
+  const treeAnimals = treeWildlife(scene, foliage.trees, Math.random);
   const nocturnal = nightWildlife(scene, camera);
   const doors = houseDoorways(scene, walker.pass);
   const routing = { routeFrom: walker.routeFrom, doors };
@@ -227,12 +229,12 @@ export function world(select, time, follow, app) {
     barkSourceById.set(id, source);
   }
   people.forEach((model, i) =>
-    addBarkSource(model, streetLines(folk[i % folk.length][1],i), 1.4),
+    addBarkSource(model, streetLines(folk[i % folk.length][1], i), 1.4),
   );
-  locals.states.forEach((state,i) =>
+  locals.states.forEach((state, i) =>
     addBarkSource(
       state.m,
-      streetLines(folk[state.kind % folk.length][1],people.length+i),
+      streetLines(folk[state.kind % folk.length][1], people.length + i),
       1.4,
     ),
   );
@@ -533,6 +535,7 @@ export function world(select, time, follow, app) {
     puddles.update(rainState, rainAge);
     snowmen.update(look);
     animals.update(dt, ambientTime, look, camera, app.hero, hour.clock);
+    treeAnimals.update(dt, ambientTime, look, camera, hour.clock);
     nocturnal.update(dt, hour.clock, look, ambientTime, camera, rainState);
     village.update(dt, ambientTime, hour.clock);
     nightShift.update(dt, ambientTime, hour.clock);

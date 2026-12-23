@@ -270,6 +270,7 @@ export function treeNursery(
   let previousCanopy = Number.NaN;
   return {
     plant,
+    trees,
     update(daylight, look, camera) {
       shape.faceCamera(camera);
       lightTint.copy(treesAtDusk).lerp(treesAtDay, daylight);
