@@ -23,6 +23,8 @@ function sign(scene, word, x, y, z, color, width = 0.52, height = 1.36) {
     new T.BoxGeometry(width, height, 0.055),
     new T.MeshStandardMaterial({ map }),
   );
+  m.name = "招牌 · " + word;
+  m.userData.sign = word;
   scene.add(m);
   m.position.set(x, y, z);
   return m;
@@ -36,8 +38,10 @@ export function revival(scene, land, p) {
     const [, x, z] = places[id];
     return flush(scene, x, ground(x, z), z);
   }
-  sign(scene, "杂货", 4.95, 1.22, 8.89, "#9b4228");
-  sign(scene, "钱庄", -3.03, 1.31, -0.28, "#26625c");
+  // 这两块是单层铺面的店招：挂在檐口外沿，顶边在檐瓦最低点之下，
+  // 同时把“钱庄 / 杂货”的整块木牌收小到能放进一层檐下。
+  sign(scene, "杂货", 4.95, 0.975, 8.41, "#9b4228", 0.46, 1.0);
+  sign(scene, "钱庄", -3.03, 0.97, -0.04, "#26625c", 0.46, 1.0);
   const piles = ["beam", "pine", "oak"].map((id, k) => {
     for (let i = 0; i < 3; i++)
       box(

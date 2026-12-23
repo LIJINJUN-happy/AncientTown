@@ -184,9 +184,11 @@ export function surfaces(scene) {
       area.rotation,
       area.repeat,
     );
-  for (const [x, z, word, color] of [
+  for (const [x, z, word, color, front = 0] of [
     [-23, -4.14, "藥", "#1d564c"],
-    [-34, -4.14, "米", "#aa5225"],
+    // 米铺的绿白遮阳棚伸到檐口外；单字牌必须再让出 0.45 米，
+    // 才不会被棚面挡住（其它四块直接贴檐口）。
+    [-34, -4.14, "米", "#aa5225", 0.45],
     [23, -4.1, "鐵", "#243c4c"],
     [-11, 25.32, "茶", "#355c3b"],
     [16, 26.68, "錦", "#9c4046"],
@@ -206,7 +208,25 @@ export function surfaces(scene) {
       new T.BoxGeometry(0.66, 1.27, 0.07),
       new T.MeshStandardMaterial({ map }),
     );
-    sign.position.set(x - 1.83, 1.65, z + 0.1);
+    // 单字店招挂在正对檐口的外沿，而不是悬在街心。以最近的那栋铺面为锚：
+    // 高处的檐瓦到墙顶 0.94 米，檐口最低点约在墙顶 -0.14 米；招牌顶边留
+    // 0.15 米余量，贴着檐口但不穿瓦。1 层铺会放得较低，2 层铺在高檐下。
+    const house = scene.children
+      .filter((m) => m.userData.house)
+      .reduce((best, m) => {
+        const h = m.userData.house;
+        const d = Math.hypot(h.x - (x - 1.83), h.z - (z + 0.1));
+        return !best || d < best.d ? { house: h, d } : best;
+      }, null).house;
+    sign.userData.sign = word;
+    sign.name = "店招 · " + word;
+    const signX = x - 1.83;
+    const signZ = house.z + house.d / 2 + 0.6 + front;
+    sign.position.set(
+      signX,
+      0.24 + (house.floors || 1) * 1.38 - 0.15 - 1.27 / 2,
+      signZ,
+    );
     scene.add(sign);
   }
 }
