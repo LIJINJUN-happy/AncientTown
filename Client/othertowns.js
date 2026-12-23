@@ -25,11 +25,11 @@ export const otherTowns = [
     ],
     theme: "qinglan",
     camera: {
-      target: [-74, 0.8, -18],
+      target: [-74, 0.8, -15.5],
       offset: [9, 34, 34],
-      width: 81,
-      targetX: [-106, -40],
-      targetZ: [-40, -2],
+      width: 96,
+      targetX: [-111, -34],
+      targetZ: [-44, 6],
     },
     visitor: [-75.55, -16.24, 0.78],
     spots: [
@@ -297,11 +297,11 @@ export const otherTowns = [
     ],
     theme: "linjiang",
     camera: {
-      target: [89, 0.8, 24],
+      target: [89, 0.8, 29],
       offset: [-10, 31, 38],
-      width: 92,
-      targetX: [45, 131],
-      targetZ: [5, 49],
+      width: 124,
+      targetX: [30, 147],
+      targetZ: [2, 62],
     },
     visitor: [86, 23.25, -0.65],
     spots: [

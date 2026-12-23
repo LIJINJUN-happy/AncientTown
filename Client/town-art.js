@@ -27,15 +27,25 @@ export function townGrove(scene, mountain) {
     plant(x, z, h, mountain ? 1 : 2, 0.4);
 
   // 成片高木仅置于玩家边界外，镇中树干的坐标与漫步地图共用。
+  // 临江的石峰退到外江之外后，高林也分到外江北/南/东/西四岸，别种进新江面。
   for (let i = 0; i < 350; i++) {
-    const x = mountain ? -117 + r() * 88 : 39 + r() * 99;
-    const z = mountain
-      ? i % 3
-        ? -42 - r() * 15
-        : -0.9 - r() * 1.8
-      : i % 2
-        ? -r() * 16
-        : 52 + r() * 9;
+    let x, z;
+    if (mountain) {
+      x = -117 + r() * 88;
+      z = i % 3 ? -42 - r() * 15 : -0.9 - r() * 1.8;
+    } else if (i % 4 === 0) {
+      x = 39 + r() * 99;
+      z = -2 - r() * 14;
+    } else if (i % 4 === 1) {
+      x = 39 + r() * 99;
+      z = 65 + r() * 12;
+    } else if (i % 4 === 2) {
+      x = 17 + r() * 9;
+      z = 4 + r() * 56;
+    } else {
+      x = 151 + r() * 9;
+      z = 4 + r() * 56;
+    }
     let height = 2.4 + r() * 4;
     if (mountain && z > -3) {
       // 溪岸给两条石路和磨坊引水渠留口，水磨前用低灌木过渡到两侧高林。
@@ -364,8 +374,8 @@ function lanternLight(scene) {
   });
   const pool = new T.PlaneGeometry(2.45, 2.15);
   scene.updateMatrixWorld();
-  for (const mesh of scene.children) {
-    for (const pos of mesh.userData.lanterns || []) {
+  scene.traverse((mesh) => {
+    for (const pos of mesh.userData?.lanterns || []) {
       const glow = new T.Sprite(mat);
       glow.position.fromArray(pos).applyMatrix4(mesh.matrixWorld);
       glow.scale.setScalar(1.23);
@@ -377,7 +387,7 @@ function lanternLight(scene) {
       spot.position.y = 0.068;
       lights.add(spot);
     }
-  }
+  });
   scene.add(lights);
   return (time, night) => {
     lights.visible = night;

@@ -12,6 +12,12 @@ import {
   qlPeaks,
   qlPines,
 } from "./townpages.js";
+import {
+  boundaryGates,
+  inLinjiangMoat,
+  linjiangBoundaryBridges,
+  qinglanBoundaryPeaks,
+} from "./town-boundary.js";
 
 // 青岚、临江两页的「入镇漫步」路网。
 // 镇页的静态景物是多块合并网格，不能像云溪一样从场景几何自动取碰撞；
@@ -116,7 +122,7 @@ export function createTownRoam(townId, scene) {
   const qinglan = townId === "qinglan";
   const bounds = qinglan
     ? { x0: -109.4, x1: -38.0, z0: -39.8, z1: -4.0 }
-    : { x0: 45.2, x1: 131.3, z0: 8.0, z1: 49.5 };
+    : { x0: 27.4, x1: 149.5, z0: 8.0, z1: 54.9 };
   const spacing = 0.34;
   const rects = [];
   const circles = [];
@@ -152,6 +158,11 @@ export function createTownRoam(townId, scene) {
     circles.push({ x, z, r: r * 0.94 });
   for (const [x, z, h] of qinglan ? qlPines : ljPines)
     circles.push({ x, z, r: Math.max(0.24, h * 0.055) });
+  if (qinglan)
+    for (const [x, z, r] of qinglanBoundaryPeaks)
+      circles.push({ x, z, r: r * 0.94 });
+  for (const gate of boundaryGates[townId] || [])
+    for (const [x, z] of gate.posts) circles.push({ x, z, r: 0.34 });
 
   if (qinglan) {
     for (const [x, z] of qlAutumnTrees) circles.push({ x, z, r: 0.34 });
@@ -249,6 +260,9 @@ export function createTownRoam(townId, scene) {
   function onBridge(x, z, pad) {
     return LINJIANG_BRIDGES.some((b) => bridgeAt(b, x, z, pad));
   }
+  function onBoundaryBridge(x, z, pad) {
+    return linjiangBoundaryBridges.some((b) => bridgeAt(b, x, z, pad));
+  }
   function onBoardwalk(x, z, pad) {
     return boardwalkDistance(x, z) <= 0.515 - pad * 0.75;
   }
@@ -264,6 +278,8 @@ export function createTownRoam(townId, scene) {
     return inStream(x, z, pad) && !onQinglanBridge(x, z, pad);
   }
   function inLinjiangWater(x, z, pad) {
+    // 先看外圈护城江；跨江石桥是江面上唯一的通行口。
+    if (inLinjiangMoat(x, z, pad) && !onBoundaryBridge(x, z, pad)) return true;
     // 湖畔石岸（RingGeometry 的外缘 1.115 倍半轴）是可见的浅色岸带；它盖住了
     // 南水巷靠近湖口的一小段，走在岸带上不算踩水。这样从桥头也能绕到木栈入口。
     if (inEllipse(x, z, lake.x, lake.z, lake.rx, lake.rz, pad)) {
@@ -327,6 +343,10 @@ export function createTownRoam(townId, scene) {
     }
     const bridge = LINJIANG_BRIDGES.find((b) => bridgeAt(b, x, z, -0.03));
     if (bridge) return bridgeHeightAt(bridge, x, z);
+    const boundaryBridge = linjiangBoundaryBridges.find((b) =>
+      bridgeAt(b, x, z, -0.03),
+    );
+    if (boundaryBridge) return bridgeHeightAt(boundaryBridge, x, z);
     if (onBoardwalk(x, z, 0)) {
       const t = Math.max(0, Math.min(1, (z - 24.07) / 9.43));
       return islandWalk(t).y + 0.006;
