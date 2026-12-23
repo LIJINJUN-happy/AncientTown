@@ -73,7 +73,7 @@ function addFishingRig(scene, npc, index, states, updaters, models) {
   const wood = WOOD();
   const rod = new T.Group();
   rod.position.set(0.21, 1.06, 0.19);
-  rod.rotation.x = -1.12;
+  rod.rotation.x = 1.12;
   rod.rotation.z = -0.05;
   const stick = new T.Mesh(rodGeo, wood);
   stick.position.y = 1.65;

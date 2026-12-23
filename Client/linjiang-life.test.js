@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Scene } from "three";
+import { Scene, Vector3 } from "three";
 import { otherTownById } from "./othertowns.js";
 import { linjiangLandscape } from "./townpages.js";
 import { linjiangActivities } from "./linjiang-life.js";
@@ -63,5 +63,26 @@ test("临江活动层实例化三类渔事与鸭群，舟上 NPC 与路牌位置
   for (const d of life.ducks) {
     assert.ok(Number.isFinite(d.group.position.x));
     assert.ok(Number.isFinite(d.group.position.z));
+  }
+});
+
+test("柳翁与老谭的鱼竿朝水面伸出，竿尖在浮子一侧而不是从背后穿头拉线", () => {
+  const scene = new Scene();
+  linjiangLandscape(scene);
+  const life = linjiangActivities(scene, linjiang.npcs);
+  for (const name of ["柳翁", "老谭"]) {
+    const model = life.models.find((m) => m.name.includes(name));
+    assert.ok(model, name);
+    const rod = model.children.find((c) => c.type === "Group");
+    const float = model.children.find(
+      (c) => c.isMesh && c.geometry?.type === "SphereGeometry",
+    );
+    assert.ok(rod && float, name);
+    rod.updateMatrix();
+    const tip = new Vector3(0, 3.27, 0).applyMatrix4(rod.matrix);
+    // 模型面向 +Z，浮子也在 +Z 的水面；竿尖在身后会拉出一条穿过帽子和身体的线。
+    assert.ok(tip.z > 0, `${name} 的竿尖应朝前`);
+    assert.ok(tip.z < float.position.z, `${name} 的竿尖应在浮子内侧`);
+    assert.ok(tip.distanceTo(float.position) < 5, `${name} 鱼竿应伸向浮子`);
   }
 });
