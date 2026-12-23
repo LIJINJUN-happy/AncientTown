@@ -31,7 +31,7 @@ const yunxiReputation = {
   house: 3,
   festival: 6,
 };
-const emptyTownReputation = () => ({ yunxi: 0, qinglan: 0, linjiang: 0 });
+const emptyTownReputation = () => ({ yunxi: 0, qinglan: 0, linjiang: 0, shigu: 0 });
 const clampReputation = (value) =>
   Number.isFinite(value) ? Math.max(0, Math.min(100, Math.floor(value))) : 0;
 export const reputationTier = (value) =>
@@ -79,6 +79,7 @@ export function restoreJourney(data) {
     yunxi: clampReputation(reps.yunxi),
     qinglan: clampReputation(reps.qinglan),
     linjiang: clampReputation(reps.linjiang),
+    shigu: clampReputation(reps.shigu),
   };
   // 没有镇望字段的旧档按已完成的一次性来源补齐，不凭空给满额。
   if (!data.townReputation) {

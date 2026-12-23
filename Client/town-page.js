@@ -18,6 +18,7 @@ import "./barks.css";
 import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
 import { townBarkLines } from "./bark-lines.js";
 import { createTownRoam } from "./town-roam.js";
+import { mountVolumeStory } from "./volume-story-ui.js";
 
 const townId = document.body.dataset.town;
 const town = otherTownById[townId];
@@ -29,6 +30,7 @@ const slot = params.get("slot") === "2" ? 2 : 1;
 
 // ── 文案、导航与存档槽位 ─────────────────────────────────────────────────────
 const guide = townHud(town, slot);
+mountVolumeStory({ townId, slot });
 document.title = `${town.name} · ${town.subtitle} | 云溪镇`;
 
 // ── 渲染器、镜头与各自的光 ────────────────────────────────────────────────────

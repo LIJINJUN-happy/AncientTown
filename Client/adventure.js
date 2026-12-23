@@ -157,6 +157,7 @@ export function adventure(s, ui) {
         "空头郡主",
         `<small>卷一　·　${steps.filter((t) => finished(p, t.id)).length} / ${steps.length}　·　主线不限时</small>
       <p><b>云溪镇望　${p.townReputation?.yunxi ?? 0} / 100　·　${reputationTier(p.townReputation?.yunxi ?? 0)}</b></p>
+      ${finished(p, "festival") ? `<p><a href="./linjiang.html?story=1${new URLSearchParams(location.search).get("slot") === "2" ? "&slot=2" : ""}" style="display:inline-block;margin:2px 0 10px;padding:8px 15px;border-radius:5px;background:#2d5a4e;color:#fff7e1;text-decoration:none">继续卷二《临江水脉》 →</a></p>` : ""}
       ${task ? `<h3>${task.title}</h3><p>${task.goal}</p>${task.at.map((id) => command("approach:" + id, "前往" + places[id][0] + "　" + Math.ceil(distance(p, id)) + " 步", "primary")).join("")}<small>本节所得　${task.reward}</small>` : "<h3>卷一完 · 归雁灯会·实封</h3><p>云溪实封于昭宁郡主。百姓改口叫“咱们郡主”，明早来同渡面摊吃面，靠桥的座儿留着。</p>"}
       <h3>两岸近况 · ${growth(p)}</h3><p>${benefits(p)}</p>
       <h3>章回</h3>${chapters
@@ -379,7 +380,9 @@ export function adventure(s, ui) {
       tiles = null;
       return draw();
     }
+    const wasFinale = scene?.finale;
     shut();
+    if (wasFinale) ui.notify("卷二《临江水脉》已开启：按 J 翻开手记，启程临江。");
   }
   function handle(cmd, arg) {
     if (!dialog.hidden) {

@@ -1,0 +1,159 @@
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #c9ab7c;
+  color: #3c3025;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+}
+#shigu-scene,
+#shigu-scene svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#shigu-scene svg {
+  display: block;
+}
+.shigu-brand {
+  position: fixed;
+  top: 24px;
+  left: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px 11px 13px;
+  border: 1px solid #b59562;
+  border-radius: 4px 18px 18px 4px;
+  background: linear-gradient(110deg, #fffaeb, #f7e7c6);
+  box-shadow: 0 5px 18px rgba(73, 42, 20, 0.2);
+}
+.shigu-brand .seal {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #844534;
+  color: #fff0cc;
+  font-size: 25px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px rgba(255, 240, 204, 0.28);
+}
+.shigu-brand strong,
+.shigu-brand small {
+  display: block;
+}
+.shigu-brand strong {
+  color: #583c2d;
+  font-size: 23px;
+  letter-spacing: 0.16em;
+}
+.shigu-brand small {
+  margin-top: 3px;
+  color: #9a6447;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+}
+.shigu-nav {
+  position: fixed;
+  top: 26px;
+  right: 26px;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #b89868;
+  border-radius: 999px;
+  background: rgba(255, 249, 231, 0.92);
+  box-shadow: 0 4px 16px rgba(73, 42, 20, 0.16);
+}
+.shigu-nav a {
+  padding: 8px 17px;
+  border-radius: 999px;
+  color: #624b36;
+  font-size: 14px;
+  text-decoration: none;
+}
+.shigu-nav a:hover {
+  background: #f1dfbd;
+  color: #74392d;
+}
+.shigu-caption {
+  position: fixed;
+  left: 26px;
+  bottom: 55px;
+  width: min(360px, calc(100vw - 52px));
+  padding: 18px 22px 17px;
+  border: 1px solid #b69564;
+  border-left: 4px solid #8e4837;
+  border-radius: 3px 15px 15px 3px;
+  background: rgba(255, 246, 224, 0.93);
+  box-shadow: 0 6px 22px rgba(73, 42, 20, 0.2);
+}
+.shigu-caption small {
+  display: block;
+  margin-bottom: 8px;
+  color: #a25d40;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+.shigu-caption b {
+  display: block;
+  color: #523729;
+  font-size: 21px;
+  line-height: 1.55;
+}
+.shigu-caption p {
+  margin: 11px 0 0;
+  color: #79634d;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.shigu-foot {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  margin: 0;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: rgba(255, 245, 218, 0.78);
+  color: #6d553f;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .shigu-brand {
+    top: 14px;
+    left: 12px;
+    padding: 8px 12px 8px 9px;
+  }
+  .shigu-brand .seal {
+    width: 38px;
+    height: 38px;
+    font-size: 21px;
+  }
+  .shigu-brand strong {
+    font-size: 19px;
+  }
+  .shigu-nav {
+    top: 72px;
+    right: 12px;
+  }
+  .shigu-caption {
+    left: 12px;
+    bottom: 20px;
+    padding: 14px 17px;
+  }
+  .shigu-caption b {
+    font-size: 18px;
+  }
+  .shigu-foot {
+    display: none;
+  }
+}
