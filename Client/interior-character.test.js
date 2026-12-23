@@ -7,7 +7,8 @@ import {
   INTERIOR_HERO_SCALE,
   createInteriorWalk,
 } from "./interior-walk.js";
-import { traveller } from "./villagers.js";
+import { pose, resident, traveller } from "./villagers.js";
+import { workGesture } from "./interior-actors.js";
 
 const rooms = { ...INTERIORS, ...TOWN_INTERIORS };
 const builders = { ...INTERIOR_BUILDERS, ...TOWN_INTERIOR_BUILDERS };
@@ -57,4 +58,46 @@ test("三镇 47 间内景：动画十秒内所有 NPC 的头部都固定在颈�
     assert.ok(maxDrift < 0.013, id);
   }
   assert.equal(actors, 101);
+});
+
+test("室内站定的手头事不再僵尸式双手平举：十五种动作始终至少有一只手臂放低或明显错开", () => {
+  const kinds = [
+    "arrange",
+    "sweep",
+    "sort",
+    "write",
+    "polish",
+    "hammer",
+    "stoke",
+    "fan",
+    "weigh",
+    "pour",
+    "serve",
+    "sew",
+    "weave",
+    "play",
+    "story",
+  ];
+  for (const kind of kinds) {
+    for (const seed of [1, 5, 11, 17]) {
+      const model = resident(0);
+      for (let frame = 0; frame < 240; frame++) {
+        const time = frame / 24;
+        pose(model, 0, time, 0, 0);
+        workGesture(model, kind, time, seed);
+        const left = model.children[2].rotation.x;
+        const right = model.children[4].rotation.x;
+        // 旧版 sort/weigh/sew/arrange/polish 等把两臂同时抬到约 -0.9rad 且同相，
+        // 没有肘关节时看起来像僵尸。新的阈值要求不能双臂同时僵直停在胸肩高度。
+        assert.ok(
+          !(
+            left < -0.65 &&
+            right < -0.65 &&
+            Math.abs(left - right) < 0.25
+          ),
+          `${kind} seed=${seed} t=${time.toFixed(2)}: ${left.toFixed(2)}, ${right.toFixed(2)}`,
+        );
+      }
+    }
+  }
 });
