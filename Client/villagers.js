@@ -504,10 +504,12 @@ function sculptHeroHead(g, skin, accent, look = {}) {
           ? "#82522f"
           : headgear === "bamboo"
             ? "#b6c3bc"
-            : headgear === "apricot"
-              ? "#b07d52"
-              : "#cdbb9a",
-    pendant = ["wood", "gold", "bamboo"].includes(headgear),
+            : headgear === "lotus"
+              ? "#b7c6cc"
+              : headgear === "apricot"
+                ? "#b07d52"
+                : "#cdbb9a",
+    pendant = ["wood", "gold", "bamboo", "lotus"].includes(headgear),
     crown = headgear === "gold";
   const eyes = new Sculpt(g.distant);
 
@@ -846,6 +848,24 @@ function sculptHeroHead(g, skin, accent, look = {}) {
     g.oval("#6d9c7b", 0.175, 0.292, 0.112, 0.021, 0.078, 0.011, -0.48, -0.2);
     g.oval("#8bb49a", 0.214, 0.253, 0.1, 0.019, 0.063, 0.01, 0.28, -0.25);
     g.oval("#5b886b", 0.143, 0.318, 0.112, 0.015, 0.052, 0.009, 0.42, -0.18);
+  }
+  if (headgear === "lotus") {
+    // 临江莲纹银簪：右鬓一朵浅粉并蒂莲，外瓣舒展、内瓣合拢，下托青叶。
+    for (const [x, y, w, h, d, rz] of [
+      [0.185, 0.283, 0.021, 0.052, 0.012, -0.45],
+      [0.208, 0.294, 0.021, 0.06, 0.012, 0],
+      [0.232, 0.282, 0.02, 0.052, 0.011, 0.45],
+    ])
+      g.oval("#e8b8c2", x, y, 0.112, w, h, d, rz, 0.18);
+    for (const [x, y, rz] of [
+      [0.197, 0.268, -0.22],
+      [0.224, 0.265, 0.25],
+    ])
+      g.oval("#f3d4d2", x, y, 0.132, 0.017, 0.036, 0.011, rz, 0.2);
+    g.oval("#f7e4d7", 0.211, 0.249, 0.144, 0.018, 0.022, 0.009);
+    g.oval(gold, 0.211, 0.253, 0.153, 0.012, 0.012, 0.007);
+    g.oval("#7aa58e", 0.166, 0.257, 0.105, 0.014, 0.041, 0.009, -0.72, 0.15);
+    g.oval("#7aa58e", 0.251, 0.253, 0.103, 0.014, 0.038, 0.009, 0.68, 0.12);
   }
 
   const eyeMesh = eyes.finish("eyes", 0, -0.02, 0);

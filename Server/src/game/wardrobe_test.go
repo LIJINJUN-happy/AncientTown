@@ -15,7 +15,7 @@ func TestWardrobeDefaultsAndLegacyRestore(t *testing.T) {
 	if !reflect.DeepEqual(s.Hero.Outfit, FreshOutfit()) {
 		t.Fatalf("initial outfit = %v", s.Hero.Outfit)
 	}
-	if len(Outfits) != 18 || len(OutfitSlots) != 3 {
+	if len(Outfits) != 21 || len(OutfitSlots) != 3 {
 		t.Fatalf("wardrobe catalog: outfits=%d slots=%d", len(Outfits), len(OutfitSlots))
 	}
 

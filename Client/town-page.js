@@ -11,6 +11,8 @@ import { traveller, resident, pose } from "./villagers.js";
 import { applyRoofTiles } from "./surfaces.js";
 import { createInteriorPage } from "./interior.js";
 import { interiorsForTown, TOWN_INTERIOR_BUILDERS } from "./town-interiors.js";
+import { regionalOutfitChannels } from "./inventory/wardrobe.js";
+import { createRegionalOutfitShop } from "./regional-outfit-shop.js";
 import "./interior.css";
 import "./barks.css";
 import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
@@ -564,6 +566,8 @@ const interiorBySpot = Object.fromEntries(
     .filter((room) => room.spotId)
     .map((room) => [room.spotId, room.id]),
 );
+const outfitCounterRoom = regionalOutfitChannels[townId]?.interior;
+const outfitCounter = createRegionalOutfitShop({ region: townId, slot });
 const interiorPage = createInteriorPage(
   {
     onExit: () => interiorPage.exit(),
@@ -571,6 +575,10 @@ const interiorPage = createInteriorPage(
       const room = townInteriors[interiorPage.active];
       if (room?.prevFloor && interiorPage.enter(room.prevFloor))
         return townInteriors[room.prevFloor].greeting;
+      if (room?.id === outfitCounterRoom) {
+        outfitCounter.open();
+        return "";
+      }
       return room?.shopReply ?? "";
     },
     onConsult: () => {

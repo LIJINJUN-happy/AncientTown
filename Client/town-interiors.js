@@ -139,7 +139,7 @@ const LINJIANG_BASE_INTERIORS = Object.freeze({
     greeting:
       "快进来瞧瞧。湖东里的绣样，别的镇子可找不着：荷叶、浪花、并蒂莲，都从这一根针里生出来。你爱哪一色？",
     exitLabel: "回到湖东里巷口",
-    shopLabel: "看看临江绣样",
+    shopLabel: "挑件临江衣饰 · 衣橱渠道",
     workLabel: "请秀英讲讲临江绣样",
     footKicker: "湖东绣坊 · 荷风绣样",
     footNote: "秀英在绣架前走针，阿莲在布架间理线",

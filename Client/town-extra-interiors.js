@@ -265,7 +265,7 @@ const QINGLAN_BASE_INTERIORS = Object.freeze({
     badgeNote: "在机杼前接线穿梭",
     greeting:
       "机杼声一响，山里的风也跟着织进来了。粗布细布、山纹水波、给谁家的被面，都能在这张机上做出来。客官想看料子，还是听梭声？",
-    shopLabel: "看看山纹布匹",
+    shopLabel: "挑件青岚衣饰 · 衣橱渠道",
     shopReply:
       "锦姑取下一匹青灰山纹布：“这是用乌桕染的，洗几回也不掉色。山里的日子耐磨，布也得经穿；讲究的，再添半匹月白提花。”",
     workLabel: "请教织布的经线",

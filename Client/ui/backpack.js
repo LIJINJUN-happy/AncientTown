@@ -30,6 +30,11 @@ import {
   craftOutfit,
   outfitRequirement,
   canAffordOutfit,
+  outfitRegion,
+  outfitRegionName,
+  outfitChannelName,
+  outfitRegionLabels,
+  regionalOutfitChannels,
 } from "../inventory/wardrobe.js";
 import { inventory, distance, rank } from "../journey.js";
 import { picture } from "./art.js";
@@ -37,6 +42,7 @@ import { picture } from "./art.js";
 const button = (cmd, label, cls = "", disabled = false) =>
   `<button data-pack="${cmd}" class="${cls}" ${disabled ? "disabled" : ""}>${label}</button>`;
 const label = (k) => money.find((m) => m[0] === k)?.[1] || items.get(k).name;
+const regionChoices = [["all", "全部"], ...Object.entries(outfitRegionLabels)];
 export function backpack(s, ui) {
   const p = s.hero,
     b = p.bag,
@@ -44,7 +50,16 @@ export function backpack(s, ui) {
   box.id = "pack";
   box.setAttribute("aria-label", "诗落凝的随身行囊");
   document.body.append(box);
-  let tab, shop, selected, page, byGrade, qty, message, click, chosen;
+  let tab,
+    shop,
+    selected,
+    page,
+    byGrade,
+    qty,
+    message,
+    click,
+    chosen,
+    channelFilter;
   const balance = (k) => (k === "coins" ? p.coins : b[k]);
   function open({ key, sellId, tab: forcedTab } = {}) {
     shop = locations[key] && nearby(p, key) ? key : null;
@@ -62,6 +77,7 @@ export function backpack(s, ui) {
     byGrade = false;
     message = "";
     click = null;
+    channelFilter = "all";
     if (shop === "general" && sellId) {
       tab = "出售";
       const index = list().findIndex((i) => i.id === sellId);
@@ -78,11 +94,15 @@ export function backpack(s, ui) {
     if (tab === "购买")
       return shops[shop].stock.map((id) => ({ ...items.get(id), count: 0 }));
     if (tab === "衣橱") {
-      const rows = outfitList.map((o) => ({
-        ...o,
-        category: "衣着",
-        count: p.closet.includes(o.id) ? 1 : 0,
-      }));
+      const rows = outfitList
+        .filter(
+          (o) => channelFilter === "all" || outfitRegion(o) === channelFilter,
+        )
+        .map((o) => ({
+          ...o,
+          category: "衣着",
+          count: p.closet.includes(o.id) ? 1 : 0,
+        }));
       if (byGrade) rows.sort((a, c) => c.grade - a.grade);
       return rows;
     }
@@ -135,8 +155,20 @@ export function backpack(s, ui) {
     const { name, id, desc, category, grade, price, effect } = item;
     if (category === "衣着") {
       const owned = p.closet.includes(id),
-        worn = p.outfit[item.slot] === id;
+        worn = p.outfit[item.slot] === id,
+        region = outfitRegion(item),
+        channel = outfitChannelName(item);
       const daily = dailyText(item.stats);
+      const origin =
+        item.source.kind === "initial"
+          ? "初始衣着"
+          : item.source.kind === "story"
+            ? "主线获得"
+            : item.source.kind === "craft"
+              ? channel + "裁制"
+              : channel;
+      const originText =
+        outfitRegionName(item) + (origin ? " · " + origin : "");
       let footer;
       if (owned) {
         footer =
@@ -146,18 +178,25 @@ export function backpack(s, ui) {
             ? button("takeoff:" + item.slot, "卸下", "outline")
             : button("wear:" + id, "穿戴", "solid"));
       } else if (item.source.kind === "shop") {
-        footer = nearby(p, item.source.shop)
-          ? button(
-              "buyoutfit:" + id,
-              "购入 · " + item.source.price + " 文",
-              "solid",
-              p.coins < item.source.price,
-            )
-          : button(
-              "go:" + item.source.shop,
-              "前往" + locations[item.source.shop].name + " ›",
-              "outline",
-            );
+        if (region !== "yunxi")
+          footer = button(
+            "outfitregion:" + region,
+            "前往" + regionalOutfitChannels[region].name + " ›",
+            "outline",
+          );
+        else
+          footer = nearby(p, item.source.shop)
+            ? button(
+                "buyoutfit:" + id,
+                "购入 · " + item.source.price + " 文",
+                "solid",
+                p.coins < item.source.price,
+              )
+            : button(
+                "go:" + item.source.shop,
+                "前往" + locations[item.source.shop].name + " ›",
+                "outline",
+              );
       } else if (item.source.kind === "craft") {
         footer = nearby(p, item.source.shop)
           ? button(
@@ -172,7 +211,7 @@ export function backpack(s, ui) {
               "outline",
             );
       } else footer = "<small>" + (item.source.text || "尚未开放") + "</small>";
-      return `<div class="exhibit quality${grade}">${picture(item)}</div><h2>${name}</h2><small>${grades[grade]}　·　衣着 · ${slotNames[item.slot]}</small><p>${desc}</p><p>${daily ? "<b>" + daily + "</b>" : "<small>日常收藏，无额外加成</small>"}</p>${owned ? "" : "<p><small>" + outfitRequirement(s, id) + "</small></p>"}${footer}`;
+      return `<div class="exhibit quality${grade}">${picture(item)}</div><h2>${name}</h2><small>${grades[grade]}　·　衣着 · ${slotNames[item.slot]}</small><small class="outfit-origin">来源：${originText}</small><p>${desc}</p><p>${daily ? "<b>" + daily + "</b>" : "<small>日常收藏，无额外加成</small>"}</p>${owned ? "" : "<p><small>" + outfitRequirement(s, id) + "</small></p>"}${footer}`;
     }
     let footer = "",
       n = b.goods[id] || 0;
@@ -218,7 +257,23 @@ export function backpack(s, ui) {
               : item.count;
       return `<button class="cell quality${item.grade} ${i === selected ? "picked" : ""}" data-pack="select:${i}" title="${item.name} · ${item.desc}" aria-label="${item.name} ${badge}">${picture(item)}<span>${badge}</span>${b.unread.includes(item.id) ? "<i></i>" : ""}</button>`;
     }).join("");
-    return `<div class="bag-layout"><div><div class="squares">${squares}</div><div class="organize">${shop ? "私钱结算" : tab === "衣橱" ? button("sort", byGrade ? "默认排序" : "品质排序") : button("tidy", "整理") + button("sort", byGrade ? "默认排序" : "品质排序")}<span>${button("prev", "‹", "", !page)} ${page + 1} / ${pages} ${button("next", "›", "", page + 1 >= pages)}</span></div></div><section class="detail">${detail(chosen)}</section></div>`;
+    const origins =
+      tab === "衣橱"
+        ? `<div class="outfit-regions" role="group" aria-label="衣饰来源渠道">${regionChoices
+            .map(([key, name]) => {
+              const count =
+                key === "all"
+                  ? outfitList.length
+                  : outfitList.filter((o) => outfitRegion(o) === key).length;
+              return button(
+                "channel:" + key,
+                `${name} ${count}`,
+                channelFilter === key ? "chosen" : "",
+              );
+            })
+            .join("")}</div>`
+        : "";
+    return `<div class="bag-layout"><div>${origins}<div class="squares">${squares}</div><div class="organize">${shop ? "私钱结算" : tab === "衣橱" ? button("sort", byGrade ? "默认排序" : "品质排序") : button("tidy", "整理") + button("sort", byGrade ? "默认排序" : "品质排序")}<span>${button("prev", "‹", "", !page)} ${page + 1} / ${pages} ${button("next", "›", "", page + 1 >= pages)}</span></div></div><section class="detail">${detail(chosen)}</section></div>`;
   }
   function routes() {
     return `<div class="routes">${[shops, sources]
@@ -293,6 +348,16 @@ export function backpack(s, ui) {
     if (cmd === "close") return ui.show("");
     if (cmd === "back") return open();
     if (cmd === "friends" || cmd === "story") return ui.show(cmd);
+    if (cmd === "outfitregion") {
+      const channel = regionalOutfitChannels[arg];
+      if (!channel) return;
+      ui.save();
+      const query = new URLSearchParams({ interior: channel.interior });
+      if (new URLSearchParams(location.search).get("slot") === "2")
+        query.set("slot", "2");
+      location.href = channel.page + "?" + query.toString();
+      return;
+    }
     if (cmd === "go" || cmd === "sellAt") {
       const id = cmd === "sellAt" ? chosen?.id : null;
       ui.show("");
@@ -302,6 +367,13 @@ export function backpack(s, ui) {
     if (cmd === "tab") {
       tab = arg;
       if (tab === "寻访") shop = null;
+      selected = null;
+      page = 0;
+      qty = 1;
+      channelFilter = "all";
+    }
+    if (cmd === "channel") {
+      channelFilter = arg;
       selected = null;
       page = 0;
       qty = 1;

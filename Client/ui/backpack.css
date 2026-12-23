@@ -201,6 +201,28 @@
   margin-top: 7px;
   font-size: 14px;
 }
+#pack .outfit-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 9px;
+}
+#pack .outfit-regions button {
+  border: 1px solid #a8835488;
+  background: #fff7e65e;
+  font: 700 13px var(--brush);
+  padding: 5px 9px;
+}
+#pack .outfit-regions button.chosen {
+  background: #1b554e;
+  color: #fff0c9;
+}
+#pack .outfit-origin {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: #735937;
+}
 #pack .organize button,
 #pack .outline,
 #pack .stepper button {

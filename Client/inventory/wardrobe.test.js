@@ -9,12 +9,18 @@ import {
   equip,
   unequip,
   buyOutfit,
+  buyRegionalOutfit,
   craftOutfit,
   unlockOutfit,
   outfitStats,
   outfitList,
   freshOutfit,
   initialCloset,
+  outfitRegion,
+  outfitRegionName,
+  outfitChannelName,
+  outfitRequirement,
+  sourceText,
 } from "./wardrobe.js";
 import * as wardrobe from "./wardrobe.js";
 
@@ -61,7 +67,7 @@ test("穿戴与卸下只换外观，衣橱不再有战斗数值或套装加成",
   assert.equal(wardrobe.combatStats, undefined);
   assert.equal(wardrobe.powerOf, undefined);
   assert.equal(wardrobe.outfitSets, undefined);
-  assert.equal(outfitList.length, 18);
+  assert.equal(outfitList.length, 21);
   assert.deepEqual(outfits.get(60001).look, {
     coat: "#789573",
     hem: "#4e6652",
@@ -97,40 +103,111 @@ test("穿戴与卸下只换外观，衣橱不再有战斗数值或套装加成",
   assert.equal(equip(p, 99999), "没有这件衣着");
 });
 
-test("锦绣坊新增六件纯外观衣饰：正确入橱、可穿戴、无数值加成", () => {
+test("衣饰按购买渠道分区：云溪 16、青岚 2、临江 3，各有独立价格", () => {
   const added = [
-    [60008, "杏花小袄", "robe", 260],
-    [60009, "月白襦裙", "robe", 300],
-    [60014, "杏花绢花", "head", 90],
-    [60015, "竹叶银簪", "head", 150],
-    [60024, "杏花绣履", "feet", 90],
-    [60025, "青竹履", "feet", 110],
+    [60008, "杏花小袄", "robe", 260, "yunxi", "silkShop"],
+    [60009, "月白襦裙", "robe", 300, "yunxi", "silkShop"],
+    [60010, "临江烟雨裙", "robe", 320, "linjiang", "hudongXiu"],
+    [60014, "杏花绢花", "head", 90, "yunxi", "silkShop"],
+    [60015, "竹叶银簪", "head", 150, "qinglan", "qinglanWeavingShop"],
+    [60016, "莲纹银簪", "head", 160, "linjiang", "hudongXiu"],
+    [60024, "杏花绣履", "feet", 90, "yunxi", "silkShop"],
+    [60025, "青竹履", "feet", 110, "qinglan", "qinglanWeavingShop"],
+    [60026, "云头履", "feet", 110, "linjiang", "hudongXiu"],
   ];
-  const s = start(),
-    p = s.hero;
-  for (const [id, name, slot, price] of added) {
+  assert.equal(outfitList.length, 21);
+  assert.deepEqual(
+    outfitList.filter((o) => outfitRegion(o) === "qinglan").map((o) => o.id),
+    [60015, 60025],
+  );
+  assert.deepEqual(
+    outfitList.filter((o) => outfitRegion(o) === "linjiang").map((o) => o.id),
+    [60010, 60016, 60026],
+  );
+  assert.equal(
+    outfitList.filter((o) => outfitRegion(o) === "yunxi").length,
+    16,
+  );
+  for (const [id, name, slot, price, region, shop] of added) {
     const o = outfits.get(id);
     assert.ok(o, `缺少新衣着 ${id}`);
     assert.equal(o.name, name);
     assert.equal(o.slot, slot);
     assert.equal(o.source.kind, "shop");
-    assert.equal(o.source.shop, "silkShop");
+    assert.equal(o.source.shop, shop);
     assert.equal(o.source.price, price);
+    assert.equal(outfitRegion(o), region);
+    assert.equal(
+      outfitRegionName(o),
+      { yunxi: "云溪", qinglan: "青岚", linjiang: "临江" }[region],
+    );
     assert.deepEqual(o.stats, { gather: 0, repair: 0, commission: 0 });
     assert.ok(o.look && !o.look.armor && !o.look.official);
   }
+  assert.equal(outfitChannelName(outfits.get(60015)), "青岚织坊");
+  assert.equal(outfitChannelName(outfits.get(60010)), "湖东绣坊");
+  assert.equal(outfitChannelName(outfits.get(60001)), "");
+  assert.equal(sourceText(outfits.get(60015)), "青岚织坊 有售 · 150 文");
+  assert.equal(sourceText(outfits.get(60010)), "湖东绣坊 有售 · 320 文");
+  const s = start();
+  assert.equal(
+    outfitRequirement(s, 60015),
+    "青岚 · 青岚织坊 · 150 文（需前往青岚镇）",
+  );
+  assert.equal(
+    outfitRequirement(s, 60010),
+    "临江 · 湖东绣坊 · 320 文（需前往临江镇）",
+  );
+  assert.match(outfitRequirement(s, 60002), /^锦绣坊 · 180 文/);
+});
 
+test("异地衣饰只在本地柜台出售；买下只入衣橱、不自动换掉身上衣着", () => {
+  const s = start(),
+    p = s.hero;
   p.coins = 2000;
+  unlockOutfit(p, 60002);
+  equip(p, 60002);
+  const worn = structuredClone(p.outfit);
   place(p, "silkShop");
-  for (const [id, name, , price] of added) {
-    assert.equal(buyOutfit(s, id), `锦绣坊 · 购入${name} · 私钱 -${price} 文`);
-    assert.ok(p.closet.includes(id));
+  assert.equal(buyOutfit(s, 60015), "请前往青岚镇的青岚织坊购买");
+  assert.equal(p.coins, 2000);
+  assert.equal(p.closet.includes(60015), false);
+  for (const wrong of ["yunxi", "linjiang"])
+    assert.equal(buyRegionalOutfit(s, 60015, wrong), "这里买不到这件衣着");
+  assert.equal(
+    buyRegionalOutfit(s, 60015, "qinglan"),
+    "青岚织坊 · 购入竹叶银簪 · 私钱 -150 文",
+  );
+  assert.equal(p.coins, 1850);
+  assert.ok(p.closet.includes(60015));
+  assert.deepEqual(p.outfit, worn);
+  assert.equal(buyRegionalOutfit(s, 60015, "qinglan"), "已经拥有这件衣着");
+
+  const linjiang = [
+    [60010, "临江烟雨裙", "robe", 320],
+    [60016, "莲纹银簪", "head", 160],
+    [60026, "云头履", "feet", 110],
+  ];
+  for (const [id, name, , price] of linjiang) {
+    assert.equal(
+      buyRegionalOutfit(s, id, "linjiang"),
+      `湖东绣坊 · 购入${name} · 私钱 -${price} 文`,
+    );
+    assert.equal(p.outfit.robe, 60002);
+    assert.equal(p.outfit.head, 60011);
+    assert.equal(p.outfit.feet, 60021);
   }
-  for (const [id, name, slot] of added) {
+  assert.equal(p.coins, 1260);
+  assert.deepEqual(p.outfit, worn);
+
+  // 衣饰来源只管能不能在何处买到；已购衣饰仍按原来的衣橱规则随时穿戴。
+  for (const [id, name, slot] of linjiang) {
     assert.equal(equip(p, id), `换上 ${name}`);
     assert.equal(p.outfit[slot], id);
   }
-  assert.equal(p.coins, 1000);
+  assert.equal(equip(p, 60015), "换上 竹叶银簪");
+  assert.equal(p.outfit.head, 60015);
+  assert.equal(p.outfit.robe, 60010);
   assert.deepEqual(outfitStats(p), { gather: 0, repair: 0, commission: 0 });
 });
 

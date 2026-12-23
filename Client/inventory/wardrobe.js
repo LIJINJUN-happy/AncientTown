@@ -3,6 +3,31 @@ import { items, shops } from "./catalog.js";
 // 衣着是独立的“衣橱收藏”，不占行囊格。每个部位只有当前穿戴的一件生效。
 export const outfitSlots = ["robe", "head", "feet"];
 export const slotNames = { robe: "衣袍", head: "头饰", feet: "鞋履" };
+export const outfitRegionLabels = Object.freeze({
+  yunxi: "云溪",
+  qinglan: "青岚",
+  linjiang: "临江",
+});
+// 邻镇的衣饰不占云溪商铺坐标表，只在对应屋内的柜台出售。
+export const regionalOutfitChannels = Object.freeze({
+  qinglan: {
+    name: "青岚织坊",
+    page: "qinglan.html",
+    interior: "qinglanWeavingShop",
+  },
+  linjiang: { name: "湖东绣坊", page: "linjiang.html", interior: "hudongXiu" },
+});
+export function outfitRegion(o) {
+  return o?.source?.region || "yunxi";
+}
+export function outfitRegionName(o) {
+  return outfitRegionLabels[outfitRegion(o)] || "";
+}
+export function outfitChannelName(o) {
+  const region = outfitRegion(o);
+  if (region !== "yunxi") return regionalOutfitChannels[region]?.name || "";
+  return shops[o?.source?.shop]?.name || "";
+}
 const stat = (gather = 0, repair = 0, commission = 0) => ({
   gather,
   repair,
@@ -152,6 +177,26 @@ const rows = [
     },
   },
   {
+    id: 60010,
+    name: "临江烟雨裙",
+    slot: "robe",
+    icon: "linjiangRobe",
+    grade: 2,
+    desc: "烟蓝的裙身像临江水雾，裙缘沉作深青，腰间束一条暖金细带。",
+    stats: stat(),
+    source: source("shop", {
+      shop: "hudongXiu",
+      region: "linjiang",
+      price: 320,
+    }),
+    look: {
+      coat: "#567b87",
+      hem: "#314b58",
+      belt: "#c29360",
+      gear: "none",
+    },
+  },
+  {
     id: 60011,
     name: "素布头巾",
     slot: "head",
@@ -203,8 +248,27 @@ const rows = [
     grade: 2,
     desc: "银簪横贯发髻，簪头垂下两片青玉竹叶，走动时轻轻摇晃。",
     stats: stat(),
-    source: source("shop", { shop: "silkShop", price: 150 }),
+    source: source("shop", {
+      shop: "qinglanWeavingShop",
+      region: "qinglan",
+      price: 150,
+    }),
     look: { head: "bamboo" },
+  },
+  {
+    id: 60016,
+    name: "莲纹银簪",
+    slot: "head",
+    icon: "lotusPin",
+    grade: 2,
+    desc: "银簪簪着一朵并蒂莲，浅粉花瓣下坠着一点青玉。",
+    stats: stat(),
+    source: source("shop", {
+      shop: "hudongXiu",
+      region: "linjiang",
+      price: 160,
+    }),
+    look: { head: "lotus" },
   },
   {
     id: 60021,
@@ -258,8 +322,27 @@ const rows = [
     grade: 1,
     desc: "青竹色的软底鞋，鞋沿压着一线浅金。",
     stats: stat(),
-    source: source("shop", { shop: "silkShop", price: 110 }),
+    source: source("shop", {
+      shop: "qinglanWeavingShop",
+      region: "qinglan",
+      price: 110,
+    }),
     look: { shoe: "#476b5d", sole: "#cdb181" },
+  },
+  {
+    id: 60026,
+    name: "云头履",
+    slot: "feet",
+    icon: "cloudShoes",
+    grade: 1,
+    desc: "水蓝鞋面绣着两朵云头，鞋沿滚一线米金。",
+    stats: stat(),
+    source: source("shop", {
+      shop: "hudongXiu",
+      region: "linjiang",
+      price: 110,
+    }),
+    look: { shoe: "#355f6d", sole: "#cfb781" },
   },
 ];
 
@@ -368,6 +451,10 @@ export function buyOutfit(s, id) {
   if (!o) return "没有这件衣着";
   if (o.source.kind !== "shop") return "这件衣着不出售";
   if (hero.closet.includes(o.id)) return "已经拥有这件衣着";
+  if (outfitRegion(o) !== "yunxi")
+    return (
+      "请前往" + outfitRegionName(o) + "镇的" + outfitChannelName(o) + "购买"
+    );
   const shop = shops[o.source.shop];
   if (!shop || !near(hero, shop.at)) return "请先到" + (shop?.name || "店");
   if (hero.coins < o.source.price) return "私钱不足";
@@ -376,6 +463,26 @@ export function buyOutfit(s, id) {
   return addLedger(
     hero,
     shop.name + " · 购入" + o.name + " · 私钱 -" + o.source.price + " 文",
+  );
+}
+
+// 只有站在青岚织坊 / 湖东绣坊的柜台前才能调用；这里只收衣入橱与扣私钱，
+// 不写 hero.outfit，所以买下一件不会把身上正穿的衣服换掉。
+export function buyRegionalOutfit(s, id, region) {
+  const hero = s.hero,
+    o = outfits.get(+id);
+  if (!o) return "没有这件衣着";
+  const channel = regionalOutfitChannels[region];
+  if (!channel || o.source.kind !== "shop" || outfitRegion(o) !== region)
+    return "这里买不到这件衣着";
+  if (!Array.isArray(hero.closet)) return "请先回云溪打开一次衣橱";
+  if (hero.closet.includes(o.id)) return "已经拥有这件衣着";
+  if (hero.coins < o.source.price) return "私钱不足";
+  hero.coins -= o.source.price;
+  hero.closet.push(o.id);
+  return addLedger(
+    hero,
+    channel.name + " · 购入" + o.name + " · 私钱 -" + o.source.price + " 文",
   );
 }
 
@@ -408,7 +515,7 @@ export function sourceText(o) {
   const src = o.source;
   if (src.kind === "initial") return "初始衣着";
   if (src.kind === "shop")
-    return (shops[src.shop]?.name || "商铺") + " 有售 · " + src.price + " 文";
+    return (outfitChannelName(o) || "商铺") + " 有售 · " + src.price + " 文";
   if (src.kind === "craft") return (shops[src.shop]?.name || "工坊") + " 制作";
   return src.text || "后续章节开放";
 }
@@ -420,6 +527,17 @@ export function outfitRequirement(s, id) {
   if (!o) return "";
   const src = o.source;
   if (src.kind === "shop") {
+    if (outfitRegion(o) !== "yunxi")
+      return (
+        outfitRegionName(o) +
+        " · " +
+        outfitChannelName(o) +
+        " · " +
+        src.price +
+        " 文（需前往" +
+        outfitRegionName(o) +
+        "镇）"
+      );
     const shop = shops[src.shop];
     return (
       (shop?.name || "商铺") +

@@ -615,3 +615,191 @@ h3 {
     padding: 5px;
   }
 }
+
+#regional-outfit-shop {
+  width: min(760px, 94vw);
+  max-width: 94vw;
+  max-height: 88dvh;
+  border: 2px solid #6b482c;
+  border-radius: 15px;
+  padding: 0;
+  color: #3c2d20;
+  background: linear-gradient(135deg, #fdf5df, #ecdbae);
+  box-shadow:
+    0 24px 70px #162322aa,
+    inset 0 0 0 2px #d0ad70;
+  scrollbar-width: thin;
+}
+#regional-outfit-shop::backdrop {
+  background: #142922aa;
+  backdrop-filter: blur(4px);
+}
+#regional-outfit-shop .regional-shop-rim {
+  padding: 18px 22px 12px;
+}
+#regional-outfit-shop .regional-shop-head,
+#regional-outfit-shop .regional-shop-purse,
+#regional-outfit-shop .regional-shop-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#regional-outfit-shop .regional-shop-head {
+  justify-content: space-between;
+  border-bottom: 1px solid #b7925f80;
+  padding-bottom: 11px;
+}
+#regional-outfit-shop .regional-shop-head small {
+  color: #7a5a37;
+  letter-spacing: 1px;
+}
+#regional-outfit-shop h2 {
+  margin: 2px 0 4px;
+  font: 700 30px var(--script);
+  color: var(--accent);
+  letter-spacing: 3px;
+}
+#regional-outfit-shop .regional-shop-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#regional-outfit-shop .regional-shop-quit {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #b68555;
+  border-radius: 50%;
+  font: 25px Georgia;
+  flex: none;
+  align-self: flex-start;
+}
+#regional-outfit-shop .regional-shop-purse {
+  justify-content: space-between;
+  margin: 9px 0;
+  color: #715237;
+  font-size: 13px;
+}
+#regional-outfit-shop .regional-shop-purse b {
+  color: #7d3c21;
+  font: 700 20px Georgia;
+}
+#regional-outfit-shop .regional-shop-goods {
+  max-height: 48dvh;
+  overflow: auto;
+  padding: 2px 4px 0 0;
+  scrollbar-width: thin;
+}
+#regional-outfit-shop .regional-wear {
+  display: grid;
+  grid-template-columns: 94px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #b7925f45;
+}
+#regional-outfit-shop .regional-wear-art {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--wash, #eed59c), transparent 72%);
+}
+#regional-outfit-shop .regional-wear-art.quality1 {
+  --wash: #bdcda2;
+}
+#regional-outfit-shop .regional-wear-art.quality2 {
+  --wash: #b4c8d0;
+}
+#regional-outfit-shop .regional-wear-art.quality3 {
+  --wash: #d5b6cc;
+}
+#regional-outfit-shop .regional-wear-art.quality4 {
+  --wash: #efd083;
+}
+#regional-outfit-shop .regional-wear-art svg {
+  width: 86px;
+  height: 86px;
+  filter: drop-shadow(1px 4px 2px #55351f33);
+}
+#regional-outfit-shop .regional-wear-copy h3 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0 0 3px;
+  font: 700 21px var(--script);
+  color: #2e5149;
+  letter-spacing: 2px;
+}
+#regional-outfit-shop .regional-wear-copy h3 small {
+  font:
+    12px "Microsoft YaHei",
+    sans-serif;
+  color: #735937;
+  letter-spacing: 0;
+}
+#regional-outfit-shop .regional-wear-copy p {
+  margin: 2px 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+#regional-outfit-shop .regional-wear-copy > small {
+  color: #735937;
+}
+#regional-outfit-shop .regional-wear > button {
+  min-width: 112px;
+  padding: 10px 9px;
+  border: 1px solid #16403b;
+  border-radius: 6px;
+  background: #1b554e;
+  color: #fff0c9;
+  font-size: 13px;
+  font-weight: bold;
+  box-shadow: inset 0 0 0 2px #316a60;
+}
+#regional-outfit-shop .regional-wear > button:hover:not(:disabled) {
+  background: #286d64;
+}
+#regional-outfit-shop .regional-shop-note {
+  margin: 8px 0 4px;
+  padding: 7px 10px;
+  border-left: 3px solid var(--accent);
+  background: #fff7e15c;
+  color: #604a30;
+  font-size: 13px;
+  line-height: 1.55;
+}
+#regional-outfit-shop .regional-shop-foot {
+  justify-content: space-between;
+  border-top: 1px solid #b7925f70;
+  padding-top: 9px;
+  font-size: 13px;
+}
+#regional-outfit-shop .regional-shop-foot button {
+  border: 1px solid #a8835488;
+  background: #fff7e65e;
+  padding: 7px 12px;
+}
+@media (max-width: 620px) {
+  #regional-outfit-shop .regional-shop-rim {
+    padding: 13px 14px 9px;
+  }
+  #regional-outfit-shop .regional-wear {
+    grid-template-columns: 72px 1fr;
+  }
+  #regional-outfit-shop .regional-wear-art {
+    height: 72px;
+  }
+  #regional-outfit-shop .regional-wear-art svg {
+    width: 68px;
+    height: 68px;
+  }
+  #regional-outfit-shop .regional-wear > button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  #regional-outfit-shop .regional-shop-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

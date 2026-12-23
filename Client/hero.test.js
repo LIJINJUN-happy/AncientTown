@@ -60,6 +60,7 @@ test("换装换衣色、头饰与礼服叠层，保留诗落凝的专属脸模�
   for (const [id, style] of [
     [60014, "apricot"],
     [60015, "bamboo"],
+    [60016, "lotus"],
   ]) {
     const m = traveller({ robe: 60001, head: id, feet: 60021 });
     assert.equal(m.userData.headgear, style);
@@ -79,7 +80,7 @@ test("换装换衣色、头饰与礼服叠层，保留诗落凝的专属脸模�
   }
 });
 
-test("随身配件跟着衣袍走：木背架、行卷和长红带已移除，八件衣袍各有自己的点睛物", () => {
+test("随身配件跟着衣袍走：木背架、行卷和长红带已移除，九件衣袍各有自己的点睛物", () => {
   const gear = {
     60001: ["pouch", "#b89a67"],
     60002: ["sachet", "#f2d7ad"],
@@ -89,6 +90,7 @@ test("随身配件跟着衣袍走：木背架、行卷和长红带已移除，�
     60006: ["none", null],
     60008: ["sachet", "#f2d7ad"],
     60009: ["none", null],
+    60010: ["none", null],
   };
   const hasColor = (model, hex) => {
     const [r, g, b] = new T.Color(hex).toArray();
