@@ -124,7 +124,6 @@ small {
   display: block;
   letter-spacing: 1px;
 }
-.stats,
 nav,
 .tools,
 .time,
@@ -133,42 +132,13 @@ nav,
   align-items: center;
   padding: 7px;
 }
-.stats,
 nav {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
 }
-.stats button {
-  padding: 3px clamp(11px, 1.6vw, 32px);
-  position: relative;
-  font: bold 18px Georgia;
-  text-align: left;
-}
-.stats button + button:before {
-  content: "";
-  position: absolute;
-  left: 0;
-  height: 25px;
-  border-left: var(--border);
-}
-.stats svg {
-  color: #417167;
-  width: 24px;
-  height: 24px;
-}
-.stats button:nth-child(2) svg,
 .time > svg {
   color: #cc8321;
-}
-.stats button:nth-child(3) svg {
-  color: #b69830;
-}
-.stats button:nth-child(4) svg {
-  color: #568047;
-}
-.stats button:last-child svg {
-  color: #bc5339;
 }
 .task {
   position: fixed;
@@ -340,12 +310,6 @@ output {
     position: static;
     transform: none;
   }
-  .stats button {
-    padding: 3px 9px;
-  }
-  .stats {
-    left: 54%;
-  }
   nav button {
     padding: 6px 13px;
   }
@@ -368,26 +332,6 @@ output {
   }
   .brand b {
     font-size: 18px;
-  }
-  .stats {
-    left: 50%;
-    top: 64px;
-    width: 100%;
-    justify-content: space-around;
-    padding: 5px;
-  }
-  .stats button {
-    font-size: 15px;
-    padding: 3px;
-    gap: 3px;
-    flex: 1;
-    justify-content: center;
-  }
-  .stats svg {
-    width: 16px;
-  }
-  .stats small {
-    font-size: 10px;
   }
   .task {
     top: 131px;

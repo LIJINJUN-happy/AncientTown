@@ -682,7 +682,6 @@ details button.row {
   }
 }
 @media (max-height: 470px) {
-  .stats,
   .time {
     display: none;
   }

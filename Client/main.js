@@ -35,8 +35,6 @@ import {
   Users,
   Coins,
   Wheat,
-  Trees,
-  Heart,
   BookOpen,
   ScrollText,
   Store,
@@ -65,8 +63,6 @@ const icons = {
   Users,
   Coins,
   Wheat,
-  Trees,
-  Heart,
   BookOpen,
   ScrollText,
   Store,
@@ -169,21 +165,6 @@ function render() {
     watching >= 0
       ? portraitHud()
       : `<header><button class='paper brand' data-action='town'><span class='seal'>${icon("Mountain")}</span><span><b>云溪镇</b><small>${year} 年 · ${season}月初${"一二三四五六七"[day - 1]}</small></span></button>
-<section class='paper stats'>${[
-          ["Users", "人口", s.pop],
-          ["Coins", "铜钱", s.cash],
-          ["Wheat", "粮食", s.rice],
-          ["Trees", "木材", s.wood],
-          ["Heart", "民心", s.mood + "%"],
-        ]
-          .map(([symbol, name, v], i) =>
-            btn(
-              i ? "market" : "folk",
-              `<span><small>${name}</small>${v}</span>`,
-              symbol,
-            ),
-          )
-          .join("")}</section>
 <div class='paper tools'>${tool("eye", "显示或隐藏地标", "Eye")}${tool("help", "玩法说明", "CircleHelp")}</div></header>
 ${book.hud(playing)}
 <div class='paper zoom'>${tool("in", "放大", "Plus")}${tool("reset", "回到全景", "Crosshair")}${tool("out", "缩小", "Minus")}</div>
