@@ -1,9 +1,7 @@
 package game
 
-import "math"
-
 // 衣橱与衣着规则。衣着是独立收藏，不占行囊格；每个部位只有当前穿戴的一件生效。
-// 服务端与 Client/inventory/wardrobe.js 保持同一套 ID、数值、套装与文案。
+// 服务端与 Client/inventory/wardrobe.js 保持同一套 ID、名称、日常加成与文案。
 
 // OutfitSlots 是首版开放的三个穿戴位（佩饰位预留给后续）。
 var OutfitSlots = []string{"robe", "head", "feet"}
@@ -25,10 +23,6 @@ type Outfit struct {
 	Icon       string
 	Grade      int
 	Desc       string
-	Attack     int
-	Defense    int
-	HP         int
-	Agility    int
 	Gather     int
 	Repair     int
 	Commission int
@@ -46,54 +40,47 @@ var InitialOutfitIDs = []int{60001, 60011, 60021}
 // Outfits 的首批衣着与 Client/inventory/wardrobe.js 的 rows 一一对应。
 var Outfits = []Outfit{
 	{ID: 60001, Name: "青布衫", Slot: "robe", Icon: "robe", Grade: 0,
-		Desc:    "诗落凝回镇时穿的旧衣。青布洗得发白，针脚却密实。",
-		Defense: 1, HP: 5, SourceKind: "initial"},
+		Desc:       "诗落凝回镇时穿的旧衣。青布洗得发白，针脚却密实。",
+		SourceKind: "initial"},
 	{ID: 60002, Name: "绣梅春衫", Slot: "robe", Icon: "springRobe", Grade: 2,
-		Desc:    "锦绣坊新裁的春衫，衣摆绣一枝白梅；走动时，袖口藏着微风。",
-		Defense: 2, HP: 10, Agility: 1, Gather: 1,
+		Desc:       "锦绣坊新裁的春衫，衣摆绣一枝白梅；走动时，袖口藏着微风。",
+		Gather:     1,
 		SourceKind: "shop", SourceShop: "silkShop", Price: 180},
 	{ID: 60003, Name: "工匠围裳", Slot: "robe", Icon: "apron", Grade: 1,
-		Desc:    "耐脏耐磨的工匠围裳，腰间可插刻刀与木尺。",
-		Defense: 2, HP: 10, Repair: 5,
+		Desc:       "耐脏耐磨的工匠围裳，腰间可插刻刀与木尺。",
+		Repair:     5,
 		SourceKind: "craft", SourceShop: "silkShop", CraftCash: 80,
 		CraftItems: []OutfitCostItem{{30001, 2}, {30011, 1}}},
-	{ID: 60004, Name: "藤甲猎装", Slot: "robe", Icon: "armor", Grade: 2,
-		Desc:   "老藤浸油编成，轻便坚韧，适合山野行走。",
-		Attack: 2, Defense: 5, HP: 20, Agility: 2,
+	{ID: 60004, Name: "青藤行装", Slot: "robe", Icon: "armor", Grade: 2,
+		Desc:       "老藤浸油编成的行装，轻便坚韧，适合山野行走。",
 		SourceKind: "craft", SourceShop: "smith", CraftCash: 120,
 		CraftItems: []OutfitCostItem{{30002, 4}, {30003, 2}}},
-	{ID: 60005, Name: "归雁战甲", Slot: "robe", Icon: "warArmor", Grade: 4,
-		Desc:   "归雁纹札甲，胸前护心铜镜映着旧灯的光。",
-		Attack: 8, Defense: 8, HP: 30, Agility: -1,
+	{ID: 60005, Name: "归雁礼服", Slot: "robe", Icon: "warArmor", Grade: 4,
+		Desc:       "暗红底色的归雁礼服，胸前嵌一面铜镜，映着旧灯的光。",
 		SourceKind: "craft", SourceShop: "smith", CraftCash: 600,
 		CraftItems: []OutfitCostItem{{30003, 6}, {30004, 2}, {30011, 1}}},
 	{ID: 60006, Name: "云溪管事袍", Slot: "robe", Icon: "officialRobe", Grade: 3,
-		Desc:    "云溪第一位女管事的常服，襟口绣归雁，腰间可悬铜印。",
-		Defense: 2, HP: 10, Agility: 1, Commission: 2,
+		Desc:       "云溪第一位女管事的常服，襟口绣归雁，腰间可悬铜印。",
+		Commission: 2,
 		SourceKind: "story", SourceText: "第一章 · 归雁灯会完成后获得"},
-	{ID: 60007, Name: "玄色夜行衣", Slot: "robe", Icon: "nightRobe", Grade: 3,
-		Desc:   "玄色夜行衣，轻便无声；山匪清剿章节开放后可得。",
-		Attack: 4, Defense: 3, HP: 15, Agility: 5,
-		SourceKind: "later", SourceText: "山匪清剿章节（尚未开放）"},
 	{ID: 60011, Name: "素布头巾", Slot: "head", Icon: "clothHat", Grade: 0,
-		Desc:    "素布包头，挡尘也挡山风。",
-		Defense: 1, HP: 5, SourceKind: "initial"},
+		Desc:       "素布包头，挡尘也挡山风。",
+		SourceKind: "initial"},
 	{ID: 60012, Name: "梅枝木簪", Slot: "head", Icon: "hairpin", Grade: 1,
-		Desc: "梅枝削成的木簪，簪头雕着一朵小小的白梅。",
-		HP:   5, Agility: 1, SourceKind: "shop", SourceShop: "silkShop", Price: 60},
+		Desc:       "梅枝削成的木簪，簪头雕着一朵小小的白梅。",
+		SourceKind: "shop", SourceShop: "silkShop", Price: 60},
 	{ID: 60013, Name: "归雁金冠", Slot: "head", Icon: "crown", Grade: 3,
-		Desc:   "归雁金冠，与归雁战甲、踏云战靴配成一套。",
-		Attack: 2, Defense: 1, HP: 10, Agility: 1,
+		Desc:       "归雁金冠，与归雁礼服、踏云靴相衬。",
 		SourceKind: "shop", SourceShop: "silkShop", Price: 260},
 	{ID: 60021, Name: "布鞋", Slot: "feet", Icon: "clothShoes", Grade: 0,
-		Desc:    "千层底布鞋，走惯石板路。",
-		Agility: 1, SourceKind: "initial"},
+		Desc:       "千层底布鞋，走惯石板路。",
+		SourceKind: "initial"},
 	{ID: 60022, Name: "工匠靴", Slot: "feet", Icon: "boots", Grade: 1,
-		Desc:    "结实的工匠靴，鞋头包着薄铁片。",
-		Defense: 1, Agility: 1, SourceKind: "shop", SourceShop: "smith", Price: 90},
-	{ID: 60023, Name: "踏云战靴", Slot: "feet", Icon: "warBoots", Grade: 3,
-		Desc:    "踏云战靴，靴筒织着流云纹，轻便稳当。",
-		Defense: 2, Agility: 2, SourceKind: "shop", SourceShop: "smith", Price: 240},
+		Desc:       "结实的工匠靴，鞋头包着薄铁片。",
+		SourceKind: "shop", SourceShop: "smith", Price: 90},
+	{ID: 60023, Name: "踏云靴", Slot: "feet", Icon: "warBoots", Grade: 3,
+		Desc:       "踏云靴，靴筒织着流云纹，轻便稳当。",
+		SourceKind: "shop", SourceShop: "smith", Price: 240},
 }
 
 var outfitByID = func() map[int]*Outfit {
@@ -110,40 +97,12 @@ func OutfitByID(id int) (*Outfit, bool) {
 	return o, ok
 }
 
-// OutfitStats 是穿戴汇总后的全部属性（含日常加成与套装效果）。
+// OutfitStats 是当前穿戴汇总的三类日常加成。
 type OutfitStats struct {
-	Attack     int
-	Defense    int
-	HP         int
-	Agility    int
 	Gather     int
 	Repair     int
 	Commission int
 }
-
-// OutfitSetTier 是套装件数达到 Count 时增加的属性。
-type OutfitSetTier struct {
-	Count int
-	Stats OutfitStats
-}
-
-// OutfitSetDef 是一套衣着的部件与档位奖励（对齐 wardrobe.js 的 outfitSets）。
-type OutfitSetDef struct {
-	Name  string
-	IDs   []int
-	Tiers []OutfitSetTier
-}
-
-// OutfitSets 目前只有归雁套装。
-var OutfitSets = []OutfitSetDef{
-	{Name: "归雁", IDs: []int{60005, 60013, 60023}, Tiers: []OutfitSetTier{
-		{Count: 2, Stats: OutfitStats{Attack: 2}},
-		{Count: 3, Stats: OutfitStats{HP: 20}},
-	}},
-}
-
-// BaseCombat 是裸装时的基础战斗四维。
-var BaseCombat = OutfitStats{Attack: 8, Defense: 2, HP: 100, Agility: 5}
 
 // FreshOutfit 返回初始三个部位的穿戴。
 func FreshOutfit() map[string]int {
@@ -198,7 +157,7 @@ func UnlockOutfit(h *Hero, id int) bool {
 	return true
 }
 
-// OutfitStatsFor 汇总当前穿着的属性与套装效果。
+// OutfitStatsFor 汇总当前穿着的日常加成。
 func OutfitStatsFor(h *Hero) OutfitStats {
 	var total OutfitStats
 	for _, slot := range OutfitSlots {
@@ -206,74 +165,11 @@ func OutfitStatsFor(h *Hero) OutfitStats {
 		if !ok || o.Slot != slot {
 			continue
 		}
-		total.Attack += o.Attack
-		total.Defense += o.Defense
-		total.HP += o.HP
-		total.Agility += o.Agility
 		total.Gather += o.Gather
 		total.Repair += o.Repair
 		total.Commission += o.Commission
 	}
-	for _, set := range OutfitSets {
-		count := 0
-		for _, id := range set.IDs {
-			for _, worn := range h.Outfit {
-				if worn == id {
-					count++
-					break
-				}
-			}
-		}
-		for _, tier := range set.Tiers {
-			if count >= tier.Count {
-				total.Attack += tier.Stats.Attack
-				total.Defense += tier.Stats.Defense
-				total.HP += tier.Stats.HP
-				total.Agility += tier.Stats.Agility
-				total.Gather += tier.Stats.Gather
-				total.Repair += tier.Stats.Repair
-				total.Commission += tier.Stats.Commission
-			}
-		}
-	}
 	return total
-}
-
-// CombatStatsFor 返回含基础四维的最终战斗属性。
-func CombatStatsFor(h *Hero) OutfitStats {
-	s := OutfitStatsFor(h)
-	return OutfitStats{
-		Attack:  BaseCombat.Attack + s.Attack,
-		Defense: BaseCombat.Defense + s.Defense,
-		HP:      BaseCombat.HP + s.HP,
-		Agility: BaseCombat.Agility + s.Agility,
-	}
-}
-
-// PowerOf 是展示用战力评分（不参与实际伤害计算）。
-func PowerOf(h *Hero) int {
-	s := CombatStatsFor(h)
-	return int(math.Round(float64(s.Attack*10+s.Defense*8+s.Agility*5) + float64(s.HP)*0.5))
-}
-
-// SetCount 返回某套装的当前部件数。
-func SetCount(h *Hero, name string) int {
-	for _, set := range OutfitSets {
-		if set.Name != name {
-			continue
-		}
-		count := 0
-		for _, id := range set.IDs {
-			for _, worn := range h.Outfit {
-				if worn == id {
-					count++
-					break
-				}
-			}
-		}
-		return count
-	}
-	return 0
 }
 
 // EquipOutfit 穿上一件已拥有的衣着。成功后写入随身账簿。
@@ -299,7 +195,7 @@ func EquipOutfit(h *Hero, id int) (string, error) {
 		h.Outfit = FreshOutfit()
 	}
 	h.Outfit[o.Slot] = id
-	return logBag(h, "换上 "+o.Name+" · 战力 "+itoa(PowerOf(h))), nil
+	return logBag(h, "换上 "+o.Name), nil
 }
 
 // UnequipOutfit 卸下某个部位的衣着。
@@ -316,7 +212,7 @@ func UnequipOutfit(h *Hero, slot string) (string, error) {
 		return "", ruleErr("这个部位没有穿衣着")
 	}
 	h.Outfit[slot] = 0
-	return logBag(h, "卸下 "+o.Name+" · 战力 "+itoa(PowerOf(h))), nil
+	return logBag(h, "卸下 "+o.Name), nil
 }
 
 // BuyOutfit 在对应商铺购买一件衣着（不占行囊格）。

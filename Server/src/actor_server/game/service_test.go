@@ -725,7 +725,7 @@ func TestWardrobeCommandsThroughService(t *testing.T) {
 	}
 	r = cmd("w-equip", 2, "equip", 60002, "")
 	if r.GetCode() != pb.GameCode_GAME_CODE_OK || r.GetVersion() != 3 ||
-		!strings.HasPrefix(r.GetMessage(), "换上 绣梅春衫 · 战力 ") ||
+		r.GetMessage() != "换上 绣梅春衫" ||
 		r.GetState().Hero.Outfit["robe"] != 60002 {
 		t.Fatalf("equip outfit: code=%v v=%d msg=%q robe=%d", r.GetCode(), r.GetVersion(), r.GetMessage(), r.GetState().Hero.Outfit["robe"])
 	}

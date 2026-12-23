@@ -15,7 +15,7 @@ func TestWardrobeDefaultsAndLegacyRestore(t *testing.T) {
 	if !reflect.DeepEqual(s.Hero.Outfit, FreshOutfit()) {
 		t.Fatalf("initial outfit = %v", s.Hero.Outfit)
 	}
-	if len(Outfits) != 13 || len(OutfitSlots) != 3 {
+	if len(Outfits) != 12 || len(OutfitSlots) != 3 {
 		t.Fatalf("wardrobe catalog: outfits=%d slots=%d", len(Outfits), len(OutfitSlots))
 	}
 
@@ -70,58 +70,44 @@ func TestWardrobeDefaultsAndLegacyRestore(t *testing.T) {
 	}
 }
 
-func TestWardrobeEquipStatsAndSets(t *testing.T) {
+func TestWardrobeEquipAndDailyBonuses(t *testing.T) {
 	s := Start()
 	p := &s.Hero
-	// 初始：青布衫 + 素布头巾 + 布鞋 -> 8/4/110/6，战力 197。
-	if got := CombatStatsFor(p); got != (OutfitStats{Attack: 8, Defense: 4, HP: 110, Agility: 6}) {
-		t.Fatalf("initial combat = %+v", got)
-	}
-	if got := PowerOf(p); got != 197 {
-		t.Fatalf("initial power = %d", got)
+	if got := OutfitStatsFor(p); got != (OutfitStats{}) {
+		t.Fatalf("initial daily bonuses = %+v want zero", got)
 	}
 	if _, err := EquipOutfit(p, 60002); err == nil || err.Error() != "尚未获得这件衣着" {
 		t.Fatalf("equip unowned err = %v", err)
 	}
 
 	UnlockOutfit(p, 60002)
-	if msg, err := EquipOutfit(p, 60002); err != nil || !strings.HasPrefix(msg, "换上 绣梅春衫 · 战力 ") {
+	if msg, err := EquipOutfit(p, 60002); err != nil || msg != "换上 绣梅春衫" {
 		t.Fatalf("equip 60002: msg=%q err=%v", msg, err)
 	}
 	if _, err := EquipOutfit(p, 60002); err == nil || err.Error() != "已经穿着这件衣着" {
 		t.Fatalf("repeat equip err = %v", err)
 	}
-	if got := OutfitStatsFor(p).Gather; got != 1 {
-		t.Fatalf("spring robe gather = %d", got)
+	if got := OutfitStatsFor(p); got != (OutfitStats{Gather: 1}) {
+		t.Fatalf("spring robe bonuses = %+v", got)
 	}
 
 	for _, id := range []int{60005, 60013, 60023} {
 		UnlockOutfit(p, id)
 	}
-	for _, id := range []int{60005, 60013} {
-		if msg, err := EquipOutfit(p, id); err != nil {
-			t.Fatalf("equip %d: %q %v", id, msg, err)
-		}
+	if msg, err := EquipOutfit(p, 60005); err != nil || msg != "换上 归雁礼服" {
+		t.Fatalf("equip formal robe: %q %v", msg, err)
 	}
-	if got := SetCount(p, "归雁"); got != 2 {
-		t.Fatalf("set count = %d want 2", got)
+	if msg, err := EquipOutfit(p, 60013); err != nil || msg != "换上 归雁金冠" {
+		t.Fatalf("equip crown: %q %v", msg, err)
 	}
-	if got := CombatStatsFor(p); got != (OutfitStats{Attack: 20, Defense: 11, HP: 140, Agility: 6}) {
-		t.Fatalf("2-piece shadowless set = %+v", got)
+	if msg, err := EquipOutfit(p, 60023); err != nil || msg != "换上 踏云靴" {
+		t.Fatalf("equip cloud boots: %q %v", msg, err)
 	}
-	if msg, err := EquipOutfit(p, 60023); err != nil {
-		t.Fatalf("equip 60023: %q %v", msg, err)
+	// 穿齐归雁三件也只换外观：没有套装加成或战斗数值。
+	if got := OutfitStatsFor(p); got != (OutfitStats{}) {
+		t.Fatalf("formal set daily bonuses = %+v want zero", got)
 	}
-	if got := SetCount(p, "归雁"); got != 3 {
-		t.Fatalf("set count = %d want 3", got)
-	}
-	if got := CombatStatsFor(p); got != (OutfitStats{Attack: 20, Defense: 13, HP: 160, Agility: 7}) {
-		t.Fatalf("full set = %+v", got)
-	}
-	if got := PowerOf(p); got != 419 {
-		t.Fatalf("full set power = %d want 419", got)
-	}
-	if msg, err := UnequipOutfit(p, "feet"); err != nil || !strings.HasPrefix(msg, "卸下 踏云战靴 · 战力 ") {
+	if msg, err := UnequipOutfit(p, "feet"); err != nil || msg != "卸下 踏云靴" {
 		t.Fatalf("unequip: %q %v", msg, err)
 	}
 	if _, err := UnequipOutfit(p, "feet"); err == nil || err.Error() != "这个部位没有穿衣着" {
@@ -151,8 +137,8 @@ func TestWardrobeBuyCraftAndBonuses(t *testing.T) {
 	if _, err := BuyOutfit(&s, 60002); err == nil || err.Error() != "已经拥有这件衣着" {
 		t.Fatalf("duplicate buy err = %v", err)
 	}
-	if _, err := BuyOutfit(&s, 60007); err == nil || err.Error() != "这件衣着不出售" {
-		t.Fatalf("later outfit buy err = %v", err)
+	if _, err := BuyOutfit(&s, 60007); err == nil || err.Error() != "没有这件衣着" {
+		t.Fatalf("removed outfit buy err = %v", err)
 	}
 	if _, err := CraftOutfit(&s, 60003); err == nil || err.Error() != "材料不足：丝绸" {
 		t.Fatalf("craft without silk err = %v", err)
@@ -172,8 +158,8 @@ func TestWardrobeBuyCraftAndBonuses(t *testing.T) {
 	}
 	Grant(p, "测试", []Drop{{30002, 4}, {30003, 2}}, 0, 0)
 	msg, err = CraftOutfit(&s, 60004)
-	if err != nil || msg != "制成衣着「藤甲猎装」 · 私钱 -120 文" || p.Coins != 620 {
-		t.Fatalf("craft rattan armor: %q %v coins=%d", msg, err, p.Coins)
+	if err != nil || msg != "制成衣着「青藤行装」 · 私钱 -120 文" || p.Coins != 620 {
+		t.Fatalf("craft rattan outfit: %q %v coins=%d", msg, err, p.Coins)
 	}
 	if p.Bag.Goods[30002] != 0 || p.Bag.Goods[30003] != 0 {
 		t.Fatalf("armor crafting left materials: %v", p.Bag.Goods)
@@ -248,7 +234,7 @@ func TestWardrobeRoundTripPreservesOutfit(t *testing.T) {
 	if !reflect.DeepEqual(out.Hero.Closet, s.Hero.Closet) || !reflect.DeepEqual(out.Hero.Outfit, s.Hero.Outfit) {
 		t.Fatalf("roundtrip lost wardrobe: %v / %v", out.Hero.Closet, out.Hero.Outfit)
 	}
-	if PowerOf(&out.Hero) != PowerOf(p) {
-		t.Fatal("power changed after roundtrip")
+	if OutfitStatsFor(&out.Hero) != OutfitStatsFor(p) {
+		t.Fatal("daily outfit bonuses changed after roundtrip")
 	}
 }

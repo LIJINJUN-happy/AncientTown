@@ -20,17 +20,8 @@ type parityCheck struct {
 	Room20001 *int            `json:"room_20001"`
 	Income    IncomeResult    `json:"income"`
 	Cap       int             `json:"cap"`
-	Power     int             `json:"power"`
-	Combat    combatCheck     `json:"combat"`
 	Cost      Bill            `json:"cost"`
 	Solved    map[string]bool `json:"solved"`
-}
-
-type combatCheck struct {
-	Attack  int `json:"attack"`
-	Defense int `json:"defense"`
-	HP      int `json:"hp"`
-	Agility int `json:"agility"`
 }
 
 type parityFixture struct {
@@ -209,7 +200,7 @@ func parityTown(t *testing.T) *State {
 }
 
 // parityWardrobe 逐项复现 parity_client.mjs 的 wardrobe 场景：
-// 买衣、换装、采集加成、裁衣、打造战甲、归雁三件套与卸下/重穿。
+// 买衣、换装、采集加成、裁衣、打造青藤行装与归雁礼服，以及卸下/重穿。
 func parityWardrobe(t *testing.T) *State {
 	t.Helper()
 	s := Start()
@@ -365,14 +356,6 @@ func TestGoldenParityWithClient(t *testing.T) {
 			}
 			if got := Cap(st); got != check.Cap {
 				t.Fatalf("cap=%d want %d", got, check.Cap)
-			}
-			if got := PowerOf(&st.Hero); got != check.Power {
-				t.Fatalf("power=%d want %d", got, check.Power)
-			}
-			if got := CombatStatsFor(&st.Hero); got.Attack != check.Combat.Attack ||
-				got.Defense != check.Combat.Defense || got.HP != check.Combat.HP ||
-				got.Agility != check.Combat.Agility {
-				t.Fatalf("combat=%+v want %+v", got, check.Combat)
 			}
 			if got := Cost(st, 0); got != check.Cost {
 				t.Fatalf("cost=%+v want %+v", got, check.Cost)

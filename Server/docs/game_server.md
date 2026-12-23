@@ -1,6 +1,6 @@
 # 云溪镇游戏业务服务端设计
 
-本文对应《云溪镇 · 初入云溪》第一章在 `Server` 内的服务端实现：**行囊 / 商店 / 采集 / 兑换 / 衣橱衣着与战力**、
+本文对应《云溪镇 · 初入云溪》第一章在 `Server` 内的服务端实现：**行囊 / 商店 / 采集 / 兑换 / 衣橱衣着与日常加成**、
 **18 节主线剧情与谜题 / 家书 / 请客**、**镇务经营 / 乡里委托 / 18 处地标**，以及**服务端权威时钟、
 版本并发、幂等与持久化**。协议定义见 [game.proto](../proto/mutual_pb/pb_src/game.proto)。
 
@@ -27,7 +27,7 @@
 | 包长受限 | 4092 B 业务载荷上限内工作：快照不带 `history/ledger` 全文，日志和账簿用 `C2SGameLog` 分页读取；已用 18 节全流程测试逐条检查快照大小 |
 | 双编码可用 | 同一份 `game.proto`：protobuf 用二进制，json 用 `protojson` 标准 JSON 映射；两种模式都跑通真实网关 e2e |
 
-明确不在本次范围：多人同镇、自由建屋、战斗、完整账号体系（当前是 bearer token）、
+游戏不设战斗；明确不在本次范围：多人同镇、自由建屋、完整账号体系（当前是 bearer token）、
 客户端改造。服务器权威移动已另行实现在 `interactive_server`。
 
 ---
@@ -76,9 +76,9 @@ interactive、10–12 与 16 投递给客户端所在 Session。
 
 | 客户端 | Go | 复刻内容 |
 | --- | --- | --- |
-| `inventory/catalog.js` | `src/game/catalog.go` | 30 件物品（名称/价格/品质/描述/效果/堆叠上限 99、999、1）、7 个商店、7 个采集点与工具、6 个兑换项 |
+| `inventory/catalog.js` | `src/game/catalog.go` | 30 件物品（名称/价格/品质/描述/效果/堆叠上限 99、999、1）、7 个商店、7 个采集点与工具、3 个兑换项 |
 | `inventory/economy.js` | `src/game/bag.go` | `freshBag/slots/room/change/grant/claim/nearby/yieldAt/gather/trade/exchange/use`；40→100 格、待领队列、未读标记、最近 40 笔账簿、工具/竹篮/一次性采集加成、捐赠、情谊、民心 |
-| `inventory/wardrobe.js` | `src/game/wardrobe.go` | 13 件衣着的 ID/名称/部位/品质/说明/属性/获取途径（初始/商铺/裁衣/主线/后续）、归雁套装、基础四维与战力、`equip/unequip/buy_outfit/craft_outfit`、衣橱旧档修复；采集/修缮/委托三类日常加成的查询 |
+| `inventory/wardrobe.js` | `src/game/wardrobe.go` | 12 件衣着的 ID/名称/部位/品质/说明/获取途径（初始/商铺/裁衣/主线）、`equip/unequip/buy_outfit/craft_outfit`、衣橱旧档修复；采集/修缮/委托三类日常加成的查询。已移除全部战斗数值与套装加成 |
 | `journey.js` | `src/game/journey.go` | 18 节主线表、`places`、`letters`、`recipes`、`canals`、`Solved/Rotate/Irrigate`、`Complete/ReadNote/Eat`、`Inventory/Objective/Interactions/Rank/Growth` |
 | `story.js` | `src/game/journey.go` | 18 节标题/目标/对白/奖励/选项、三套谜题、三封家书、拼图答案；`steps` 顺序与稳定 ID 不变 |
 | `town.js` + `districts.js` | `src/game/town.go` | `start/restore/date/cap/income/cost/prices/advance/act` 与 12 处新增地点的办理/消耗/产出/修缮 |
@@ -88,9 +88,9 @@ interactive、10–12 与 16 投递给客户端所在 Session。
 
 `src/game/parity_test.go` 读取 `testdata/client_parity.json`。该文件的 `scenarios` 是 Node 直接运行
 **客户端源码**得到的完整存档：两条开市路线的 18 节全流程、背包满格溢出与扩容、采集工具/次日刷新、
-钱庄兑换、镇务接单/办理/修缮/跨日，以及衣橱（买衣、换装、裁衣、打造归雁战甲、归雁三件套、卸下重穿、采集加成）。
+钱庄兑换、镇务接单/办理/修缮/跨日，以及衣橱（买衣、换装、裁衣、打造青藤行装与归雁礼服、卸下重穿、采集加成）。
 Go 执行同一串操作后，把整份存档 JSON 解成 `any` 逐字段深比较
-（客户端 `route:null` 与 Go 空串是唯一归一化），并对照 `rank/inventory/slots/room/income/cap/power/combat/cost/谜题布尔值`。
+（客户端 `route:null` 与 Go 空串是唯一归一化），并对照 `rank/inventory/slots/room/income/cap/cost/谜题布尔值`。
 
 重新生成：
 
@@ -206,7 +206,7 @@ quantity, index, note_id, slot`。**只提交动作，不上传资源/库存/奖
 | `buy` / `sell` / `feast` | — | `town.act` | 市集买米 20 石 / 卖米 20 石得 16 文 / 百家宴（民心 <100） |
 | `accept` | — | `town.act("accept")` | 当前委托未接取时 stage=1 |
 | `deliver` | `index` | `town.act("deliver", i)` | 需已接取且 `index == Jobs[job].Target`；扣资源、发奖励（私钱 8+衣着 commission、威望+5、物品×2），重复完成给 40 文 |
-| `equip` | `item_id` | `wardrobe.equip` | 穿上一件已拥有的衣着；会占对应部位（robe/head/feet），写随身账簿「换上 X · 战力 N」 |
+| `equip` | `item_id` | `wardrobe.equip` | 穿上一件已拥有的衣着；会占对应部位（robe/head/feet），写随身账簿「换上 X」 |
 | `unequip` | `slot` | `wardrobe.unequip` | 卸下 robe/head/feet 的当前衣着；部位为空时拒绝 |
 | `buy_outfit` | `item_id` | `wardrobe.buyOutfit` | 在对应商铺旁购入衣着：不占行囊格，不入 `goods`，只进 `closet`；需未拥有且私钱足够 |
 | `craft_outfit` | `item_id` | `wardrobe.craftOutfit` | 在锦绣坊/铁匠铺旁按配方制作衣着：扣私钱与行囊材料，只进 `closet`；需未拥有 |
@@ -346,7 +346,7 @@ go test ./src/...                             # 含全部服务层/移动测试�
 node test/game/parity_client.mjs               # 可选：重新生成黄金存档后重跑 TestGoldenParityWithClient
 ```
 
-- `src/game`：21 个测试函数，覆盖两条主线路线、全部谜题/拒绝路径、旧档修复、背包溢出/扩容、交易/兑换/采集/使用、镇务/委托/地标/跨年、交互与任务物品、衣橱/衣着属性/套装/购买与裁衣/三类日常加成；`TestGoldenParityWithClient` 与客户端存档逐字段对照（含 wardrobe 场景），`TestStoryTextParityWithClient` 对齐 18 节主线文案，`TestWardrobeDefinitionsParityWithClient` 对齐 13 件衣着与归雁套装。
+- `src/game`：21 个测试函数，覆盖两条主线路线、全部谜题/拒绝路径、旧档修复、背包溢出/扩容、交易/兑换/采集/使用、镇务/委托/地标/跨年、交互与任务物品、衣橱/购买与裁衣/三类日常加成；`TestGoldenParityWithClient` 与客户端存档逐字段对照（含 wardrobe 场景），`TestStoryTextParityWithClient` 对齐 18 节主线文案，`TestWardrobeDefinitionsParityWithClient` 对齐 12 件衣着并锁定无战斗字段。
 - `src/actor_server/game`：覆盖 Enter/账号/两册独立、版本冲突、回执重放（含重启后）、时钟 1×/5×/暂停/空闲自动暂停、日志分页与字节预算、18 节全流程及响应包长、最坏情况包长、JSON/protobuf 双编码、协议表号与路由；位置测试改为从权威 `player_presence` 读取，并验证旧 Move 拒绝与位置存储故障 fail-closed。
 - `src/movement` 与 `src/interactive_server/movement`：地图/规则客户端对照、输入速率与碰撞、动态桥/摊位、所有权 epoch 栅栏、重启恢复和落库失败不确认；详见 [movement_server.md](./movement_server.md)。
 

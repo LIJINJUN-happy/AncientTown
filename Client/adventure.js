@@ -26,7 +26,6 @@ import {
   solved,
 } from "./journey.js";
 import { advance, record } from "./town.js";
-import { powerOf } from "./inventory/wardrobe.js";
 import { explorePlaces } from "./worldmap.js";
 
 const q = (sel) => document.querySelector(sel);
@@ -131,7 +130,7 @@ export function adventure(s, ui) {
     if (tab === "friends")
       return [
         "情谊与礼遇",
-        `<div class="person">${avatar(6)}<span><b>诗落凝 · ${rank(p)}</b><small>个人威望 ${p.fame}　私钱 ${p.coins} 文　战力 ${powerOf(p)}</small></span></div>
+        `<div class="person">${avatar(6)}<span><b>诗落凝 · ${rank(p)}</b><small>个人威望 ${p.fame}　私钱 ${p.coins} 文</small></span></div>
       <p>镇库与私钱分开记。民心是全镇的底气，威望是诗落凝个人的声望；办成乡里委托可得 8 文私钱、5 点威望。</p>
       <h3>威望礼遇</h3>${[
         [35, "热心乡邻 · 修缮工钱九折"],

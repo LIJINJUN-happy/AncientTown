@@ -3,35 +3,15 @@ import { items, shops } from "./catalog.js";
 // 衣着是独立的“衣橱收藏”，不占行囊格。每个部位只有当前穿戴的一件生效。
 export const outfitSlots = ["robe", "head", "feet"];
 export const slotNames = { robe: "衣袍", head: "头饰", feet: "鞋履" };
-export const statNames = {
-  attack: "攻击",
-  defense: "防御",
-  hp: "气血",
-  agility: "身法",
-};
-export const baseCombat = { attack: 8, defense: 2, hp: 100, agility: 5 };
-
-const stat = (
-  attack = 0,
-  defense = 0,
-  hp = 0,
-  agility = 0,
-  gather = 0,
-  repair = 0,
-  commission = 0,
-) => ({
-  attack,
-  defense,
-  hp,
-  agility,
+const stat = (gather = 0, repair = 0, commission = 0) => ({
   gather,
   repair,
   commission,
 });
 const source = (kind, extra = {}) => ({ kind, ...extra });
 
-// id、名称、部位、图标、品质、说明、属性、获取方式与主角外观配色。
-// 首批衣着：日常装偏采集/经营，战装偏攻防；归雁套装的 3 件合计见 outfitStats。
+// id、名称、部位、图标、品质、说明、日常加成、获取方式与主角外观配色。
+// 衣着没有战斗或其他数值对抗：只有少数具有采集、修缮或委托私钱加成。
 const rows = [
   {
     id: 60001,
@@ -40,7 +20,7 @@ const rows = [
     icon: "robe",
     grade: 0,
     desc: "诗落凝回镇时穿的旧衣。青布洗得发白，针脚却密实。",
-    stats: stat(0, 1, 5, 0),
+    stats: stat(),
     source: source("initial"),
     look: { coat: "#3e6d76", hem: "#29454d", belt: "#8a4733" },
   },
@@ -51,7 +31,7 @@ const rows = [
     icon: "springRobe",
     grade: 2,
     desc: "锦绣坊新裁的春衫，衣摆绣一枝白梅；走动时，袖口藏着微风。",
-    stats: stat(0, 2, 10, 1, 1),
+    stats: stat(1),
     source: source("shop", { shop: "silkShop", price: 180 }),
     look: { coat: "#c45f70", hem: "#5b3344", belt: "#2f6b6f" },
   },
@@ -62,7 +42,7 @@ const rows = [
     icon: "apron",
     grade: 1,
     desc: "耐脏耐磨的工匠围裳，腰间可插刻刀与木尺。",
-    stats: stat(0, 2, 10, 0, 0, 5),
+    stats: stat(0, 5),
     source: source("craft", {
       shop: "silkShop",
       cash: 80,
@@ -75,12 +55,12 @@ const rows = [
   },
   {
     id: 60004,
-    name: "藤甲猎装",
+    name: "青藤行装",
     slot: "robe",
     icon: "armor",
     grade: 2,
-    desc: "老藤浸油编成，轻便坚韧，适合山野行走。",
-    stats: stat(2, 5, 20, 2),
+    desc: "老藤浸油编成的行装，轻便坚韧，适合山野行走。",
+    stats: stat(),
     source: source("craft", {
       shop: "smith",
       cash: 120,
@@ -93,12 +73,12 @@ const rows = [
   },
   {
     id: 60005,
-    name: "归雁战甲",
+    name: "归雁礼服",
     slot: "robe",
     icon: "warArmor",
     grade: 4,
-    desc: "归雁纹札甲，胸前护心铜镜映着旧灯的光。",
-    stats: stat(8, 8, 30, -1),
+    desc: "暗红底色的归雁礼服，胸前嵌一面铜镜，映着旧灯的光。",
+    stats: stat(),
     source: source("craft", {
       shop: "smith",
       cash: 600,
@@ -117,20 +97,9 @@ const rows = [
     icon: "officialRobe",
     grade: 3,
     desc: "云溪第一位女管事的常服，襟口绣归雁，腰间可悬铜印。",
-    stats: stat(0, 2, 10, 1, 0, 0, 2),
+    stats: stat(0, 0, 2),
     source: source("story", { text: "第一章 · 归雁灯会完成后获得" }),
     look: { coat: "#82354b", hem: "#3a2b3b", belt: "#c59a52", official: true },
-  },
-  {
-    id: 60007,
-    name: "玄色夜行衣",
-    slot: "robe",
-    icon: "nightRobe",
-    grade: 3,
-    desc: "玄色夜行衣，轻便无声；山匪清剿章节开放后可得。",
-    stats: stat(4, 3, 15, 5),
-    source: source("later", { text: "山匪清剿章节（尚未开放）" }),
-    look: { coat: "#303649", hem: "#1b1f2d", belt: "#757b96" },
   },
   {
     id: 60011,
@@ -139,7 +108,7 @@ const rows = [
     icon: "clothHat",
     grade: 0,
     desc: "素布包头，挡尘也挡山风。",
-    stats: stat(0, 1, 5, 0),
+    stats: stat(),
     source: source("initial"),
     look: { head: "cloth" },
   },
@@ -150,7 +119,7 @@ const rows = [
     icon: "hairpin",
     grade: 1,
     desc: "梅枝削成的木簪，簪头雕着一朵小小的白梅。",
-    stats: stat(0, 0, 5, 1),
+    stats: stat(),
     source: source("shop", { shop: "silkShop", price: 60 }),
     look: { head: "wood" },
   },
@@ -160,8 +129,8 @@ const rows = [
     slot: "head",
     icon: "crown",
     grade: 3,
-    desc: "归雁金冠，与归雁战甲、踏云战靴配成一套。",
-    stats: stat(2, 1, 10, 1),
+    desc: "归雁金冠，与归雁礼服、踏云靴相衬。",
+    stats: stat(),
     source: source("shop", { shop: "silkShop", price: 260 }),
     look: { head: "gold" },
   },
@@ -172,7 +141,7 @@ const rows = [
     icon: "clothShoes",
     grade: 0,
     desc: "千层底布鞋，走惯石板路。",
-    stats: stat(0, 0, 0, 1),
+    stats: stat(),
     source: source("initial"),
     look: { shoe: "#40333a", sole: "#ae8d65" },
   },
@@ -183,18 +152,18 @@ const rows = [
     icon: "boots",
     grade: 1,
     desc: "结实的工匠靴，鞋头包着薄铁片。",
-    stats: stat(0, 1, 0, 1),
+    stats: stat(),
     source: source("shop", { shop: "smith", price: 90 }),
     look: { shoe: "#5b4033", sole: "#c5a06c" },
   },
   {
     id: 60023,
-    name: "踏云战靴",
+    name: "踏云靴",
     slot: "feet",
     icon: "warBoots",
     grade: 3,
-    desc: "踏云战靴，靴筒织着流云纹，轻便稳当。",
-    stats: stat(0, 2, 0, 2),
+    desc: "踏云靴，靴筒织着流云纹，轻便稳当。",
+    stats: stat(),
     source: source("shop", { shop: "smith", price: 240 }),
     look: { shoe: "#2f3d52", sole: "#c6a55b" },
   },
@@ -203,16 +172,6 @@ const rows = [
 export const outfits = new Map(rows.map((o) => [o.id, o]));
 export const outfitList = rows;
 export const initialCloset = [60001, 60011, 60021];
-export const outfitSets = [
-  {
-    name: "归雁",
-    ids: [60005, 60013, 60023],
-    tiers: [
-      { count: 2, stats: { attack: 2 } },
-      { count: 3, stats: { hp: 20 } },
-    ],
-  },
-];
 
 export function freshOutfit() {
   return { robe: 60001, head: 60011, feet: 60021 };
@@ -252,7 +211,7 @@ export function unlockOutfit(hero, id) {
   return true;
 }
 
-// 返回当前穿戴的全部属性（不含基础战斗四维）；套装效果也在这里合并。
+// 返回当前穿戴的日常加成：采集、修缮、委托。衣着不再提供任何战斗数值。
 export function outfitStats(hero) {
   const total = stat();
   const worn = hero?.outfit || {};
@@ -261,37 +220,7 @@ export function outfitStats(hero) {
     if (!o || o.slot !== slot) continue;
     for (const key of Object.keys(total)) total[key] += o.stats[key] || 0;
   }
-  for (const set of outfitSets) {
-    const count = set.ids.filter((id) =>
-      Object.values(worn).includes(id),
-    ).length;
-    for (const tier of set.tiers)
-      if (count >= tier.count)
-        for (const [key, n] of Object.entries(tier.stats)) total[key] += n;
-  }
   return total;
-}
-
-export function combatStats(hero) {
-  const s = outfitStats(hero);
-  return {
-    attack: baseCombat.attack + s.attack,
-    defense: baseCombat.defense + s.defense,
-    hp: baseCombat.hp + s.hp,
-    agility: baseCombat.agility + s.agility,
-  };
-}
-
-export function powerOf(hero) {
-  const s = combatStats(hero);
-  return Math.round(s.attack * 10 + s.defense * 8 + s.hp * 0.5 + s.agility * 5);
-}
-
-export function setCount(hero, name = "归雁") {
-  const set = outfitSets.find((x) => x.name === name);
-  if (!set) return 0;
-  const worn = Object.values(hero?.outfit || {});
-  return set.ids.filter((id) => worn.includes(id)).length;
 }
 
 export function dailyText(statObj) {
@@ -329,14 +258,14 @@ export function equip(hero, id) {
   if (!hero.closet?.includes(o.id)) return "尚未获得这件衣着";
   if (hero.outfit[o.slot] === o.id) return "已经穿着这件衣着";
   hero.outfit[o.slot] = o.id;
-  return addLedger(hero, "换上 " + o.name + " · 战力 " + powerOf(hero));
+  return addLedger(hero, "换上 " + o.name);
 }
 
 export function unequip(hero, slot) {
   const o = outfits.get(hero.outfit?.[slot]);
   if (!outfitSlots.includes(slot) || !o) return "这个部位没有穿衣着";
   hero.outfit[slot] = 0;
-  return addLedger(hero, "卸下 " + o.name + " · 战力 " + powerOf(hero));
+  return addLedger(hero, "卸下 " + o.name);
 }
 
 export function buyOutfit(s, id) {

@@ -1074,7 +1074,7 @@ function makeTemplate(kind, distant, player = false, look = null) {
     g.oval("#8c5b36", 0.121, 0.986, 0.135, 0.012, 0.013, 0.011);
     g.oval("#8c5b36", 0.163, 0.99, 0.135, 0.012, 0.013, 0.011);
     if (look?.armor) {
-      // 战装：胸甲、护心铜镜与肩甲（只覆盖躯干，不改变专属脸模）。
+      // 盛装的叠片、铜镜与肩饰（只覆盖躯干，不改变专属脸模）。
       const steel = "#8d8b86",
         steelDark = "#5c5b5d";
       g.shape(
@@ -1252,7 +1252,7 @@ function makeTemplate(kind, distant, player = false, look = null) {
 
 export function traveller(outfit) {
   // kind=1 的及踝长衣与裙摆绣梅为诗落凝提供女子轮廓；脸与发饰另走专属的 sculptHeroHead。
-  // 衣着只换配色、头饰与战甲/管事袍叠层；脸模本身保持不变。
+  // 衣着只换配色、头饰与盛装/管事袍叠层；脸模本身保持不变。
   const worn = outfit || freshOutfit();
   const robe = outfits.get(+worn.robe),
     head = outfits.get(+worn.head),

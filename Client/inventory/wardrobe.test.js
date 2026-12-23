@@ -12,12 +12,11 @@ import {
   craftOutfit,
   unlockOutfit,
   outfitStats,
-  combatStats,
-  powerOf,
-  setCount,
+  outfitList,
   freshOutfit,
   initialCloset,
 } from "./wardrobe.js";
+import * as wardrobe from "./wardrobe.js";
 
 const place = (p, key) => {
   [p.x, p.z] = locations[key].at;
@@ -55,50 +54,39 @@ test("衣橱旧档自动补齐初始三件，并清理未知/错部位衣着", (
   assert.ok(restore(done).hero.closet.includes(60006));
 });
 
-test("穿戴、卸下与归雁套装：属性汇总与战力", () => {
+test("穿戴与卸下只换外观，衣橱不再有战斗数值或套装加成", () => {
   const s = start(),
     p = s.hero;
-  // 初始一套：青布衫 + 素布头巾 + 布鞋 -> 8/4/110/6，战力 197。
-  assert.deepEqual(combatStats(p), {
-    attack: 8,
-    defense: 4,
-    hp: 110,
-    agility: 6,
-  });
-  assert.equal(powerOf(p), 197);
+  assert.deepEqual(outfitStats(p), { gather: 0, repair: 0, commission: 0 });
+  assert.equal(wardrobe.combatStats, undefined);
+  assert.equal(wardrobe.powerOf, undefined);
+  assert.equal(wardrobe.outfitSets, undefined);
+  assert.equal(outfitList.length, 12);
+  assert.ok(!wardrobe.outfits.has(60007));
+  for (const o of outfitList)
+    assert.deepEqual(Object.keys(o.stats).sort(), [
+      "commission",
+      "gather",
+      "repair",
+    ]);
   assert.equal(equip(p, 60002), "尚未获得这件衣着");
 
   unlockOutfit(p, 60002);
-  assert.match(equip(p, 60002), /^换上 绣梅春衫 · 战力 /);
+  assert.equal(equip(p, 60002), "换上 绣梅春衫");
   assert.equal(p.outfit.robe, 60002);
-  assert.match(p.bag.ledger.at(-1), /换上 绣梅春衫/);
+  assert.equal(p.bag.ledger.at(-1), "换上 绣梅春衫");
   assert.equal(equip(p, 60002), "已经穿着这件衣着");
   assert.equal(outfitStats(p).gather, 1);
 
-  // 归雁三件套：2 件攻击 +2，3 件气血 +20 -> 20/13/160/7，战力 419。
+  // 归雁三件只是盛装收藏，穿齐也不会增加任何战斗数值或额外加成。
   for (const id of [60005, 60013, 60023]) unlockOutfit(p, id);
   equip(p, 60005);
   equip(p, 60013);
-  assert.equal(setCount(p), 2);
-  assert.deepEqual(combatStats(p), {
-    attack: 20,
-    defense: 11,
-    hp: 140,
-    agility: 6,
-  });
-  equip(p, 60023);
-  assert.equal(setCount(p), 3);
-  assert.deepEqual(combatStats(p), {
-    attack: 20,
-    defense: 13,
-    hp: 160,
-    agility: 7,
-  });
-  assert.equal(powerOf(p), 419);
-
-  assert.match(unequip(p, "feet"), /^卸下 踏云战靴 · 战力 /);
+  assert.deepEqual(outfitStats(p), { gather: 0, repair: 0, commission: 0 });
+  assert.equal(equip(p, 60023), "换上 踏云靴");
+  assert.deepEqual(outfitStats(p), { gather: 0, repair: 0, commission: 0 });
+  assert.equal(unequip(p, "feet"), "卸下 踏云靴");
   assert.equal(p.outfit.feet, 0);
-  assert.equal(setCount(p), 2);
   assert.equal(unequip(p, "feet"), "这个部位没有穿衣着");
   assert.equal(equip(p, 99999), "没有这件衣着");
 });
@@ -115,7 +103,7 @@ test("锦绣坊、铁匠铺购买与裁衣/打造：校验位置、私钱和材�
   assert.equal(p.coins, 820);
   assert.ok(p.closet.includes(60002));
   assert.equal(buyOutfit(s, 60002), "已经拥有这件衣着");
-  assert.equal(buyOutfit(s, 60007), "这件衣着不出售");
+  assert.equal(buyOutfit(s, 60007), "没有这件衣着");
   assert.equal(craftOutfit(s, 60002), "这件衣着不能制作");
   assert.equal(craftOutfit(s, 60003), "材料不足：丝绸");
   grant(p, "测试", [[30011, 1]], 0, 0);
@@ -125,7 +113,7 @@ test("锦绣坊、铁匠铺购买与裁衣/打造：校验位置、私钱和材�
   assert.equal(p.bag.goods[30011], undefined);
   assert.ok(p.closet.includes(60003));
 
-  // 铁匠铺：藤甲猎装需要竹材×4、铁矿石×2、120 文。
+  // 铁匠铺：青藤行装需要竹材×4、铁矿石×2、120 文。
   place(p, "smith");
   assert.equal(craftOutfit(s, 60004), "材料不足：竹材");
   grant(
@@ -138,7 +126,7 @@ test("锦绣坊、铁匠铺购买与裁衣/打造：校验位置、私钱和材�
     0,
     0,
   );
-  assert.match(craftOutfit(s, 60004), /^制成衣着「藤甲猎装」 · 私钱 -120 文$/);
+  assert.match(craftOutfit(s, 60004), /^制成衣着「青藤行装」 · 私钱 -120 文$/);
   assert.equal(p.coins, 620);
   assert.equal(p.bag.goods[30002], undefined);
   assert.equal(p.bag.goods[30003], undefined);
@@ -204,7 +192,7 @@ test("衣橱换装只改当前部位，不消耗/丢失衣着；状态可完整�
   const restored = restore(JSON.parse(JSON.stringify(s)));
   assert.deepEqual(restored.hero.closet, snapshot.hero.closet);
   assert.deepEqual(restored.hero.outfit, snapshot.hero.outfit);
-  assert.equal(powerOf(restored.hero), powerOf(p));
+  assert.deepEqual(outfitStats(restored.hero), outfitStats(p));
   equip(p, 60001);
   assert.equal(p.outfit.robe, 60001);
   assert.ok(p.closet.includes(60002));

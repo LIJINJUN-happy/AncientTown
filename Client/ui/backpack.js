@@ -21,13 +21,9 @@ import {
 } from "../inventory/economy.js";
 import {
   outfitList,
-  outfitSets,
   slotNames,
-  statNames,
-  combatStats,
-  powerOf,
-  setCount,
   dailyText,
+  outfitStats,
   equip,
   unequip,
   buyOutfit,
@@ -140,13 +136,7 @@ export function backpack(s, ui) {
     if (category === "衣着") {
       const owned = p.closet.includes(id),
         worn = p.outfit[item.slot] === id;
-      const stats = item.stats;
-      const lines = [];
-      for (const k of ["attack", "defense", "hp", "agility"])
-        if (stats[k])
-          lines.push(statNames[k] + " " + (stats[k] > 0 ? "+" : "") + stats[k]);
-      const daily = dailyText(stats);
-      const set = outfitSets.find((x) => x.ids.includes(id));
+      const daily = dailyText(item.stats);
       let footer;
       if (owned) {
         footer =
@@ -182,7 +172,7 @@ export function backpack(s, ui) {
               "outline",
             );
       } else footer = "<small>" + (item.source.text || "尚未开放") + "</small>";
-      return `<div class="exhibit quality${grade}">${picture(item)}</div><h2>${name}</h2><small>${grades[grade]}　·　衣着 · ${slotNames[item.slot]}</small><p>${desc}</p><p><b>${lines.join("　")}</b>${daily ? "<br>" + daily : ""}</p>${owned ? "" : "<p><small>" + outfitRequirement(s, id) + "</small></p>"}${set ? `<p><small>${set.name}套装：穿戴 2 件 攻击 +2；3 件 气血 +20（当前 ${setCount(p, set.name)}/3）</small></p>` : ""}${footer}`;
+      return `<div class="exhibit quality${grade}">${picture(item)}</div><h2>${name}</h2><small>${grades[grade]}　·　衣着 · ${slotNames[item.slot]}</small><p>${desc}</p><p>${daily ? "<b>" + daily + "</b>" : "<small>日常收藏，无额外加成</small>"}</p>${owned ? "" : "<p><small>" + outfitRequirement(s, id) + "</small></p>"}${footer}`;
     }
     let footer = "",
       n = b.goods[id] || 0;
@@ -267,7 +257,6 @@ export function backpack(s, ui) {
           "衣橱",
         ]
       : ["全部", "货币", "道具", "材料", "任务道具", "衣橱", "寻访", "账簿"];
-    const cs = combatStats(p);
     let body;
     if (tab === "寻访") body = routes();
     else if (tab === "账簿")
@@ -286,11 +275,11 @@ export function backpack(s, ui) {
     else body = grid();
     const pending = Object.entries(b.waiting);
     box.innerHTML = `<div class="rim">
- <div class="bag-head"><img src="${ui.avatar()}" alt=""><div><strong>${shop ? locations[shop].name : tab === "衣橱" ? "诗落凝的衣橱" : "随身行囊"}</strong><small>诗落凝 · ${rank(p)}　威望 ${p.fame}　战力 ${powerOf(p)}</small></div>
+ <div class="bag-head"><img src="${ui.avatar()}" alt=""><div><strong>${shop ? locations[shop].name : tab === "衣橱" ? "诗落凝的衣橱" : "随身行囊"}</strong><small>诗落凝 · ${rank(p)}　威望 ${p.fame}</small></div>
  <div class="purse">${money.map(([key, name, icon, unit]) => `<span>${picture({ icon })}${name} <b>${balance(key)}</b>${unit}</span>`).join("")}</div>${button("close", "×", "quit")}</div>
  <div class="bag-tabs">${shop ? button("back", "‹ 行囊") : ""}${tabs.map((k) => button("tab:" + k, k, k === tab ? "chosen" : "")).join("")}<small>${slots(b)} / ${b.capacity} 格</small></div>
  <div class="bag-body">${body}</div>
-  <div class="bag-foot">${button("friends", "情谊与礼遇")}${pending.length ? button("claim", "待领取 " + pending.reduce((sum, [, n]) => sum + n, 0), "outline") : ""}<span role="status">${message || (tab === "衣橱" ? `战力 ${powerOf(p)} · 攻击 ${cs.attack} · 防御 ${cs.defense} · 气血 ${cs.hp} · 身法 ${cs.agility}` : [b.extra ? "下次采集 +" + b.extra : "", b.boost ? "轻身 " + Math.ceil(b.boost) + " 秒" : ""].filter(Boolean).join(" · ") || "随身财物与镇库分开记账")}</span>${button("tab:寻访", "商铺与采集 ›")}</div></div>`;
+  <div class="bag-foot">${button("friends", "情谊与礼遇")}${pending.length ? button("claim", "待领取 " + pending.reduce((sum, [, n]) => sum + n, 0), "outline") : ""}<span role="status">${message || (tab === "衣橱" ? dailyText(outfitStats(p)) || "衣橱收藏不占行囊格；少数衣着有采集、修缮或委托加成" : [b.extra ? "下次采集 +" + b.extra : "", b.boost ? "轻身 " + Math.ceil(b.boost) + " 秒" : ""].filter(Boolean).join(" · ") || "随身财物与镇库分开记账")}</span>${button("tab:寻访", "商铺与采集 ›")}</div></div>`;
   }
   box.oncancel = (e) => {
     e.preventDefault();

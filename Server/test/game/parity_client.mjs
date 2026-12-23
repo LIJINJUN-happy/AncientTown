@@ -13,14 +13,9 @@ import {
   craftOutfit,
   equip,
   unequip,
-  outfitStats,
-  combatStats,
-  powerOf,
   outfitList,
   outfitSlots,
   initialCloset,
-  baseCombat,
-  outfitSets,
 } from "../../../Client/inventory/wardrobe.js";
 import { places, steps, letters, recipes, chapters, roles } from "../../../Client/story.js";
 
@@ -165,7 +160,7 @@ function wardrobeScenario() {
   trade(p, "silkShop", "buy", 30011, 2);
   craftOutfit(s, 60003);
   equip(p, 60003);
-  // 铁匠铺：买靴、买料，做藤甲猎装与归雁战甲，穿上战靴。
+  // 铁匠铺：买靴、买料，做青藤行装与归雁礼服，穿上踏云靴。
   at(s, "smith");
   trade(p, "smith", "buy", 30002, 4);
   trade(p, "smith", "buy", 30003, 8);
@@ -177,7 +172,7 @@ function wardrobeScenario() {
   equip(p, 60004);
   craftOutfit(s, 60005);
   equip(p, 60005);
-  // 回锦绣坊买归雁金冠，配齐归雁三件套（2 件攻击 +2、3 件气血 +20）。
+  // 回锦绣坊买归雁金冠，配齐归雁三件（纯外观收藏）。
   at(s, "silkShop");
   buyOutfit(s, 60013);
   equip(p, 60013);
@@ -206,8 +201,6 @@ for (const [name, s] of Object.entries(scenarios)) {
     room_20001: p.bag.goods[20001] ? room(p.bag, 20001) : null,
     income: income(s),
     cap: cap(s),
-    power: powerOf(p),
-    combat: combatStats(p),
     cost: cost(s, 0),
     solved: {
       join: solved("join", answers.join),
@@ -251,11 +244,10 @@ const story = {
   canals,
 };
 
-// 衣着定义也逐字段对照，避免两端 ID / 数值 / 获取途径 / 套装漂移（look 只属于客户端外观）。
+// 衣着定义也逐字段对照，避免两端 ID / 日常加成 / 获取途径漂移（look 只属于客户端外观）。
 const wardrobe = {
   slots: outfitSlots,
   initial: initialCloset,
-  base: baseCombat,
   outfits: outfitList.map((o) => ({
     id: o.id,
     name: o.name,
@@ -263,10 +255,6 @@ const wardrobe = {
     icon: o.icon,
     grade: o.grade,
     desc: o.desc,
-    attack: o.stats.attack,
-    defense: o.stats.defense,
-    hp: o.stats.hp,
-    agility: o.stats.agility,
     gather: o.stats.gather,
     repair: o.stats.repair,
     commission: o.stats.commission,
@@ -277,7 +265,6 @@ const wardrobe = {
     craftItems: (o.source.items || []).map(([ID, N]) => ({ ID, N })),
     sourceText: o.source.text || "",
   })),
-  sets: outfitSets,
 };
 
 writeFileSync(out, JSON.stringify({ source: "Client rules via test/game/parity_client.mjs", story, wardrobe, scenarios, checks }, null, 1) + "\n", "utf8");
