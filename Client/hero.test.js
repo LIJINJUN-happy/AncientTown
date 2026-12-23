@@ -57,6 +57,18 @@ test("换装换衣色、头饰与礼服叠层，保留诗落凝的专属脸模�
     formal.children[0].geometry.attributes.position.count >
       plain.children[0].geometry.attributes.position.count,
   );
+  for (const [id, style] of [
+    [60014, "apricot"],
+    [60015, "bamboo"],
+  ]) {
+    const m = traveller({ robe: 60001, head: id, feet: 60021 });
+    assert.equal(m.userData.headgear, style);
+    assert.equal(m.children.length, 6);
+    assert.ok(
+      m.children[0].geometry.attributes.position.count >
+        plain.children[0].geometry.attributes.position.count,
+    );
+  }
   // 衣橱清空衣袍时仍有里衣，不会出现没有身体的模型。
   const bare = traveller({ robe: 0, head: 0, feet: 0 });
   bare.updateMatrixWorld(true);
@@ -67,7 +79,7 @@ test("换装换衣色、头饰与礼服叠层，保留诗落凝的专属脸模�
   }
 });
 
-test("随身配件跟着衣袍走：木背架、行卷和长红带已移除，六套衣服各有自己的点睛物", () => {
+test("随身配件跟着衣袍走：木背架、行卷和长红带已移除，八件衣袍各有自己的点睛物", () => {
   const gear = {
     60001: ["pouch", "#b89a67"],
     60002: ["sachet", "#f2d7ad"],
@@ -75,6 +87,8 @@ test("随身配件跟着衣袍走：木背架、行卷和长红带已移除，�
     60004: ["roll", "#3e5548"],
     60005: ["none", null],
     60006: ["none", null],
+    60008: ["sachet", "#f2d7ad"],
+    60009: ["none", null],
   };
   const hasColor = (model, hex) => {
     const [r, g, b] = new T.Color(hex).toArray();
@@ -88,23 +102,22 @@ test("随身配件跟着衣袍走：木背架、行卷和长红带已移除，�
         return true;
     return false;
   };
+  const accents = {
+    "#b89a67": "pouch",
+    "#f2d7ad": "sachet",
+    "#74452c": "tools",
+    "#3e5548": "roll",
+  };
   for (const [id, [style, accent]] of Object.entries(gear)) {
     const m = traveller({ robe: +id, head: 60011, feet: 60021 });
     assert.equal(m.userData.gear, style);
     // 旧造型的木箱、黄竹条、浅色行卷与长红带都不能再出现在任何衣袍上。
     for (const old of ["#875028", "#e8b559", "#f4cc85", "#436052", "#b22c1d"])
       assert.equal(hasColor(m, old), false, `${id} 还保留旧背架色 ${old}`);
-    const accents = {
-      "#b89a67": "pouch",
-      "#f2d7ad": "sachet",
-      "#74452c": "tools",
-      "#3e5548": "roll",
-    };
     for (const [hex, owner] of Object.entries(accents))
       assert.equal(
         hasColor(m, hex),
-        +id ===
-          { pouch: 60001, sachet: 60002, tools: 60003, roll: 60004 }[owner],
+        style === owner,
         `${id} 的 ${owner} 配件不符`,
       );
     if (accent) assert.ok(hasColor(m, accent), `${id} 缺少 ${style} 配件`);

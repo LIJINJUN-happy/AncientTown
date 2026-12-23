@@ -498,8 +498,16 @@ function sculptHeroHead(g, skin, accent, look = {}) {
     pearl = "#fff4df";
   const headgear = look.head || "none",
     metal =
-      headgear === "gold" ? gold : headgear === "wood" ? "#82522f" : "#cdbb9a",
-    pendant = headgear !== "cloth" && headgear !== "none",
+      headgear === "gold"
+        ? gold
+        : headgear === "wood"
+          ? "#82522f"
+          : headgear === "bamboo"
+            ? "#b6c3bc"
+            : headgear === "apricot"
+              ? "#b07d52"
+              : "#cdbb9a",
+    pendant = ["wood", "gold", "bamboo"].includes(headgear),
     crown = headgear === "gold";
   const eyes = new Sculpt(g.distant);
 
@@ -800,11 +808,12 @@ function sculptHeroHead(g, skin, accent, look = {}) {
       g.oval(gold, x, 0.377 - Math.abs(x) * 0.28, -0.064, 0.025, 0.05, 0.021);
     g.oval(jade, 0, 0.311, 0.04, 0.018, 0.025, 0.009);
   }
-  // 鬓边一朵白梅，金蕊。
+  // 鬓边一朵白梅，金蕊；杏花绢花把两鬓的素梅换成一左一右的杏花。
+  const blossomColor = headgear === "apricot" ? "#f2b394" : silk;
   for (let n = 0; n < 5; n++) {
     const a = (n * tau) / 5;
     g.oval(
-      silk,
+      blossomColor,
       -0.178 + Math.sin(a) * 0.027,
       0.235 + Math.cos(a) * 0.027,
       0.133,
@@ -816,6 +825,28 @@ function sculptHeroHead(g, skin, accent, look = {}) {
     );
   }
   g.oval(gold, -0.178, 0.235, 0.151, 0.015, 0.015, 0.01);
+  if (headgear === "apricot") {
+    for (let n = 0; n < 5; n++) {
+      const a = (n * tau) / 5;
+      g.oval(
+        blossomColor,
+        0.178 + Math.sin(a) * 0.027,
+        0.235 + Math.cos(a) * 0.027,
+        0.133,
+        0.019,
+        0.031,
+        0.013,
+        a,
+        0.25,
+      );
+    }
+    g.oval(gold, 0.178, 0.235, 0.151, 0.015, 0.015, 0.01);
+  }
+  if (headgear === "bamboo") {
+    g.oval("#6d9c7b", 0.175, 0.292, 0.112, 0.021, 0.078, 0.011, -0.48, -0.2);
+    g.oval("#8bb49a", 0.214, 0.253, 0.1, 0.019, 0.063, 0.01, 0.28, -0.25);
+    g.oval("#5b886b", 0.143, 0.318, 0.112, 0.015, 0.052, 0.009, 0.42, -0.18);
+  }
 
   const eyeMesh = eyes.finish("eyes", 0, -0.02, 0);
   eyeMesh.geometry.translate(0, 0.02, 0);
@@ -1316,6 +1347,7 @@ export function traveller(outfit) {
   m.scale.setScalar(0.58);
   m.name = "诗落凝";
   m.userData.gear = look.gear || "none";
+  m.userData.headgear = look.head || "none";
   return m;
 }
 export function resident(i) {

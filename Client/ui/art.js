@@ -16,6 +16,17 @@ const bowl =
   oval(32, 31, 24, 8, "#f3d391") +
   path("M8 31Q30 44 56 31Q49 54 32 54Q15 54 8 31", cream) +
   path("M14 41Q32 51 50 41M18 45Q32 53 46 45");
+const blossom = (x, y, r, color) =>
+  Array.from({ length: 5 }, (_, i) => {
+    const a = (i * Math.PI * 2) / 5;
+    return oval(
+      x + Math.sin(a) * r * 0.55,
+      y + Math.cos(a) * r * 0.55,
+      r * 0.48,
+      r * 0.72,
+      color,
+    );
+  }).join("") + oval(x, y, r * 0.27, r * 0.27, gold);
 const art = {
   coin:
     oval(32, 34, 23, 23, wood) +
@@ -116,6 +127,24 @@ const art = {
     oval(40, 47, 3, 3, cream) +
     oval(43, 43, 3, 3, cream) +
     oval(37, 43, 3, 3, cream),
+  apricotRobe:
+    path(
+      "M22 13L10 21L4 41L15 45L18 34V57H46V34L49 45L60 41L54 21L42 13L32 21Z",
+      "#d68f6b",
+    ) +
+    path("M22 13L32 21L42 13M32 21V33M21 36H43", cream) +
+    path("M20 44Q28 38 33 46M31 50Q39 43 47 49", "#4d776b") +
+    blossom(23, 48, 5.5, "#ffe1c5") +
+    blossom(40, 51, 5.5, "#ffe1c5"),
+  moonRobe:
+    path(
+      "M22 13L10 21L4 41L15 45L18 34V57H46V34L49 45L60 41L54 21L42 13L32 21Z",
+      "#cdd9d0",
+    ) +
+    path("M22 13L32 21L42 13M32 21V33M21 36H43", cream) +
+    path("M20 55H46M22 50H44", "#72877f") +
+    oval(32, 36, 5, 3.5, "#9d4e63") +
+    oval(32, 36, 2, 2, gold),
   apron:
     path(
       "M22 13L10 21L4 41L15 45L18 34V57H46V34L49 45L60 41L54 21L42 13L32 21Z",
@@ -158,6 +187,19 @@ const art = {
     oval(48, 15, 3, 3, gold) +
     path("M52 29L56 45", red) +
     oval(56, 47, 3, 3, jade),
+  apricotHair:
+    path("M9 53L40 22", "#b07d52") +
+    path("M14 48Q23 42 27 47Q21 53 14 48", "#759d7e") +
+    blossom(44, 19, 12, "#edaa8b") +
+    blossom(53, 37, 8.5, "#f4c2a4") +
+    path("M44 27Q46 37 52 43", "#b07d52"),
+  bambooPin:
+    path("M9 52L50 15", "#b6c3bc") +
+    path("M36 26Q45 9 58 15Q50 29 36 26", "#669779") +
+    path("M32 33Q43 27 52 33Q43 41 32 33", "#8bb09a") +
+    oval(56, 17, 3, 3, jade) +
+    path("M50 32L51 45", "#c5d1ca") +
+    oval(51, 47, 3, 3, jade),
   crown:
     path("M10 43L15 18L25 32L32 12L39 32L49 18L54 43Z", gold) +
     path("M10 43H54V50H10Z", "#d99b38") +
@@ -171,6 +213,22 @@ const art = {
     ) +
     path("M14 50Q32 56 52 50", "#ae8d65") +
     path("M24 33L27 43M30 34L33 44", cream),
+  embroideredShoes:
+    path(
+      "M12 42Q17 27 29 31Q38 28 42 37L54 45Q58 52 49 52H14Q8 51 12 42Z",
+      "#9a534c",
+    ) +
+    path("M14 50Q32 56 52 50", "#d2b080") +
+    blossom(36, 43, 5, "#ffe1c5") +
+    oval(43, 47, 2.2, 2.2, cream),
+  bambooShoes:
+    path(
+      "M12 42Q17 27 29 31Q38 28 42 37L54 45Q58 52 49 52H14Q8 51 12 42Z",
+      "#476b5d",
+    ) +
+    path("M14 50Q32 56 52 50", "#cdb181") +
+    path("M27 34Q33 40 39 38Q34 45 27 34", "#97b59a") +
+    path("M33 45Q41 43 46 46", "#cdb181"),
   boots:
     path("M18 14H34L33 40Q43 37 49 45L52 51Q54 57 45 57H16V36Z", "#5b4033") +
     path("M16 51H51M18 20H33", "#c5a06c"),

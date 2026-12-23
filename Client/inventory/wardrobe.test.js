@@ -61,7 +61,7 @@ test("穿戴与卸下只换外观，衣橱不再有战斗数值或套装加成",
   assert.equal(wardrobe.combatStats, undefined);
   assert.equal(wardrobe.powerOf, undefined);
   assert.equal(wardrobe.outfitSets, undefined);
-  assert.equal(outfitList.length, 12);
+  assert.equal(outfitList.length, 18);
   assert.deepEqual(outfits.get(60001).look, {
     coat: "#789573",
     hem: "#4e6652",
@@ -95,6 +95,43 @@ test("穿戴与卸下只换外观，衣橱不再有战斗数值或套装加成",
   assert.equal(p.outfit.feet, 0);
   assert.equal(unequip(p, "feet"), "这个部位没有穿衣着");
   assert.equal(equip(p, 99999), "没有这件衣着");
+});
+
+test("锦绣坊新增六件纯外观衣饰：正确入橱、可穿戴、无数值加成", () => {
+  const added = [
+    [60008, "杏花小袄", "robe", 260],
+    [60009, "月白襦裙", "robe", 300],
+    [60014, "杏花绢花", "head", 90],
+    [60015, "竹叶银簪", "head", 150],
+    [60024, "杏花绣履", "feet", 90],
+    [60025, "青竹履", "feet", 110],
+  ];
+  const s = start(),
+    p = s.hero;
+  for (const [id, name, slot, price] of added) {
+    const o = outfits.get(id);
+    assert.ok(o, `缺少新衣着 ${id}`);
+    assert.equal(o.name, name);
+    assert.equal(o.slot, slot);
+    assert.equal(o.source.kind, "shop");
+    assert.equal(o.source.shop, "silkShop");
+    assert.equal(o.source.price, price);
+    assert.deepEqual(o.stats, { gather: 0, repair: 0, commission: 0 });
+    assert.ok(o.look && !o.look.armor && !o.look.official);
+  }
+
+  p.coins = 2000;
+  place(p, "silkShop");
+  for (const [id, name, , price] of added) {
+    assert.equal(buyOutfit(s, id), `锦绣坊 · 购入${name} · 私钱 -${price} 文`);
+    assert.ok(p.closet.includes(id));
+  }
+  for (const [id, name, slot] of added) {
+    assert.equal(equip(p, id), `换上 ${name}`);
+    assert.equal(p.outfit[slot], id);
+  }
+  assert.equal(p.coins, 1000);
+  assert.deepEqual(outfitStats(p), { gather: 0, repair: 0, commission: 0 });
 });
 
 test("锦绣坊、铁匠铺购买与裁衣/打造：校验位置、私钱和材料", () => {
