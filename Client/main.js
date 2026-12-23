@@ -313,7 +313,7 @@ function renderPanel() {
   if (tab === "houses") {
     heading = "云溪新去处";
     content =
-      "<p>点选招牌入屋，点人物名牌交谈。</p>" +
+      "<p>点选去处，诗落凝会先走到门口；到了门前再按 E 或点「入屋」进入。点人物名牌交谈。</p>" +
       YUNXI_NEW_INTERIORS.map((room) =>
         btn(
           "enter-house:" + room.id,
@@ -563,7 +563,7 @@ document.addEventListener("click", (e) => {
   if (book.handle(cmd, arg)) return;
   if (cmd === "enter-house") {
     show("");
-    enterInterior(arg);
+    book.approachEntrance(arg);
     return;
   }
   if (cmd === "visit") return visit(Number(arg));

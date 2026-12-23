@@ -265,6 +265,14 @@ export function adventure(s, ui) {
     const [, x, z] = places[id];
     ui.view().walker.go(x, z, id, arrive);
   }
+  function approachEntrance(id) {
+    if (!places[id]) return;
+    ui.play();
+    if (distance(p, id) <= reach) return interact(id);
+    const [, x, z] = places[id];
+    ui.notify("前往" + places[id][0] + "门口 · 到了再按 E 或点「入屋」");
+    ui.view().walker.go(x, z, id);
+  }
   function interact(id = interactions(p)) {
     if (!id || !ui.playing() || distance(p, id) > reach) return;
     const spot = explorePlaces[id];
@@ -446,6 +454,7 @@ export function adventure(s, ui) {
     handle,
     interact,
     approach,
+    approachEntrance,
     shut,
     proceed,
     benefits,

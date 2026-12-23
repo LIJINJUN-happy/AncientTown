@@ -745,8 +745,36 @@ function updateTownBarks(sec) {
   // 铜印的小圆牌占约 22px；气泡再抬高一些，尾巴仍指向人物。
   barkLayer.move(sx, sy - 38);
 }
-function enterTownInterior(id) {
+const INTERIOR_DOOR_REACH = 3.35;
+function interiorDoor(id) {
+  const room = townInteriors[id];
+  return room?.spotId
+    ? town.spots.find((spot) => spot.id === room.spotId)
+    : null;
+}
+function atInteriorDoor(id) {
+  const door = interiorDoor(id);
+  return (
+    roaming &&
+    !!door &&
+    !!hero &&
+    Math.hypot(hero.position.x - door.x, hero.position.z - door.z) <=
+      INTERIOR_DOOR_REACH
+  );
+}
+function approachTownInterior(id) {
+  if (!Object.hasOwn(townInteriors, id)) return false;
+  const room = townInteriors[id];
+  const door = interiorDoor(id);
+  if (!door) return false;
+  if (!roaming) enterRoam();
+  openSpot(door.id);
+  showRoamNotice("先走到" + room.name + "门口，再进去");
+  return true;
+}
+function enterTownInterior(id, force = false) {
   if (!interiorPage || !Object.hasOwn(townInteriors, id)) return false;
+  if (!force && !atInteriorDoor(id)) return approachTownInterior(id);
   guide.close();
   barkDirector.clear();
   barkLayer.hide();
@@ -1048,4 +1076,4 @@ addEventListener("resize", () => {
 if (params.get("roam") !== "0") enterRoam();
 const requestedInterior = params.get("interior");
 if (requestedInterior && Object.hasOwn(townInteriors, requestedInterior))
-  enterTownInterior(requestedInterior);
+  enterTownInterior(requestedInterior, true);
