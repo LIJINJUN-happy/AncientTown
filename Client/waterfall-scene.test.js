@@ -62,4 +62,13 @@ test("望川瀑三个观景位齐全，云溪旧假水帘已撤去并接入独�
   assert.match(vite, /waterfall: resolve\(root, "waterfall\.html"\)/);
   assert.doesNotMatch(expansion, /function buildWaterfallScenery/);
   assert.match(expansion, /waterfall\.html/);
+  // 返回云溪：根相对链接必须解析到 "/"（可带?slot=2），不能被截成 "?slot=2" 又回到本页。
+  const page = new URL("http://localhost:5173/waterfall.html?slot=2&view=pool");
+  const back = new URL("./", page);
+  assert.equal(back.pathname, "/");
+  back.searchParams.set("slot", "2");
+  assert.equal(back.href, "http://localhost:5173/?slot=2");
+  const script = readFileSync(new URL("./waterfall.js", import.meta.url), "utf8");
+  assert.match(script, /link\.setAttribute\("href", url\.href\)/);
+  assert.doesNotMatch(script, /url\.pathname\.split/);
 });

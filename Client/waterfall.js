@@ -7,7 +7,9 @@ const slot = params.get("slot") === "2" ? 2 : 1;
 for (const link of document.querySelectorAll("a[data-wf-link]")) {
   const url = new URL(link.getAttribute("href"), location.href);
   if (slot === 2) url.searchParams.set("slot", "2");
-  link.setAttribute("href", url.pathname.split("/").pop() + url.search);
+  // 链接文字里的 href="./" 解析后是站点根目录 "/"；不能只取最后一段，
+  // 否则会得到 "?slot=2"，反而又打开 waterfall.html。保留解析后的完整地址。
+  link.setAttribute("href", url.href);
 }
 
 const canvas = document.querySelector("#wf-canvas");
