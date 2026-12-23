@@ -1,7 +1,6 @@
 /* 可进入房屋的独立室内页：盖住外景和 HUD，但保留已有的行囊/商铺 dialog。 */
 body.inside #world,
 body.inside #hud,
-body.inside > .pad,
 body.inside #interact,
 body.inside > aside,
 body.inside #conversation,

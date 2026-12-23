@@ -199,8 +199,7 @@ ${book.hud(playing)}
           .map(([cmd, label, symbol]) =>
             btn(cmd, label, symbol, tab === cmd ? "active" : ""),
           )
-          .join("")}</nav>
-<button data-action='log' class='news paper'>${icon("BookOpen")}<span>${s.history.at(-1).replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</span></button></footer>`;
+          .join("")}</nav></footer>`;
   renderPanel();
   createIcons({ icons });
   document

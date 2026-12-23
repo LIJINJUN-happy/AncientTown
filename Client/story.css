@@ -463,7 +463,6 @@ details button.row {
   line-height: 1;
 }
 .talking #hud,
-.talking .pad,
 .talking .pin,
 .talking .place {
   display: none;
@@ -660,9 +659,6 @@ details button.row {
   }
 }
 @media (max-height: 660px) {
-  .pad {
-    display: none;
-  }
   .profile {
     display: none;
   }
@@ -697,8 +693,7 @@ details button.row {
   #interact {
     bottom: 85px;
   }
-  .zoom,
-  .news {
+  .zoom {
     display: none;
   }
   #conversation article {

@@ -80,17 +80,6 @@ export function navigation(camera, controls, enabled, travel) {
   };
   window.addEventListener("blur", reset);
   document.addEventListener("visibilitychange", reset);
-  for (const b of document.querySelectorAll("[data-pan]")) {
-    b.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
-      b.setPointerCapture(e.pointerId);
-      if (enabled()) press(e.pointerId, b.dataset.pan);
-    });
-    b.addEventListener("lostpointercapture", (e) => held.delete(e.pointerId));
-    b.addEventListener("click", (e) => {
-      if (!e.detail && enabled()) move(new Set([b.dataset.pan]), 0.12);
-    });
-  }
   return (dt) => {
     if (!enabled()) return reset();
     move(new Set(held.values()), Math.min(dt, 0.12));
