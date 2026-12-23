@@ -60,7 +60,7 @@ test("三镇 47 间内景：动画十秒内所有 NPC 的头部都固定在颈�
   assert.equal(actors, 101);
 });
 
-test("室内站定的手头事不再僵尸式双手平举：十五种动作始终至少有一只手臂放低或明显错开", () => {
+test("室内站定的手头事手臂近乎垂直放下：十五种动作只保留一点手头弯曲，不再僵尸式平举", () => {
   const kinds = [
     "arrange",
     "sweep",
@@ -87,8 +87,7 @@ test("室内站定的手头事不再僵尸式双手平举：十五种动作始�
         workGesture(model, kind, time, seed);
         const left = model.children[2].rotation.x;
         const right = model.children[4].rotation.x;
-        // 旧版 sort/weigh/sew/arrange/polish 等把两臂同时抬到约 -0.9rad 且同相，
-        // 没有肘关节时看起来像僵尸。新的阈值要求不能双臂同时僵直停在胸肩高度。
+        // 先守住上一轮的防僵尸底线：不能双臂同相地停在胸肩高度。
         assert.ok(
           !(
             left < -0.65 &&
@@ -96,6 +95,12 @@ test("室内站定的手头事不再僵尸式双手平举：十五种动作始�
             Math.abs(left - right) < 0.25
           ),
           `${kind} seed=${seed} t=${time.toFixed(2)}: ${left.toFixed(2)}, ${right.toFixed(2)}`,
+        );
+        // 这一轮进一步放低：任何时刻至少一只手臂应近乎垂直（> -0.25rad，
+        // 约 14° 以内），另一只也只保留小幅抬手，绝不能超过约 37°。
+        assert.ok(
+          Math.max(left, right) > -0.25 && left > -0.65 && right > -0.65,
+          `${kind} seed=${seed} t=${time.toFixed(2)} 手臂仍抬起过多: ${left.toFixed(2)}, ${right.toFixed(2)}`,
         );
       }
     }

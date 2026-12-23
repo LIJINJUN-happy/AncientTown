@@ -23,9 +23,9 @@ function turnToward(current, target, amount) {
 }
 
 /**
- * 给站定的“手头事”叠加动作。人物没有肘关节，所以不能把两条手臂都从肩膀
- * 直直抬到胸前——那会像僵尸。这里让一手主要做事，另一手放低或略微内收；
- * 真正需要双手的动作也保持一前一后、角度低于水平，避免机械镜像。
+ * 给站定的“手头事”叠加很轻的肩臂动作。人物没有肘关节，所以把手臂的默认
+ * 站姿放得几乎垂直、只稍向前/内收一点；活动时也只在身侧或腰前小幅动作，
+ * 不把两条手臂同时抬到胸前，避免像僵尸，也不会把袖子撑在半空。
  */
 export function workGesture(model, kind, time, seed = 0) {
   const [head, , leftArm, , rightArm] = model.children;
@@ -34,113 +34,113 @@ export function workGesture(model, kind, time, seed = 0) {
   switch (kind) {
     case "hammer": {
       const swing = Math.sin(time * 5.4 + seed) * 0.5 + 0.5;
-      rightArm.rotation.x = -0.3 - swing * 0.9;
-      rightArm.rotation.z = 0.1;
-      leftArm.rotation.x = -0.48;
-      leftArm.rotation.z = 0.12;
+      rightArm.rotation.x = -0.16 - swing * 0.48;
+      rightArm.rotation.z = 0.05;
+      leftArm.rotation.x = -0.13;
+      leftArm.rotation.z = 0.055;
       head.rotation.x += 0.08;
       break;
     }
     case "stoke": {
       const push = Math.sin(time * 3.3 + seed);
-      rightArm.rotation.x = -0.45 - push * 0.2;
-      leftArm.rotation.x = -0.38 - push * 0.16;
-      rightArm.rotation.z = -0.12;
-      leftArm.rotation.z = 0.12;
+      rightArm.rotation.x = -0.22 - push * 0.12;
+      leftArm.rotation.x = -0.15 - push * 0.08;
+      rightArm.rotation.z = -0.06;
+      leftArm.rotation.z = 0.06;
       head.rotation.x += 0.05;
       break;
     }
     case "arrange": {
       const push = Math.sin(time * 2.1 + seed);
-      rightArm.rotation.x = -0.52 - push * 0.12;
-      leftArm.rotation.x = -0.26 + push * 0.08;
-      rightArm.rotation.z = -0.1;
-      leftArm.rotation.z = 0.14;
+      rightArm.rotation.x = -0.3 - push * 0.08;
+      leftArm.rotation.x = -0.13 + push * 0.04;
+      rightArm.rotation.z = -0.06;
+      leftArm.rotation.z = 0.08;
       head.rotation.x += 0.15;
       break;
     }
     case "sort":
     case "weigh": {
       const push = Math.sin(time * 2.6 + seed);
-      rightArm.rotation.x = -0.54 + push * 0.12;
-      leftArm.rotation.x = -0.25 - push * 0.07;
-      rightArm.rotation.z = -0.12;
-      leftArm.rotation.z = 0.12;
+      rightArm.rotation.x = -0.26 + push * 0.07;
+      leftArm.rotation.x = -0.12 - push * 0.04;
+      rightArm.rotation.z = -0.07;
+      leftArm.rotation.z = 0.07;
       head.rotation.x += 0.14;
       break;
     }
     case "write": {
-      rightArm.rotation.x = -0.72 + Math.sin(time * 4.8 + seed) * 0.06;
-      rightArm.rotation.z = -0.08;
-      leftArm.rotation.x = -0.28;
-      leftArm.rotation.z = 0.1;
+      rightArm.rotation.x = -0.42 + Math.sin(time * 4.8 + seed) * 0.04;
+      rightArm.rotation.z = -0.05;
+      leftArm.rotation.x = -0.11;
+      leftArm.rotation.z = 0.06;
       head.rotation.x += 0.16;
       break;
     }
     case "sweep": {
-      rightArm.rotation.x = -0.52;
-      rightArm.rotation.z = 0.28 + Math.sin(time * 2.4 + seed) * 0.24;
-      leftArm.rotation.x = -0.3;
-      leftArm.rotation.z = 0.08;
+      rightArm.rotation.x = -0.2;
+      rightArm.rotation.z = 0.16 + Math.sin(time * 2.4 + seed) * 0.12;
+      leftArm.rotation.x = -0.11;
+      leftArm.rotation.z = 0.05;
       head.rotation.x += 0.1;
       break;
     }
     case "serve":
     case "pour": {
-      rightArm.rotation.x = -0.78 + Math.sin(t * 1.6) * 0.12;
-      rightArm.rotation.z = 0.08;
-      leftArm.rotation.x = -0.28;
-      leftArm.rotation.z = 0.12;
+      rightArm.rotation.x = -0.42 + Math.sin(t * 1.6) * 0.06;
+      rightArm.rotation.z = 0.04;
+      leftArm.rotation.x = -0.11;
+      leftArm.rotation.z = 0.08;
       head.rotation.x += 0.08;
       break;
     }
     case "weave":
     case "sew": {
       const push = Math.sin(time * 3.7 + seed);
-      rightArm.rotation.x = -0.56 + push * 0.07;
-      rightArm.rotation.z = -0.2;
-      leftArm.rotation.x = -0.6 - push * 0.07;
-      leftArm.rotation.z = 0.2;
+      rightArm.rotation.x = -0.22 + push * 0.05;
+      rightArm.rotation.z = -0.1;
+      leftArm.rotation.x = -0.26 - push * 0.05;
+      leftArm.rotation.z = 0.1;
       head.rotation.x += 0.18;
       break;
     }
     case "sip": {
-      rightArm.rotation.x = -1.02 + Math.sin(t * 0.8) * 0.06;
-      rightArm.rotation.z = 0.04;
-      leftArm.rotation.x = -0.26;
+      rightArm.rotation.x = -0.58 + Math.sin(t * 0.8) * 0.04;
+      rightArm.rotation.z = 0.03;
+      leftArm.rotation.x = -0.12;
       head.rotation.x += 0.04 + Math.max(0, Math.sin(t * 0.8)) * 0.08;
       break;
     }
     case "polish": {
-      rightArm.rotation.x = -0.58 + Math.sin(time * 3.1 + seed) * 0.1;
-      rightArm.rotation.z = -0.12;
-      leftArm.rotation.x = -0.3;
-      leftArm.rotation.z = 0.1;
+      rightArm.rotation.x = -0.3 + Math.sin(time * 3.1 + seed) * 0.06;
+      rightArm.rotation.z = -0.06;
+      leftArm.rotation.x = -0.12;
+      leftArm.rotation.z = 0.06;
       head.rotation.x += 0.14;
       break;
     }
     case "fan": {
-      rightArm.rotation.x = -0.64;
-      rightArm.rotation.z = 0.2 + Math.sin(time * 4.1 + seed) * 0.22;
-      leftArm.rotation.x = -0.28;
+      rightArm.rotation.x = -0.26;
+      rightArm.rotation.z = 0.16 + Math.sin(time * 4.1 + seed) * 0.12;
+      leftArm.rotation.x = -0.12;
       head.rotation.x += 0.08;
       break;
     }
     case "story": {
       const sweep = Math.sin(time * 1.9 + seed);
-      rightArm.rotation.x = -0.68 + sweep * 0.22;
-      rightArm.rotation.z = 0.18 + sweep * 0.18;
-      leftArm.rotation.x = -0.3;
-      leftArm.rotation.z = 0.08;
+      rightArm.rotation.x = -0.3 + sweep * 0.1;
+      rightArm.rotation.z = 0.12 + sweep * 0.1;
+      leftArm.rotation.x = -0.12;
+      leftArm.rotation.z = 0.05;
       head.rotation.x += 0.05 + Math.sin(time * 2.4 + seed) * 0.04;
       break;
     }
     case "play": {
       const sway = Math.sin(time * 2.2 + seed);
-      rightArm.rotation.x = -0.56 + sway * 0.08;
-      rightArm.rotation.z = -0.14 - sway * 0.06;
-      leftArm.rotation.x = -0.5 - sway * 0.06;
-      leftArm.rotation.z = 0.16 + sway * 0.05;
+      rightArm.rotation.x = -0.24 + sway * 0.05;
+      rightArm.rotation.z = -0.08 - sway * 0.04;
+      leftArm.rotation.x = -0.21 - sway * 0.04;
+      leftArm.rotation.z = 0.1 + sway * 0.03;
       head.rotation.x += 0.06 + Math.sin(time * 1.2 + seed) * 0.035;
       break;
     }
