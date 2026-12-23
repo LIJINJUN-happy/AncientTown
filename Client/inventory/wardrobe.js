@@ -22,7 +22,7 @@ const rows = [
     desc: "诗落凝回镇时穿的旧衣。青布洗得发白，针脚却密实。",
     stats: stat(),
     source: source("initial"),
-    look: { coat: "#3e6d76", hem: "#29454d", belt: "#8a4733" },
+    look: { coat: "#3e6d76", hem: "#29454d", belt: "#8a4733", gear: "pouch" },
   },
   {
     id: 60002,
@@ -33,7 +33,7 @@ const rows = [
     desc: "锦绣坊新裁的春衫，衣摆绣一枝白梅；走动时，袖口藏着微风。",
     stats: stat(1),
     source: source("shop", { shop: "silkShop", price: 180 }),
-    look: { coat: "#c45f70", hem: "#5b3344", belt: "#2f6b6f" },
+    look: { coat: "#c45f70", hem: "#5b3344", belt: "#2f6b6f", gear: "sachet" },
   },
   {
     id: 60003,
@@ -51,7 +51,7 @@ const rows = [
         [30011, 1],
       ],
     }),
-    look: { coat: "#8b6a4c", hem: "#4b392b", belt: "#3c6b63" },
+    look: { coat: "#8b6a4c", hem: "#4b392b", belt: "#3c6b63", gear: "tools" },
   },
   {
     id: 60004,
@@ -69,7 +69,13 @@ const rows = [
         [30003, 2],
       ],
     }),
-    look: { coat: "#7a6a3d", hem: "#463b25", belt: "#573d2d", armor: true },
+    look: {
+      coat: "#7a6a3d",
+      hem: "#463b25",
+      belt: "#573d2d",
+      armor: true,
+      gear: "roll",
+    },
   },
   {
     id: 60005,
@@ -88,7 +94,13 @@ const rows = [
         [30011, 1],
       ],
     }),
-    look: { coat: "#7e3433", hem: "#392d31", belt: "#b78a47", armor: true },
+    look: {
+      coat: "#7e3433",
+      hem: "#392d31",
+      belt: "#b78a47",
+      armor: true,
+      gear: "none",
+    },
   },
   {
     id: 60006,
@@ -99,7 +111,13 @@ const rows = [
     desc: "云溪第一位女管事的常服，襟口绣归雁，腰间可悬铜印。",
     stats: stat(0, 0, 2),
     source: source("story", { text: "第一章 · 归雁灯会完成后获得" }),
-    look: { coat: "#82354b", hem: "#3a2b3b", belt: "#c59a52", official: true },
+    look: {
+      coat: "#82354b",
+      hem: "#3a2b3b",
+      belt: "#c59a52",
+      official: true,
+      gear: "none",
+    },
   },
   {
     id: 60011,
