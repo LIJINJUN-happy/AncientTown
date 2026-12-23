@@ -78,7 +78,7 @@ const waterfallFoot = [
   [44.5, 63, 2.4, 3.5],
   [54, 67.4, 17, 2.8],
   [54, 69.3, 11, 1.5],
-];
+].map(([x, z, w, d]) => [108 - x, 128 - z, w, d]);
 export const extraBlocks = [
   ...oldBlocks,
   ...yamenWalls,

@@ -23,7 +23,8 @@ test("云溪观景台右侧新增可见的远望瀑布：高崖、动态水帘�
   wf.root.updateWorldMatrix(true, true);
   const box = new Box3().setFromObject(wf.root);
 
-  assert.ok(box.min.x > 41.5 && box.max.x - box.min.x > 22);
+  assert.ok(box.max.x < 66.5 && box.max.x - box.min.x > 22);
+  assert.ok(wf.root.rotation.y === Math.PI);
   assert.ok(box.max.y > 22 && box.max.z < 72);
   const [main, west, lower, east, ...split] = wf.falls.map((f) =>
     new Box3().setFromObject(f.mesh),
@@ -42,7 +43,7 @@ test("云溪观景台右侧新增可见的远望瀑布：高崖、动态水帘�
     assert.ok(grid.pass(...point));
   for (const point of [
     [54, 64],
-    [54, 68],
+    [54, 60],
     [48, 63],
   ])
     assert.ok(!grid.pass(...point));

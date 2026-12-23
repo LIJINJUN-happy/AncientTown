@@ -1,6 +1,6 @@
 {
   "id": "yunxi",
-  "version": 6,
+  "version": 7,
   "source": "Client/land.js landscape + Client/garden.js grove + Client/roads.js colliders",
   "bounds": {
     "west": -62,
@@ -2481,35 +2481,35 @@
     },
     {
       "x": 54,
-      "z": 63.3,
+      "z": 64.7,
       "hw": 9.15,
       "hd": 3.35,
       "angle": 0
     },
     {
-      "x": 55,
-      "z": 59.75,
+      "x": 53,
+      "z": 68.25,
       "hw": 6.15,
       "hd": 1.05,
       "angle": 0
     },
     {
-      "x": 44.5,
-      "z": 63,
+      "x": 63.5,
+      "z": 65,
       "hw": 1.35,
       "hd": 1.9,
       "angle": 0
     },
     {
       "x": 54,
-      "z": 67.4,
+      "z": 60.6,
       "hw": 8.65,
       "hd": 1.55,
       "angle": 0
     },
     {
       "x": 54,
-      "z": 69.3,
+      "z": 58.7,
       "hw": 5.65,
       "hd": 0.9,
       "angle": 0

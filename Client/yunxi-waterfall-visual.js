@@ -19,6 +19,7 @@ export function buildYunxiWaterfallVisual(scene) {
   const root = new T.Group();
   root.name = "观景台右侧望川瀑";
   root.position.set(54, 0, 64);
+  root.rotation.y = Math.PI;
   scene.add(root);
   const random = rng(9507),
     crags = [],
