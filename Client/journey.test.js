@@ -128,7 +128,7 @@ for (const route of ["kitchen", "trade"]) {
     const p = s.hero;
     assert.equal(p.quest, "end");
     assert.equal(objective(p), null);
-    assert.equal(p.fame, 135);
+    assert.equal(p.fame, 165); // 135 点原有威望 + 原记在功勋里的 30 点
     assert.equal(p.route, route);
     assert.equal(s.pop, pop + 3);
     assert.equal(s.pop, cap(s));
@@ -196,7 +196,7 @@ test("个人钱袋、威望优惠与城镇收支分离", () => {
   act(s, "accept");
   act(s, "deliver", 2);
   assert.equal(s.hero.coins, 32);
-  assert.equal(s.hero.fame, 3);
+  assert.equal(s.hero.fame, 5);
   assert.equal(s.cash, 320);
   assert.equal(cost(s, 0).cash, 50);
   s.hero.fame = 35;

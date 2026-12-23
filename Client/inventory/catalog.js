@@ -14,13 +14,6 @@ export const money = [
     "两",
     "钱庄可双向兑换，1 两折 1,000 文。可换锦囊。",
   ],
-  [
-    "merit",
-    "功勋",
-    "印",
-    "点",
-    "主线、委托和捐赠所得。在钱庄换取赏赐，与威望分别记录。",
-  ],
 ];
 // IDs never overlap with the read-only journal entries.
 const rows = [
@@ -196,9 +189,6 @@ export const locations = { ...shops, ...sources };
 export const offers = [
   ["coins", 1000, "silver", 1],
   ["silver", 1, "coins", 1000],
-  ["merit", 5, 20012, 1],
-  ["merit", 15, 20011, 1],
-  ["merit", 25, 50005, 1],
   ["silver", 1, 50006, 2],
 ];
 export const questArt = {

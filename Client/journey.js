@@ -192,7 +192,6 @@ export function complete(s, at, answer = [], choice) {
   }
   if (step.id === "choose") p.route = choice;
   p.quest = steps[index[step.id] + 1]?.id ?? "end";
-  p.fame += step.fame;
   const person = places[at][3];
   if (person !== undefined) p.bonds[person] += 10;
   if (step.id === "medicine") s.mood = Math.min(100, s.mood + 8);
@@ -208,13 +207,14 @@ export function complete(s, at, answer = [], choice) {
     open: 20003,
     festival: 50005,
   }[step.id];
-  const extra = grant(p, step.title, prize ? [[prize, 1]] : [], prize ? 3 : 1);
-  const message =
-    step.reward +
-    " · 威望 +" +
-    step.fame +
-    " · " +
-    extra.slice(step.title.length + 3);
+  // 旧时的「功勋」并入威望：主线每步除原有威望外，带奖品的章节多 3 点、其余多 1 点。
+  const extra = grant(
+    p,
+    step.title,
+    prize ? [[prize, 1]] : [],
+    step.fame + (prize ? 3 : 1),
+  );
+  const message = step.reward + " · " + extra.slice(step.title.length + 3);
   if (step.id === "festival" && unlockOutfit(p, 60006))
     return message + " · 获得衣着「云溪管事袍」";
   return message;

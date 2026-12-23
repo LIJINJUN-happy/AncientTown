@@ -76,18 +76,18 @@ func logBag(h *Hero, msg string) string {
 	return msg
 }
 
-// Grant 发放奖励。物品超出格位时进入 waiting 待领队列；铜钱和功勋立即到账。
+// Grant 发放奖励。物品超出格位时进入 waiting 待领队列；铜钱和威望立即到账。
 // 文案与客户端 economy.js grant 保持一致，并写入随身账簿。
-func Grant(h *Hero, source string, drops []Drop, merit, coins int) string {
+func Grant(h *Hero, source string, drops []Drop, fame, coins int) string {
 	bag := &h.Bag
 	lines := make([]string, 0, len(drops)+2)
 	if coins != 0 {
 		h.Coins += coins
 		lines = append(lines, "私钱 +"+itoa(coins)+" 文")
 	}
-	if merit != 0 {
-		bag.Merit += merit
-		lines = append(lines, "功勋 +"+itoa(merit))
+	if fame != 0 {
+		h.Fame += fame
+		lines = append(lines, "威望 +"+itoa(fame))
 	}
 	for _, d := range drops {
 		it, ok := ItemByID(d.ID)
@@ -259,8 +259,6 @@ func moneyRef(h *Hero, key string) (amount *int, label string, ok bool) {
 		return &h.Coins, "铜钱", true
 	case "silver":
 		return &h.Bag.Silver, "银两", true
-	case "merit":
-		return &h.Bag.Merit, "功勋", true
 	}
 	return nil, MoneyLabel(key), false
 }
@@ -344,7 +342,7 @@ func (s *State) UseItem(id int) (string, error) {
 		if !addTownField(s, it.ValueStr, 1) {
 			return "", ruleErr("不可使用")
 		}
-		b.Merit++
+		s.Hero.Fame++
 	case "bond":
 		if it.Value < 0 || it.Value >= len(s.Hero.Bonds) {
 			return "", ruleErr("不可使用")
@@ -370,7 +368,7 @@ func (s *State) UseItem(id int) (string, error) {
 	desc := it.Desc
 	if it.Effect == "donate" {
 		prefix = "捐赠"
-		desc = "镇库 +1，功勋 +1"
+		desc = "镇库 +1，威望 +1"
 	}
 	return logBag(&s.Hero, prefix+it.Name+" · "+desc), nil
 }

@@ -197,6 +197,11 @@ func decodeHero(raw json.RawMessage) Hero {
 	} else {
 		h.Bag = FreshBag()
 	}
+	// 旧档的「功勋」不再是一种独立货币：1 点并入 1 点个人威望，之后恒为 0。
+	if h.Bag.Merit > 0 {
+		h.Fame += h.Bag.Merit
+		h.Bag.Merit = 0
+	}
 	if v, ok := obj["closet"]; ok {
 		var elems []json.RawMessage
 		if json.Unmarshal(v, &elems) == nil {

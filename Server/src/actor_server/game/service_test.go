@@ -188,10 +188,10 @@ func TestCommandFlowIdempotencyAndVersion(t *testing.T) {
 	if r.GetCode() != pb.GameCode_GAME_CODE_OK || r.Version != 2 {
 		t.Fatalf("complete letter: code=%v v=%d msg=%s", r.GetCode(), r.Version, r.Message)
 	}
-	if !strings.HasPrefix(r.Message, "半幅桥图 · 威望 +5 · 功勋 +3") {
+	if !strings.HasPrefix(r.Message, "半幅桥图 · 威望 +8 · 白面馒头 ×1") {
 		t.Fatalf("complete message = %q", r.Message)
 	}
-	if r.State.Hero.Quest != "plan" || r.State.Hero.Fame != 5 || r.State.Hero.Coins != 24 {
+	if r.State.Hero.Quest != "plan" || r.State.Hero.Fame != 8 || r.State.Hero.Coins != 24 {
 		t.Fatalf("after letter state: quest=%s fame=%d", r.State.Hero.Quest, r.State.Hero.Fame)
 	}
 	if r.Clock == nil || !r.Clock.Running || r.Clock.Speed != 1 {
@@ -206,8 +206,8 @@ func TestCommandFlowIdempotencyAndVersion(t *testing.T) {
 	if !r2.Replayed || r2.Version != 2 || !proto.Equal(r.State, r2.State) || r2.Message != r.Message {
 		t.Fatalf("replay mismatch: replayed=%v v=%d", r2.Replayed, r2.Version)
 	}
-	if got := svc.records[e.PlayerId+":1"].State.Hero.Fame; got != 5 {
-		t.Fatalf("fame after replay = %d want 5", got)
+	if got := svc.records[e.PlayerId+":1"].State.Hero.Fame; got != 8 {
+		t.Fatalf("fame after replay = %d want 8", got)
 	}
 	if got := svc.records[e.PlayerId+":1"].State.Hero.Coins; got != 24 {
 		t.Fatalf("coins after replay = %d want 24", got)
@@ -248,9 +248,9 @@ func TestCommandFlowIdempotencyAndVersion(t *testing.T) {
 		t.Fatalf("sync state wrong: %+v", s.State.Hero.Bag)
 	}
 
-	// 使用/捐赠：把采集到的铁矿石捐给镇库，个人功勋 +1。
+	// 使用/捐赠：把采集到的铁矿石捐给镇库，个人威望 +1。
 	use := svc.Command(testSession, &pb.C2SGameCommand{RequestId: "u1", ExpectedVersion: 4, Action: "use", ItemId: 30003})
-	if use.GetCode() != pb.GameCode_GAME_CODE_OK || use.Version != 5 || use.State.Ore != 1 || use.State.Hero.Bag.Merit != 5 {
+	if use.GetCode() != pb.GameCode_GAME_CODE_OK || use.Version != 5 || use.State.Ore != 1 || use.State.Hero.Fame != 15 || use.State.Hero.Bag.Merit != 0 {
 		t.Fatalf("use donate: code=%v msg=%s v=%d ore=%d", use.GetCode(), use.Message, use.Version, use.State.Ore)
 	}
 	// 缺参数/不可用物品等规则拒绝。
@@ -371,7 +371,7 @@ func TestPersistenceRestartAndReceiptReplay(t *testing.T) {
 	if !replay.Replayed || replay.Version != 2 || !strings.HasPrefix(replay.Message, "半幅桥图") {
 		t.Fatalf("persisted replay: replayed=%v v=%d msg=%s", replay.Replayed, replay.Version, replay.Message)
 	}
-	if got := svc2.records[e.PlayerId+":1"].State.Hero.Fame; got != 5 {
+	if got := svc2.records[e.PlayerId+":1"].State.Hero.Fame; got != 8 {
 		t.Fatalf("fame after replay=%d", got)
 	}
 	// 位置未同步时 still 在原处（出生点），不能远程完成顾青。
@@ -617,7 +617,7 @@ func TestFullChapterThroughServiceAndPacketBudget(t *testing.T) {
 			final := svc.Sync(testSession, &pb.C2SGameSync{RequestId: "final"})
 			checkSize(final)
 			st := final.State
-			if st.Hero.Quest != "end" || st.Hero.Fame != 135 || st.Hero.Route != route {
+			if st.Hero.Quest != "end" || st.Hero.Fame != 165 || st.Hero.Route != route {
 				t.Fatalf("final hero: quest=%s fame=%d route=%s", st.Hero.Quest, st.Hero.Fame, st.Hero.Route)
 			}
 			if st.Pop != 31 || st.Pop > int32(rules.Cap(&svc.records[e.PlayerId+":1"].State)) {

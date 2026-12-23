@@ -232,15 +232,13 @@ export function act(s, action, i) {
         s.pop = Math.min(cap(s), s.pop + 2);
       } else if (s.done & (1 << s.job)) s.cash += 40;
       s.done |= 1 << s.job;
-      s.hero.fame += 3;
-      msg =
-        grant(
-          s.hero,
-          msg,
-          [[[30001, 20006, 20008][s.job], 2]],
-          2,
-          8 + outfitStats(s.hero).commission,
-        ) + " · 威望 +3";
+      msg = grant(
+        s.hero,
+        msg,
+        [[[30001, 20006, 20008][s.job], 2]],
+        5,
+        8 + outfitStats(s.hero).commission,
+      );
       next(s);
     };
     msg = "办成「" + title + "」";

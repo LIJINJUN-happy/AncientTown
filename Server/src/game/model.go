@@ -46,7 +46,7 @@ type Hero struct {
 // Bag 是诗落凝的随身行囊，与镇库分开记录。
 type Bag struct {
 	Silver   int            `json:"silver"`
-	Merit    int            `json:"merit"`
+	Merit    int            `json:"merit"` // 旧档兼容：读取时并入 Fame 并清零，不再作为独立货币
 	Capacity int            `json:"capacity"`
 	Goods    map[int]int    `json:"goods"`
 	Waiting  map[int]int    `json:"waiting"` // 奖励溢出待领

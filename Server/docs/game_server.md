@@ -100,7 +100,7 @@ node test/game/parity_client.mjs
 go test ./src/game -run TestGoldenParityWithClient -v
 ```
 
-当前结果：7 个场景全部一致；两条路线结算值也与客户端验收相同（主线威望 135、三封家书 +15 → 150、
+当前结果：7 个场景全部一致；两条路线结算值也与客户端验收相同（主线威望 165、三封家书 +15 → 180、
 开市人口 +3、民心 75/63、每日钱粮增量等）。
 
 同一份 fixture 的 `story` 字段保存 `Client/story.js` 的 18 节文案（`pages/goal/action/reward`、选项、家书、谜题与章节名），
@@ -165,7 +165,7 @@ go test ./src/game -run TestGoldenParityWithClient -v
 `S2CGameState` 关键字段：`code, message, request_id, player_id, token, slot, version, server_time_ms, state,
 clock{running,speed,server_time_ms}, replayed, events[], history_total, ledger_total, rank, growth, protocol_version`。
 
-- `message`：成功时是该动作的提示文案（与客户端一致，如 `半幅桥图 · 威望 +5 · 功勋 +3 · 白面馒头 ×1` 的同类格式）；失败时是原因。
+- `message`：成功时是该动作的提示文案（与客户端一致，如 `半幅桥图 · 威望 +8 · 白面馒头 ×1` 的同类格式）；失败时是原因。
 - `events`：本次请求因**服务端时钟跨日**新产生的镇志行（`Advance` 写入的）；最多 5 条、合计 ≤600 B，超出时只保留最近的几条，完整内容用 `C2SGameLog` 分页读取。
 - `replayed=true`：命中 `request_id` 回执，`state` 是首次执行后的快照（历史版本，不是最新）。
 - `state.hour` 是 `server_time_ms` 时刻的值；`clock` 用于客户端在两次同步间按 `speed` 外推。
@@ -205,7 +205,7 @@ quantity, index, note_id, slot`。**只提交动作，不上传资源/库存/奖
 | `build` | `index` (0..17) | `town.act("build", i)` | 等级 <4；`cash = floor(level×50/45(威望≥35) × (100-衣着 repair)/100)`（至少 1 文）、`wood=level×16` |
 | `buy` / `sell` / `feast` | — | `town.act` | 市集买米 20 石 / 卖米 20 石得 16 文 / 百家宴（民心 <100） |
 | `accept` | — | `town.act("accept")` | 当前委托未接取时 stage=1 |
-| `deliver` | `index` | `town.act("deliver", i)` | 需已接取且 `index == Jobs[job].Target`；扣资源、发奖励（私钱 8+衣着 commission、功勋+2、物品×2、威望+3），重复完成给 40 文 |
+| `deliver` | `index` | `town.act("deliver", i)` | 需已接取且 `index == Jobs[job].Target`；扣资源、发奖励（私钱 8+衣着 commission、威望+5、物品×2），重复完成给 40 文 |
 | `equip` | `item_id` | `wardrobe.equip` | 穿上一件已拥有的衣着；会占对应部位（robe/head/feet），写随身账簿「换上 X · 战力 N」 |
 | `unequip` | `slot` | `wardrobe.unequip` | 卸下 robe/head/feet 的当前衣着；部位为空时拒绝 |
 | `buy_outfit` | `item_id` | `wardrobe.buyOutfit` | 在对应商铺旁购入衣着：不占行囊格，不入 `goods`，只进 `closet`；需未拥有且私钱足够 |
@@ -323,7 +323,7 @@ db.game_saves.updateOne({_id: doc._id, version: expectedVersion}, {$set: {versio
 | `player_presence` | `<player_id>:<slot>` | `map_id,map_version,x,z,angle,last_seq,revision,epoch,owner_id,last_tick_ms,lease_until_ms,updated_at_ms`；由 interactive_server 权威写入，字段见 movement_server.md |
 
 - `state_json` 与客户端 `localStorage` 的存档字段同名同义：`hero{quest,x,z,angle,fame,route,found,notes,meal,coins,bonds,bag,closet,outfit}`
-  （其中 `bag{silver,merit,capacity,goods,waiting,unread,harvest,ledger,boost,extra}`）、`day,hour,pop,cash,rice,wood,mood,herbs,ore,tea,used,levels,job,stage,due,done,history`。
+  （其中 `bag{silver,merit,capacity,goods,waiting,unread,harvest,ledger,boost,extra}`；`merit` 只作旧档兼容，读取时 1:1 并入 `fame` 并清零，界面不再显示功勋）、`day,hour,pop,cash,rice,wood,mood,herbs,ore,tea,used,levels,job,stage,due,done,history`。
   可以直接把这份 JSON 丢给客户端的 `restore()` 得到同一份存档（`route:""` 对应 `null`、`route` 的 choose 规则会归一）。
 - **首次进入新档**：`state_json` = `rules.Start()` 序列化；后续每次成功 Command/时钟结算会更新 `state_json` 与 `clock`。位置推进只写 `player_presence`；actor 读快照/命令前从那里取最新坐标覆盖 `state_json` 中的位置缓存，actor 写存档不会覆盖 `player_presence`。
 - 成功的 `C2SGameCommand` 在返回 OK 前完成 `UpdateSave`（CAS 成功才返回 OK；写入失败返回 `GAME_INTERNAL` 并重新加载数据库快照）。`Enter/Clock/Sync` 的结算写入若失败会记录日志并返回当前内存快照；下一次请求仍会走同一 CAS 逻辑，不会越过版本校验。这些方法/命令读取 `player_presence` 失败时直接返回 `GAME_INTERNAL`，不会退回缓存里的旧坐标。

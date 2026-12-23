@@ -125,15 +125,10 @@ function gatherScenario() {
 function exchangeScenario() {
   const s = start(), p = s.hero;
   p.coins = 2003;
-  p.bag.merit = 5;
   at(s, "bank");
   exchange(p, 0, 2);
   exchange(p, 1, 1);
   exchange(p, 2, 1);
-  exchange(p, 2, 1);
-  exchange(p, 3, 1);
-  exchange(p, 4, 1);
-  exchange(p, 5, 1);
   return settled(s);
 }
 

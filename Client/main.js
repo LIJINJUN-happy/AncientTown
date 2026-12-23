@@ -132,10 +132,7 @@ function save() {
 function notify(msg) {
   clearTimeout(timer);
   toast.textContent = msg;
-  toast.classList.toggle(
-    "earned-items",
-    msg.includes("功勋 +") || msg.includes("旧信 "),
-  );
+  toast.classList.toggle("earned-items", msg.includes("旧信 "));
   toast.hidden = false;
   timer = setTimeout(
     () => (toast.hidden = true),
@@ -318,7 +315,7 @@ function renderPanel() {
   }
   if (tab === "job") {
     heading = "乡里委托";
-    content = `<h3>${title} · 余 ${s.due - s.day} 日</h3><p>${story}</p><p>送至${sites[where]}　${units[k]} ${s[k]} / ${n}</p><p>回报 · ${s.job !== 2 && s.done & (1 << s.job) ? "铜钱 40 文" : reward}</p><p>另得 8 文私钱、3 点威望、2 点功勋和两件物品。</p>${s.stage ? btn("site:" + where, "前往" + sites[where], "ChevronRight", "primary") : btn("accept", "接下委托", "ScrollText", "primary")}`;
+    content = `<h3>${title} · 余 ${s.due - s.day} 日</h3><p>${story}</p><p>送至${sites[where]}　${units[k]} ${s[k]} / ${n}</p><p>回报 · ${s.job !== 2 && s.done & (1 << s.job) ? "铜钱 40 文" : reward}</p><p>另得 8 文私钱、5 点威望和两件物品。</p>${s.stage ? btn("site:" + where, "前往" + sites[where], "ChevronRight", "primary") : btn("accept", "接下委托", "ScrollText", "primary")}`;
   }
   if (tab === "log") {
     heading = "云溪镇志";

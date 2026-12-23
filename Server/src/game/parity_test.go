@@ -181,15 +181,10 @@ func parityExchange(t *testing.T) *State {
 	s := Start()
 	p := &s.Hero
 	p.Coins = 2003
-	p.Bag.Merit = 5
 	parityAt(&s, "bank")
 	_, _ = p.Exchange(0, 2)
 	_, _ = p.Exchange(1, 1)
 	_, _ = p.Exchange(2, 1)
-	_, _ = p.Exchange(2, 1)
-	_, _ = p.Exchange(3, 1)
-	_, _ = p.Exchange(4, 1)
-	_, _ = p.Exchange(5, 1)
 	return paritySettled(&s)
 }
 

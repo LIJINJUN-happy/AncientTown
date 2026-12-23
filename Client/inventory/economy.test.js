@@ -41,7 +41,8 @@ test("限次任务奖励只发一次，不能交易或使用剧情物品", () =>
   const before = structuredClone(p);
   complete(s, "lu");
   assert.deepEqual(p, before);
-  assert.equal(p.bag.merit, 3);
+  assert.equal(p.fame, 8); // 原有 5 点 + 原先记在功勋里的 3 点
+  assert.equal(p.bag.merit, 0);
   assert.equal(p.bag.goods[20001], 4);
   place(p, "general");
   const snap = structuredClone(s);
@@ -51,7 +52,8 @@ test("限次任务奖励只发一次，不能交易或使用剧情物品", () =>
   act(s, "accept");
   act(s, "deliver", 2);
   act(s, "deliver", 2);
-  assert.equal(p.bag.merit, 5);
+  assert.equal(p.fame, 13); // 再办成委托：+5 点威望
+  assert.equal(p.bag.merit, 0);
   assert.equal(p.coins, 32);
 });
 test("背包按格堆叠，溢出奖励可部分补领，扩容封顶", () => {
@@ -104,21 +106,31 @@ test("批量交易校验距离、店铺、价格、数量与库存，个人消�
   for (const id of items.keys())
     assert.ok(Object.values(shops).some((x) => x.stock.includes(id)));
 });
-test("钱庄兑换双向守恒，功勋兑换不减威望", () => {
+test("钱庄兑换双向守恒，银两可换行囊扩容袋，不再产生功勋", () => {
   const p = start().hero;
   p.coins = 2003;
-  p.bag.merit = 5;
   place(p, "bank");
   exchange(p, 0, 2);
   assert.equal(p.bag.silver, 2);
   assert.equal(p.coins, 3);
   exchange(p, 1, 1);
   exchange(p, 2, 1);
-  exchange(p, 2, 1);
   assert.equal(p.coins, 1003);
-  assert.equal(p.bag.merit, 0);
-  assert.equal(p.bag.goods[20012], 1);
+  assert.equal(p.bag.silver, 0);
+  assert.equal(p.bag.goods[50006], 2);
   assert.equal(p.fame, 0);
+  assert.equal(p.bag.merit, 0);
+});
+test("旧档中的功勋会折算成威望，重复读档不会再次增加", () => {
+  const legacy = start();
+  legacy.hero.fame = 20;
+  legacy.hero.bag.merit = 5;
+  const restored = restore(JSON.parse(JSON.stringify(legacy)));
+  assert.equal(restored.hero.fame, 25);
+  assert.equal(restored.hero.bag.merit, 0);
+  const again = restore(JSON.parse(JSON.stringify(restored)));
+  assert.equal(again.hero.fame, 25);
+  assert.equal(again.hero.bag.merit, 0);
 });
 test("个人采集独立结算，工具与一次性加成生效，捐赠入镇库", () => {
   const s = start(),
@@ -137,7 +149,8 @@ test("个人采集独立结算，工具与一次性加成生效，捐赠入镇�
   assert.equal(s.ore, 0);
   use(s, 30003);
   assert.equal(s.ore, 1);
-  assert.equal(b.merit, 1);
+  assert.equal(p.fame, 1);
+  assert.equal(b.merit, 0);
   advance(s, 24);
   gather(s, "mine");
   assert.equal(b.goods[30003], 12);

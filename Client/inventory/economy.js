@@ -11,6 +11,7 @@ const clean = (table) =>
 export function freshBag() {
   return {
     silver: 0,
+    // 旧档的功勋字段只用于迁移；读取时会并入诗落凝的威望并清零。
     merit: 0,
     capacity: 40,
     goods: { 20001: 3, 20004: 1, 20007: 2, 30001: 3, 30008: 5 },
@@ -49,6 +50,12 @@ export function restoreBag(p) {
     restored.ledger = bag.ledger
       .filter((v) => typeof v === "string")
       .slice(-40);
+  // 旧档的「功勋」不再是一种独立货币：1 点补进 1 点个人威望，之后恒为 0。
+  if (restored.merit) {
+    p.fame =
+      (Number.isInteger(p.fame) && p.fame >= 0 ? p.fame : 0) + restored.merit;
+    restored.merit = 0;
+  }
   p.bag = restored;
 }
 export function slots(bag) {
@@ -79,16 +86,16 @@ export function log(p, msg) {
   return msg;
 }
 // Rewards overflow to a separate collection queue. Purchases never overflow.
-export function grant(p, source, drops, merit = 0, coins = 0) {
+export function grant(p, source, drops, fame = 0, coins = 0) {
   const bag = p.bag,
     lines = [];
   if (coins) {
     p.coins += coins;
     lines.push("私钱 +" + coins + " 文");
   }
-  if (merit) {
-    bag.merit += merit;
-    lines.push("功勋 +" + merit);
+  if (fame) {
+    p.fame += fame;
+    lines.push("威望 +" + fame);
   }
   for (const [id, n] of drops) {
     const fits = Math.min(room(bag, id), n);
@@ -200,7 +207,7 @@ export function use(s, id) {
       break;
     case "donate":
       s[value]++;
-      b.merit++;
+      p.fame++;
       break;
     case "bond":
       p.bonds[value] += 3;
@@ -225,6 +232,6 @@ export function use(s, id) {
     (effect === "donate" ? "捐赠" : "使用") +
       item.name +
       " · " +
-      (effect === "donate" ? "镇库 +1，功勋 +1" : item.desc),
+      (effect === "donate" ? "镇库 +1，威望 +1" : item.desc),
   );
 }

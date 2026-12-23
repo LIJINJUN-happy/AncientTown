@@ -423,9 +423,8 @@ func (s *State) Act(action string, i int) (string, error) {
 				s.Cash += 40
 			}
 			s.Done |= 1 << s.Job
-			s.Hero.Fame += 3
 			prize := []int{30001, 20006, 20008}[s.Job]
-			msg = Grant(&s.Hero, msg, []Drop{{prize, 2}}, 2, 8+OutfitStatsFor(&s.Hero).Commission) + " · 威望 +3"
+			msg = Grant(&s.Hero, msg, []Drop{{prize, 2}}, 5, 8+OutfitStatsFor(&s.Hero).Commission)
 			nextJob(s)
 		}
 		msg = "办成「" + job.Title + "」"

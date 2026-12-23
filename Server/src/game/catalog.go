@@ -122,7 +122,7 @@ var Sources = map[string]*Source{
 	"rice":  {Key: "rice", Name: "稻香田", At: [2]float64{-10, 0.4}, Drops: []Drop{{30008, 5}}},
 }
 
-// Offer 是钱庄的一项兑换。From/To 可以是货币字段名（coins/silver/merit）
+// Offer 是钱庄的一项兑换。From/To 可以是货币字段名（coins/silver）
 // 或物品 ID 的十进制字符串。
 type Offer struct {
 	From       string
@@ -135,14 +135,11 @@ type Offer struct {
 var Offers = []Offer{
 	{"coins", 1000, "silver", 1},
 	{"silver", 1, "coins", 1000},
-	{"merit", 5, "20012", 1},
-	{"merit", 15, "20011", 1},
-	{"merit", 25, "50005", 1},
 	{"silver", 1, "50006", 2},
 }
 
 // MoneyOrder 是界面中货币的展示顺序。
-var MoneyOrder = []string{"coins", "silver", "merit"}
+var MoneyOrder = []string{"coins", "silver"}
 
 // MoneyLabel 返回货币中文名；不是货币时返回名称。
 func MoneyLabel(key string) string {
@@ -151,8 +148,6 @@ func MoneyLabel(key string) string {
 		return "铜钱"
 	case "silver":
 		return "银两"
-	case "merit":
-		return "功勋"
 	}
 	if id, ok := parseInt(key); ok {
 		if it, exists := itemByID[id]; exists {

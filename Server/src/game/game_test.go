@@ -136,7 +136,7 @@ func TestMainlineRejectsRemoteWrongAndJumping(t *testing.T) {
 	if _, err := s.Complete("lu", nil, ""); err != nil {
 		t.Fatalf("letter should complete: %v", err)
 	}
-	if s.Hero.Quest != "plan" || s.Hero.Fame != 5 || s.Hero.Coins != 24 {
+	if s.Hero.Quest != "plan" || s.Hero.Fame != 8 || s.Hero.Coins != 24 {
 		t.Fatalf("after letter: quest=%s fame=%d", s.Hero.Quest, s.Hero.Fame)
 	}
 	if !s.Finished("letter") || s.Finished("plan") {
@@ -266,7 +266,7 @@ func TestFullMainlineBothRoutes(t *testing.T) {
 			if h.Quest != "end" || s.Objective() != nil {
 				t.Fatalf("end state bad: %q", h.Quest)
 			}
-			if h.Fame != 135 || h.Route != route {
+			if h.Fame != 165 || h.Route != route {
 				t.Fatalf("final fame=%d route=%q", h.Fame, h.Route)
 			}
 			if s.Pop != pop+3 || s.Pop != Cap(&s) {
@@ -430,7 +430,7 @@ func TestRestoreLegacyAndInvalidSaves(t *testing.T) {
 		t.Fatalf("decode cleaned bag: %v", err)
 	}
 	b := s.Hero.Bag
-	if b.Silver != 2 || b.Merit != 5 || b.Extra != 9 || b.Boost != 12.5 || b.Capacity != 40 {
+	if b.Silver != 2 || b.Merit != 0 || s.Hero.Fame != 5 || b.Extra != 9 || b.Boost != 12.5 || b.Capacity != 40 {
 		t.Fatalf("bag scalars: %+v", b)
 	}
 	if !reflect.DeepEqual(b.Goods, map[int]int{20001: 98, 30008: 5}) {
@@ -600,9 +600,8 @@ func TestTradeExchangeUseGather(t *testing.T) {
 		}
 	}
 
-	// 钱庄兑换守恒，功勋兑换不减威望。
+	// 钱庄兑换守恒；银两可换行囊扩容袋，不再产生或消耗功勋。
 	p.Coins = 2003
-	p.Bag.Merit = 5
 	placeHero(&s, "bank")
 	if _, err := p.Exchange(0, 2); err != nil {
 		t.Fatalf("exchange coins→silver: %v", err)
@@ -614,13 +613,13 @@ func TestTradeExchangeUseGather(t *testing.T) {
 		t.Fatalf("exchange silver→coins: %v", err)
 	}
 	if _, err := p.Exchange(2, 1); err != nil {
-		t.Fatalf("exchange merit→item: %v", err)
+		t.Fatalf("exchange silver→item: %v", err)
 	}
 	if _, err := p.Exchange(2, 1); err == nil {
-		t.Fatal("second merit exchange should fail (merit 0)")
+		t.Fatal("second silver exchange should fail (silver 0)")
 	}
-	if p.Coins != 1003 || p.Bag.Merit != 0 || p.Bag.Goods[20012] != 1 || p.Fame != 0 {
-		t.Fatalf("exchange final: coins=%d merit=%d goods=%v fame=%d", p.Coins, p.Bag.Merit, p.Bag.Goods, p.Fame)
+	if p.Coins != 1003 || p.Bag.Silver != 0 || p.Bag.Merit != 0 || p.Bag.Goods[50006] != 2 || p.Fame != 0 {
+		t.Fatalf("exchange final: coins=%d silver=%d merit=%d goods=%v fame=%d", p.Coins, p.Bag.Silver, p.Bag.Merit, p.Bag.Goods, p.Fame)
 	}
 	if _, err := p.Exchange(0, 0); err == nil {
 		t.Fatal("exchange qty 0 should fail")
@@ -655,8 +654,8 @@ func TestTradeExchangeUseGather(t *testing.T) {
 	if _, err := s.UseItem(30003); err != nil {
 		t.Fatalf("donate ore: %v", err)
 	}
-	if s.Ore != 1 || p.Bag.Merit != 1 {
-		t.Fatalf("after donate: ore=%d merit=%d", s.Ore, p.Bag.Merit)
+	if s.Ore != 1 || p.Fame != 1 || p.Bag.Merit != 0 {
+		t.Fatalf("after donate: ore=%d fame=%d merit=%d", s.Ore, p.Fame, p.Bag.Merit)
 	}
 	s.Advance(24)
 	if _, err := s.Gather("mine"); err != nil {
@@ -836,7 +835,7 @@ func TestTownJobsAndBuildings(t *testing.T) {
 	p := Start()
 	p.Act("accept", 0)
 	p.Act("deliver", 2)
-	if p.Hero.Coins != 32 || p.Hero.Fame != 3 || p.Cash != 320 {
+	if p.Hero.Coins != 32 || p.Hero.Fame != 5 || p.Cash != 320 {
 		t.Fatalf("after first job: coins=%d fame=%d cash=%d", p.Hero.Coins, p.Hero.Fame, p.Cash)
 	}
 	if Cost(&p, 0).Cash != 50 {

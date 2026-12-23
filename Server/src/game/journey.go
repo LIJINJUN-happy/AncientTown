@@ -662,7 +662,6 @@ func (s *State) Complete(at string, answer []int, choice string) (string, error)
 	} else {
 		h.Quest = "end"
 	}
-	h.Fame += step.Fame
 	if pl, ok := Places[at]; ok && pl.Person >= 0 && pl.Person < len(h.Bonds) {
 		h.Bonds[pl.Person] += 10
 	}
@@ -680,13 +679,13 @@ func (s *State) Complete(at string, answer []int, choice string) (string, error)
 		"medicine": 20010, "open": 20003, "festival": 50005,
 	}[step.ID]
 	var drops []Drop
-	merit := 1
+	bonus := 1
 	if prize != 0 {
 		drops = []Drop{{prize, 1}}
-		merit = 3
+		bonus = 3
 	}
-	extra := Grant(h, step.Title, drops, merit, 0)
-	message := step.Reward + " · 威望 +" + itoa(step.Fame) + " · " + trimSourceLine(extra, step.Title)
+	extra := Grant(h, step.Title, drops, step.Fame+bonus, 0)
+	message := step.Reward + " · " + trimSourceLine(extra, step.Title)
 	if step.ID == "festival" && UnlockOutfit(h, 60006) {
 		message += " · 获得衣着「云溪管事袍」"
 	}

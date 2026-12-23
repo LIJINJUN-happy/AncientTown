@@ -198,7 +198,7 @@ export function backpack(s, ui) {
     } else {
       const donate = effect === "donate";
       footer = `持有 ${n}　可售 ${Math.floor(price / 2)} 文 / 件
- ${effect ? button("use", donate ? "捐赠 1 件 · 功勋 +1" : effect === "bond" ? "赠送 1 件" : "使用 1 件", "solid") : ""}
+ ${effect ? button("use", donate ? "捐赠 1 件 · 威望 +1" : effect === "bond" ? "赠送 1 件" : "使用 1 件", "solid") : ""}
  ${button("sellAt:general", "去杂货铺出售", "outline")}`;
     }
     return `<div class="exhibit quality${grade}">${picture(item)}</div><h2>${name}</h2><small>${grades[grade]}　·　${category}</small><p>${desc}</p>${footer}`;
