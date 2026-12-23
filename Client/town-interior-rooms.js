@@ -1,3 +1,4 @@
+import { finishRoom } from "./room-finishes.js";
 import { fitInterior, layouts } from "./interior-layout.js";
 import * as T from "three";
 import { indoorActor } from "./interior-actors.js";
@@ -85,80 +86,8 @@ function linjiangPalette(overrides = {}) {
   return p;
 }
 
-const floorMaps = new Map();
-function floorMap(planks) {
-  if (floorMaps.has(planks)) return floorMaps.get(planks);
-  // 所有内景共享纹理，不消耗外景的随机序列。
-  const map = canvasTexture(1024, 256, (c) => {
-    let seed = 237;
-    const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    c.fillStyle = "#fff";
-    c.fillRect(0, 0, 1024, 256);
-    for (let i = 0; i < 2300; i++) {
-      c.fillStyle = i % 2 ? "#81644421" : "#46362f1f";
-      c.fillRect(
-        next() * 1024,
-        next() * 256,
-        next() * (planks ? 37 : 6),
-        1 + next() * 2,
-      );
-    }
-    if (planks) {
-      c.strokeStyle = "#67392042";
-      c.lineWidth = 1.1;
-      for (let i = 0; i < 54; i++) {
-        const y = next() * 256;
-        c.beginPath();
-        c.moveTo(0, y);
-        c.bezierCurveTo(237, y + 12, 683, y - 14, 1024, y + 3);
-        c.stroke();
-      }
-    } else {
-      c.strokeStyle = "#857a6780";
-      c.lineWidth = 4;
-      c.strokeRect(2, 2, 1020, 252);
-    }
-  });
-  if (map) {
-    map.anisotropy = 4;
-    floorMaps.set(planks, map);
-  }
-  return map;
-}
-
-function floorAndTrim(room, p, planks) {
-  const map = floorMap(planks);
-  const colors = [p.floor, p.floorAlt, p.floorShade ?? p.floor, p.floorAlt];
-  for (const material of colors) material.map = map;
-  // 从相邻行错开半块，贴边的板材就地截断，不能伸出墙脚。
-  const rows = planks ? 16 : 10,
-    pitch = planks ? 5 : 3,
-    rowDepth = 10.16 / rows;
-  for (let row = 0; row < rows; row++) {
-    const z = -5.18 + (row + 0.5) * rowDepth;
-    const offset = row % 2 ? pitch * 0.5 : 0;
-    for (
-      let start = -7.45 - offset, col = 0;
-      start < 7.45;
-      start += pitch, col++
-    ) {
-      const left = Math.max(-7.45, start),
-        right = Math.min(start + pitch, 7.45);
-      const gap = planks ? 0.016 : 0.038;
-      if (right - left <= gap) continue;
-      addBox(
-        room,
-        colors[(row + col) % 4],
-        right - left - gap,
-        0.045,
-        rowDepth - gap,
-        (left + right) / 2,
-        0.017,
-        z,
-        { shadow: false, name: "内堂地面" },
-      );
-    }
-  }
+function floorAndTrim(room, p) {
+  finishRoom(room, p, addBox);
   // 剖面收边、黄铜压条和两侧柱脚。
   for (const [y, h, material] of [
     [-0.13, 0.13, p.woodDark],
@@ -207,7 +136,7 @@ function buildTownRoom(id, name, p, theme, options = {}) {
   addBox(room, p.floorDark, 15.5, 0.17, 10.8, 0, -0.085, -0.1, {
     shadow: false,
   });
-  floorAndTrim(room, p, options.floor === "planks");
+  floorAndTrim(room, p);
   const plan = layouts[id].name;
   fitInterior(
     room,

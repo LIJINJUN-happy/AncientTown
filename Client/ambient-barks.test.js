@@ -100,3 +100,18 @@ test("环境气泡：没有台词的人不会被选中，clear 会把当前气�
   assert.equal(director.update(2, new Map()), null);
   assert.equal(director.update(24.01, new Map([["a", 0.5]]))?.kind, "near");
 });
+
+test("连说两轮，每轮五句不重样，换轮不复读", () => {
+  const director = createBarkDirector({
+    ...options,
+    speakers: [{ id: "a", lines: ["一", "二", "三", "四", "五"] }],
+  });
+  const heard = [];
+  for (let i = 0; i < 10; i++) {
+    director.clear();
+    heard.push(director.update(i * 50, new Map([["a", 1]])).text);
+  }
+  assert.equal(new Set(heard.slice(0, 5)).size, 5);
+  assert.equal(new Set(heard.slice(5)).size, 5);
+  assert.notEqual(heard[4], heard[5]);
+});

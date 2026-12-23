@@ -1,3 +1,4 @@
+import { finishRoom } from "./room-finishes.js";
 import { fitInterior, layouts } from "./interior-layout.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -5,7 +6,7 @@ import { pose, resident } from "./villagers.js";
 import { inkPass } from "./ink.js";
 import { indoorActor } from "./interior-actors.js";
 import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
-import { indoorBarkLines } from "./bark-lines.js";
+import { roomVoice } from "./bark-lines.js";
 import { YUNXI_EXTRA_INTERIORS } from "./yunxi-extra-interiors.js";
 import { YUNXI_EXTRA_BUILDERS } from "./yunxi-extra-builders.js";
 import {
@@ -363,20 +364,7 @@ export function buildPharmacyInterior() {
   addBox(room, palette.floorDark, 15.5, 0.17, 10.8, 0, -0.085, -0.1, {
     shadow: false,
   });
-  for (let i = 0; i < 15; i++) {
-    const z = -4.86 + i * 0.68;
-    addBox(
-      room,
-      i % 3 === 1 ? palette.floorAlt : palette.floor,
-      14.88,
-      0.045,
-      0.64,
-      0,
-      0.017,
-      z,
-      { shadow: false },
-    );
-  }
+  finishRoom(room, palette, addBox);
   addBox(room, palette.woodDark, 15.3, 0.25, 0.26, 0, 0.12, -5.12);
   addBox(room, palette.plaster, 15.5, 4.45, 0.3, 0, 2.225, -5.36);
   addBox(room, palette.wood, 15.3, 1.08, 0.12, 0, 0.62, -5.18);
@@ -1132,16 +1120,11 @@ export function createInteriorPage(handlers, registry = {}) {
     const roomConfig = rooms[id];
     const speakerLines = built.actors.map((actor, index) => ({
       id: index,
-      lines: actor.primary
-        ? roomConfig.chatter?.length
-          ? roomConfig.chatter
-          : indoorBarkLines(id, actor.name, actor.role)
-        : actor.talkLines?.length
-          ? actor.talkLines
-          : indoorBarkLines(id, actor.name, actor.role),
+      lines: roomVoice(id, roomConfig, actor),
     }));
     const entry = {
       ...built,
+      speakerLines,
       controls: makeControls(built.camera),
       tags: makeTags(built.actors, id),
       barks: createBarkDirector({
@@ -1245,17 +1228,18 @@ export function createInteriorPage(handlers, registry = {}) {
         : primaryIndex;
     const actor = actors[chosen];
     const primary = chosen === primaryIndex || !actor;
+    const key = activeId + ":" + chosen;
+    const round = talkCounts[key] ?? 0;
+    talkCounts[key] = round + 1;
+    const lines = activeEntry.speakerLines[chosen].lines;
     if (primary) {
       kicker.textContent = `${room.name} · ${room.role}`;
       speaker.textContent = room.keeper;
-      line.textContent = "“" + room.greeting + "”";
+      line.textContent =
+        "“" +
+        (round === 0 ? room.greeting : lines[(round - 1) % lines.length]) +
+        "”";
     } else {
-      const lines = actor.talkLines?.length
-        ? actor.talkLines
-        : indoorBarkLines(activeId, actor.name, actor.role);
-      const key = `${activeId}:${chosen}`;
-      const round = talkCounts[key] ?? 0;
-      talkCounts[key] = round + 1;
       kicker.textContent = `${room.name} · ${actor.role}`;
       speaker.textContent = actor.name;
       line.textContent = "“" + lines[round % lines.length] + "”";

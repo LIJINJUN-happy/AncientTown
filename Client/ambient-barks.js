@@ -23,7 +23,8 @@ export function createBarkDirector({
     if (lines.length) linesById.set(speaker.id, lines);
   }
   const cooldownUntil = new Map();
-  const lastLine = new Map();
+  const lastLine = new Map(),
+    remaining = new Map();
   const nearSeen = new Set();
   let active = null;
   let nextFarAt = null;
@@ -36,11 +37,17 @@ export function createBarkDirector({
     const lines = linesById.get(id);
     if (!lines || !lines.length) return null;
     if (lines.length === 1) return lines[0];
-    const previous = lastLine.get(id);
-    let index = Math.min(lines.length - 1, Math.floor(random() * lines.length));
-    if (index === previous) index = (index + 1) % lines.length;
-    lastLine.set(id, index);
-    return lines[index];
+
+    let pool = remaining.get(id);
+    if (!pool?.length) {
+      pool = [...new Set(lines)];
+      remaining.set(id, pool);
+    }
+    let i = Math.min(pool.length - 1, Math.floor(random() * pool.length));
+    if (pool[i] === lastLine.get(id)) i = (i + 1) % pool.length;
+    const [line] = pool.splice(i, 1);
+    lastLine.set(id, line);
+    return line;
   }
 
   function speak(id, now, kind) {
@@ -157,6 +164,7 @@ export function createBarkDirector({
       lastFarId = null;
       cooldownUntil.clear();
       lastLine.clear();
+      remaining.clear();
     },
   };
 }

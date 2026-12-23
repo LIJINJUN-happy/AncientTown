@@ -1,3 +1,4 @@
+import { finishRoom } from "./room-finishes.js";
 import { fitInterior } from "./interior-layout.js";
 import * as T from "three";
 import { resident } from "./villagers.js";
@@ -223,20 +224,7 @@ function buildRoom(id, name, p, options = {}) {
   addBox(room, p.floorDark, 15.5, 0.17, 10.8, 0, -0.085, -0.1, {
     shadow: false,
   });
-  for (let i = 0; i < 15; i++) {
-    const z = -4.86 + i * 0.68;
-    addBox(
-      room,
-      i % 3 === 1 ? p.floorAlt : p.floor,
-      14.88,
-      0.045,
-      0.64,
-      0,
-      0.017,
-      z,
-      { shadow: false },
-    );
-  }
+  finishRoom(room, p, addBox);
   addBox(room, p.woodDark, 15.3, 0.25, 0.26, 0, 0.12, -5.12);
   addBox(room, p.plaster, 15.5, 4.45, 0.3, 0, 2.225, -5.36);
   addBox(room, p.wood, 15.3, 1.08, 0.12, 0, 0.62, -5.18);

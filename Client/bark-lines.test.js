@@ -26,8 +26,8 @@ function checkLines(lines, minimum = 2) {
 
 test("环境短句：云溪六种职业、村人与夜间行人都有口语池", () => {
   for (const [, role] of folk) checkLines(yunxiRoleLines(role), 4);
-  for (const lines of Object.values(VILLAGE_BARKS)) checkLines(lines, 3);
-  for (const lines of Object.values(NIGHT_WATCH_BARKS)) checkLines(lines, 3);
+  for (const lines of Object.values(VILLAGE_BARKS)) checkLines(lines, 5);
+  for (const lines of Object.values(NIGHT_WATCH_BARKS)) checkLines(lines, 5);
   assert.ok(yunxiRoleLines("没有这个职业").length >= 3);
   assert.deepEqual(villageBarkLines("不存在的人"), []);
   assert.deepEqual(nightWatchLines("不存在的人"), []);
@@ -37,7 +37,7 @@ test("环境短句：青岚 11 位与临江 14 位镇民逐人覆盖，短句不
   for (const town of otherTowns) {
     for (const npc of town.npcs) {
       const lines = townBarkLines(town.id, npc.id);
-      checkLines(lines, 4);
+      checkLines(lines, 5);
       assert.equal(new Set(lines).size, lines.length, npc.id);
     }
   }
@@ -87,4 +87,34 @@ test("环境短句：旧十二屋继续用 INDOOR_BARKS，新内景由 chatter �
   }
   checkLines(indoorBarkLines("pharmacy", "新来的帮工"), 3);
   checkLines(indoorBarkLines("no-such-room", "无名"), 3);
+});
+
+import { INTERIOR_BUILDERS } from "./interior.js";
+import { TOWN_INTERIOR_BUILDERS } from "./town-interiors.js";
+import { roomVoice, streetLines } from "./bark-lines.js";
+test("三镇各屋逐人有五句不同的短句，主厅有分组铺装", () => {
+  const finishes = new Set();
+  for (const [id, build] of Object.entries({
+    ...INTERIOR_BUILDERS,
+    ...TOWN_INTERIOR_BUILDERS,
+  })) {
+    const { scene, actors } = build();
+    finishes.add(scene.getObjectByName("内堂地面").userData.finish);
+    for (const actor of actors)
+      checkLines(
+        [...new Set(roomVoice(id, INTERIORS[id] ?? TOWN_INTERIORS[id], actor))],
+        5,
+      );
+  }
+  assert.ok(finishes.size >= 9);
+});
+
+test("云溪街坊各有个人见闻和职业短句", () => {
+  const first = new Set();
+  for (let i = 0; i < 62; i++) {
+    const lines = streetLines(folk[i % folk.length][1], i);
+    checkLines([...new Set(lines)], 5);
+    first.add(lines[0]);
+  }
+  assert.equal(first.size, 62);
 });

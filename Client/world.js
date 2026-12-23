@@ -12,7 +12,7 @@ import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
 import {
   nightWatchLines,
   villageBarkLines,
-  yunxiRoleLines,
+  streetLines,
 } from "./bark-lines.js";
 import { walking, portraits } from "./walking.js";
 import { revival } from "./revival.js";
@@ -227,12 +227,12 @@ export function world(select, time, follow, app) {
     barkSourceById.set(id, source);
   }
   people.forEach((model, i) =>
-    addBarkSource(model, yunxiRoleLines(folk[i % folk.length][1]), 1.4),
+    addBarkSource(model, streetLines(folk[i % folk.length][1],i), 1.4),
   );
-  locals.states.forEach((state) =>
+  locals.states.forEach((state,i) =>
     addBarkSource(
       state.m,
-      yunxiRoleLines(folk[state.kind % folk.length][1]),
+      streetLines(folk[state.kind % folk.length][1],people.length+i),
       1.4,
     ),
   );
