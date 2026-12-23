@@ -147,11 +147,13 @@ export function walking(scene, people, camera, controls, app) {
       arrive?.();
     }
   }
+  let framing = 1;
   function focus() {
+    framing = 1;
     controls.enablePan = false;
     controls.zoomToCursor = false;
     controls.maxPolarAngle = 1.19;
-    controls.minZoom = 1.18;
+    controls.minZoom = 0.6;
     controls.maxZoom = 6.4;
     controls.target.set(p.x, ground(p.x, p.z) + 0.54, p.z);
     // At the starting dock, look from the river to keep the landing in view.
@@ -191,7 +193,31 @@ export function walking(scene, people, camera, controls, app) {
     }
     if (active) {
       offset.copy(camera.position).sub(controls.target);
-      controls.target.set(p.x, y + 0.54, p.z);
+      // 在观景台附近逐渐拉开镜头，保留玩家的手动缩放比例。
+      const reveal =
+        1 - T.MathUtils.smoothstep(Math.hypot(p.x - 39, p.z - 60.4), 2, 9);
+      const wide = Math.min(0.74, camera.right / 21);
+      const factor = T.MathUtils.lerp(
+        1,
+        wide / (innerWidth < 700 ? 3.55 : 2.68),
+        reveal,
+      );
+      if (factor !== framing) {
+        camera.zoom = T.MathUtils.clamp(
+          (camera.zoom * factor) / framing,
+          controls.minZoom,
+          controls.maxZoom,
+        );
+        camera.updateProjectionMatrix();
+        framing = factor;
+      }
+      const pan =
+        reveal * (1 - T.MathUtils.smoothstep(camera.zoom, wide, wide * 1.75));
+      controls.target.set(
+        p.x + (innerWidth < 700 ? 11.35 : 6.4) * pan,
+        y + 0.54 + 6.75 * pan,
+        p.z + 2.5 * pan,
+      );
       camera.position.copy(controls.target).add(offset);
       controls.update();
       camera.updateMatrixWorld();

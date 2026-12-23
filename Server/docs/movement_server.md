@@ -113,8 +113,8 @@ Enter 就是接管**：`epoch+1, last_seq=0`，旧会话立即失效；最后成
   `presence.go` 是跨进程位置存储；`directory.go` 只读 actor 的账号/存档最小视图。
 - 地图 `Server/src/movement/mapdata/yunxi.json` 由
   `node test/movement/bake_map.mjs` 从 `Client/land.js`、`garden.js`、`roads.js` 的真实场景生成：
-  347 个建筑/树/内置障碍盒、5 个开市后的摊位、河道缺口与码头区域、`walk=3.05`、
-  `run=5.8`、`max_substep=0.095`、`max_elapsed_ms=100`。地图 `version=5`，
+  352 个建筑/树/内置障碍盒（含望川瀑山脚和潭岸）、5 个开市后的摊位、河道缺口与码头区域、`walk=3.05`、
+  `run=5.8`、`max_substep=0.095`、`max_elapsed_ms=100`。地图 `version=6`，
   边界为 `west=-62, east=62, north=-58, south=72`（与 `Client/worldmap.js` 的 `limits` 一致）；
   跨河桥缺口改为带符号的 `crossings_x=[-26,13,26]`（原先正对稻田水闸的 `x=-13` 桥已拆，那里仍是河面），`waters=[]`——青岚镇、临江镇已拆成独立页面，
   云溪这张地图不再包含它们和落星湖。

@@ -105,7 +105,7 @@ function sceneColliders() {
 
 const map = {
   id: "yunxi",
-  version: 5,
+  version: 6,
   source:
     "Client/land.js landscape + Client/garden.js grove + Client/roads.js colliders",
   bounds: limits,

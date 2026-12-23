@@ -233,7 +233,7 @@ function addBoulder(parent, x, y, z, sx, sy, sz, color, seed = 1) {
   return mesh;
 }
 
-function addPine(parent, x, y, z, h, seed = 1) {
+export function addPine(parent, x, y, z, h, seed = 1) {
   const group = new T.Group();
   const trunkMat = rockMaterial(0x594534, 0.94);
   const darkMat = rockMaterial(0x345751, 0.96);

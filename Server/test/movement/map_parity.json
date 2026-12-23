@@ -1,7 +1,7 @@
 {
   "generated_by": "test/movement/bake_map.mjs",
   "map_id": "yunxi",
-  "map_version": 5,
+  "map_version": 6,
   "probe_source": "Client/roads.js roads(scene, hero).pass(x,z)",
   "probes": [
     {
@@ -463,10 +463,10 @@
     {
       "x": 60.073516798,
       "z": 61.328427832,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -60.068174508,
@@ -535,10 +535,10 @@
     {
       "x": 51.129410225,
       "z": 60.286519144,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -15.293440497,
@@ -959,10 +959,10 @@
     {
       "x": 56.667502747,
       "z": 70.199123801,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 30.745561755,
@@ -1975,10 +1975,10 @@
     {
       "x": 53.265577118,
       "z": 63.638716497,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -56.977791681,
@@ -2727,10 +2727,10 @@
     {
       "x": 60.109273358,
       "z": 58.904666675,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -51.520602803,
@@ -2807,10 +2807,10 @@
     {
       "x": 60.446296896,
       "z": 67.400726125,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 56.602623374,

@@ -71,7 +71,20 @@ const yamenWalls = [
 
 // 静态碰撞清单：旧设施 + 县衙院墙 + 云溪镇内牌坊柱。
 // house() 产生的建筑碰撞由 roads.js 与 bake_map.mjs 分别从 scene.userData.house 自动收集。
-export const extraBlocks = [...oldBlocks, ...yamenWalls, ...archBlocks];
+// 望川瀑山脚及收窄的潭岸，观景台与山脚之间留通道。
+const waterfallFoot = [
+  [54, 63.3, 18, 6.4],
+  [55, 59.75, 12, 1.8],
+  [44.5, 63, 2.4, 3.5],
+  [54, 67.4, 17, 2.8],
+  [54, 69.3, 11, 1.5],
+];
+export const extraBlocks = [
+  ...oldBlocks,
+  ...yamenWalls,
+  ...archBlocks,
+  ...waterfallFoot,
+];
 
 // 旧树林随机分布只覆盖云溪镇周边；新区/新大道让出空地，避免树长在屋中或路心。
 export function groveReserved(x, z) {

@@ -540,7 +540,11 @@ export function world(select, time, follow, app) {
     snowmen.update(look);
     animals.update(dt, ambientTime, look, camera, app.hero, hour.clock);
     ambientLife.update(dt, ambientTime, hour.clock, app.hero);
-    boundaryWaterfall.update(ambientTime);
+    boundaryWaterfall.update(
+      ambientTime,
+      camera,
+      app.playing() ? walker.player : null,
+    );
     treeAnimals.update(dt, ambientTime, look, camera, hour.clock);
     nocturnal.update(dt, hour.clock, look, ambientTime, camera, rainState);
     village.update(dt, ambientTime, hour.clock);
