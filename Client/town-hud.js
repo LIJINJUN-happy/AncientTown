@@ -10,9 +10,6 @@ import {
   Footprints,
   Eye,
   EyeOff,
-  Sun,
-  Moon,
-  CloudFog,
   Plus,
   Minus,
   Crosshair,
@@ -34,9 +31,6 @@ const icons = {
   Footprints,
   Eye,
   EyeOff,
-  Sun,
-  Moon,
-  CloudFog,
   Plus,
   Minus,
   Crosshair,
@@ -57,7 +51,6 @@ export function townHud(town, slot) {
     interior: "入屋坐坐",
     journal: town.name + "志",
   };
-  const weather = { mist: "CloudFog", clear: "Sun", day: "Sun", night: "Moon" };
   $("#town-hud").innerHTML = `
     <div id="hotspots" aria-label="${town.name}风物地标"></div>
     <button type="button" class="town-brand paper" data-guide="journal" title="翻阅镇志">
@@ -69,9 +62,6 @@ export function townHud(town, slot) {
       <a class="back-link" href="${withSlot("./index.html", slot)}">${icon("ArrowLeft")}回云溪</a>
       <a class="next-link" href="${withSlot("./" + next.file, slot)}">${next.name}${icon("ArrowRight")}</a>
       <button id="labels" aria-label="显示地标和人物名牌" aria-pressed="true" title="显示或隐藏地标">${icon("Eye")}${icon("EyeOff")}</button>
-    </div>
-    <div class="weather-switch paper" id="weather-switch" role="group" aria-label="天色">
-      ${town.weather.map((w) => `<button data-weather="${w.id}">${icon(weather[w.id])}${w.label}</button>`).join("")}
     </div>
     <div class="town-zoom paper">
       <button id="zoom-in" aria-label="放大">${icon("Plus")}</button>

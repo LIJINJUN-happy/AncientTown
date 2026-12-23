@@ -19,6 +19,7 @@ import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
 import { townBarkLines } from "./bark-lines.js";
 import { createTownRoam } from "./town-roam.js";
 import { mountVolumeStory } from "./volume-story-ui.js";
+import { chooseTownWeather, isNightWeather, readTownClock } from "./town-atmosphere.js";
 
 const townId = document.body.dataset.town;
 const town = otherTownById[townId];
@@ -92,6 +93,26 @@ const looks = {
       ground: 0xb3a68f,
       hemiIntensity: 1.89,
     },
+    night: {
+      bg: 0x1c252d,
+      near: 45,
+      far: 95,
+      sunColor: 0x9fb8ef,
+      sunIntensity: 0.65,
+      sky: 0x6f86a1,
+      ground: 0x1a242d,
+      hemiIntensity: 0.9,
+    },
+    nightMist: {
+      bg: 0x222c33,
+      near: 33,
+      far: 70,
+      sunColor: 0x8ea7d6,
+      sunIntensity: 0.52,
+      sky: 0x60788c,
+      ground: 0x19242b,
+      hemiIntensity: 0.84,
+    },
   },
   linjiang: {
     day: {
@@ -113,6 +134,26 @@ const looks = {
       sky: 0x7697b3,
       ground: 0x1b2832,
       hemiIntensity: 1.1,
+    },
+    mist: {
+      bg: 0xdbe2d7,
+      near: 48,
+      far: 92,
+      sunColor: 0xffe8c2,
+      sunIntensity: 1.95,
+      sky: 0xf4f4e8,
+      ground: 0xa7b0a0,
+      hemiIntensity: 1.75,
+    },
+    nightMist: {
+      bg: 0x1d2d3c,
+      near: 35,
+      far: 72,
+      sunColor: 0x8ea7d6,
+      sunIntensity: 0.55,
+      sky: 0x5f7891,
+      ground: 0x19242d,
+      hemiIntensity: 0.95,
     },
   },
 };
@@ -159,7 +200,10 @@ controls.zoomToCursor = true;
 setZoom(overviewZoom());
 controls.update();
 
-let weatherId = town.weather[0].id;
+let weatherId = (() => {
+  const clock = readTownClock(localStorage, slot);
+  return chooseTownWeather(townId, clock.hour, clock.day);
+})();
 function applyWeather(id) {
   const w = looks[townId][id];
   if (!w) return;
@@ -173,14 +217,17 @@ function applyWeather(id) {
   hemi.color.setHex(w.sky);
   hemi.groundColor.setHex(w.ground);
   hemi.intensity = w.hemiIntensity;
-  for (const b of $$(".weather-switch button"))
-    b.setAttribute("aria-pressed", String(b.dataset.weather === id));
 }
-const weatherBox = $("#weather-switch");
-weatherBox.addEventListener("click", (e) => {
-  const button = e.target.closest("button[data-weather]");
-  if (button) applyWeather(button.dataset.weather);
+function syncWeather() {
+  const clock = readTownClock(localStorage, slot);
+  const next = chooseTownWeather(townId, clock.hour, clock.day);
+  if (next !== weatherId) applyWeather(next);
+}
+addEventListener("storage", () => syncWeather());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) syncWeather();
 });
+setInterval(syncWeather, 30000);
 applyWeather(weatherId);
 
 // ── 主角也来这一页看看（沿用同册存档里的衣着；不写回坐标） ───────────────────
@@ -979,7 +1026,7 @@ function animate(now) {
     sun.shadow.camera.updateProjectionMatrix();
   }
   frameCard(dt);
-  scenery(sec, camera, weatherId === "night", roaming ? hero : null);
+  scenery(sec, camera, isNightWeather(weatherId), roaming ? hero : null);
   paint(scene, camera);
   updateMarkers();
   updateTownBarks(sec);

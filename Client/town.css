@@ -174,8 +174,7 @@ small {
   display: grid;
   padding: 7px;
 }
-.town-tools,
-.weather-switch {
+.town-tools {
   bottom: var(--edge);
   display: flex;
   align-items: center;
@@ -206,22 +205,12 @@ body:not(.roaming) #overview {
   width: 22px;
   height: 22px;
 }
-.town-tools button[aria-expanded="true"],
-#weather-switch button[aria-pressed="true"] {
+.town-tools button[aria-expanded="true"] {
   color: #fff6db;
   background: var(--green);
   box-shadow:
     inset 0 0 0 2px #21574f,
     inset 0 0 0 3px #f4dba187;
-}
-.weather-switch {
-  left: var(--edge);
-  gap: 3px;
-  padding: 8px;
-  font-size: 14px;
-}
-.weather-switch button {
-  padding: 7px 10px;
 }
 .town-foot,
 .roam-notice {
@@ -539,20 +528,6 @@ h3 {
     min-width: 60px;
     font-size: 14px;
   }
-  .weather-switch {
-    top: calc(var(--edge) + 57px);
-    bottom: auto;
-    left: var(--edge);
-    padding: 5px;
-    font-size: 12px;
-  }
-  .weather-switch button {
-    padding: 5px 7px;
-  }
-  .weather-switch svg {
-    width: 16px;
-    height: 16px;
-  }
   .town-zoom {
     padding: 5px;
   }
@@ -580,8 +555,7 @@ h3 {
   }
 }
 @media (max-height: 540px) {
-  .town-foot,
-  .weather-switch svg {
+  .town-foot {
     display: none;
   }
   #town-hud .town-panel,
@@ -605,14 +579,6 @@ h3 {
   .roam-prompt {
     bottom: 66px;
     padding: 6px 14px;
-  }
-  .weather-switch {
-    top: 73px;
-    bottom: auto;
-    padding: 5px;
-  }
-  .weather-switch button {
-    padding: 5px;
   }
 }
 
