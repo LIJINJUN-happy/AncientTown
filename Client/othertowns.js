@@ -1,6 +1,7 @@
 // 云溪之外的两座镇子：各自独立成页、独立场景与画风。
 // worldmap.js 只管云溪；本文件给 qinglan.html / linjiang.html 与云溪舆图上的换页入口共用。
 // 这里只说镇子自己的风物：位置、相机、热点与页签；不并入云溪的 places / 存档坐标。
+import { extraTownSpots } from "./town-expansion-spots.js";
 
 export const otherTowns = [
   {
@@ -25,11 +26,11 @@ export const otherTowns = [
     ],
     theme: "qinglan",
     camera: {
-      target: [-74, 0.8, -15.5],
+      target: [-73, 0.8, -3],
       offset: [9, 34, 34],
-      width: 96,
+      width: 140,
       targetX: [-111, -34],
-      targetZ: [-44, 6],
+      targetZ: [-44, 37],
     },
     visitor: [-75.55, -16.24, 0.78],
     spots: [
@@ -297,10 +298,10 @@ export const otherTowns = [
     ],
     theme: "linjiang",
     camera: {
-      target: [89, 0.8, 29],
+      target: [69, 0.8, 29],
       offset: [-10, 31, 38],
-      width: 124,
-      targetX: [30, 147],
+      width: 170,
+      targetX: [-12, 148],
       targetZ: [2, 62],
     },
     visitor: [86, 23.25, -0.65],
@@ -634,6 +635,10 @@ export const otherTowns = [
     ],
   },
 ];
+
+// 南岸新街与西津坊的门面都有实体风物牌：既能在镇里走近按 E，
+// 也可从风物/入屋名录点进来。九处仍可继续进入室内，田舍类只看外景。
+for (const town of otherTowns) town.spots.push(...extraTownSpots(town.id));
 
 export const otherTownById = Object.fromEntries(
   otherTowns.map((t) => [t.id, t]),

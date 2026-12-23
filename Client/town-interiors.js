@@ -171,13 +171,22 @@ const LINJIANG_BASE_INTERIORS = Object.freeze({
   }),
 });
 
+// 新补的外景每间都有同名风物路牌。给平面定义补上 spotId（楼层子场景除外），
+// town-page.js 的 interiorBySpot 才能把外景门额上的路牌接到室内页。
+const linkedExtras = (rooms) =>
+  Object.fromEntries(
+    Object.entries(rooms).map(([id, room]) => [
+      id,
+      room.floorParent ? room : { ...room, spotId: room.spotId ?? id },
+    ]),
+  );
 export const QINGLAN_INTERIORS = Object.freeze({
   ...QINGLAN_BASE_INTERIORS,
-  ...QINGLAN_EXTRA_INTERIORS,
+  ...linkedExtras(QINGLAN_EXTRA_INTERIORS),
 });
 export const LINJIANG_INTERIORS = Object.freeze({
   ...LINJIANG_BASE_INTERIORS,
-  ...LINJIANG_EXTRA_INTERIORS,
+  ...linkedExtras(LINJIANG_EXTRA_INTERIORS),
 });
 
 export const TOWN_INTERIORS = Object.freeze({

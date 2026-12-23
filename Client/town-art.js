@@ -40,7 +40,8 @@ export function townGrove(scene, mountain) {
       x = 39 + r() * 99;
       z = 65 + r() * 12;
     } else if (i % 4 === 2) {
-      x = 17 + r() * 9;
+      // 江外西岸扩成西津坊后，把原来的外岸树带再往西挪，别种进新街屋基。
+      x = -19 - r() * 7;
       z = 4 + r() * 56;
     } else {
       x = 151 + r() * 9;
@@ -188,7 +189,10 @@ function shopSigns(scene, mountain) {
         "酒",
         "灯",
       ];
-  const houses = scene.children.filter((m) => m.userData.house);
+  // 新补的院落/铺面用完整木匾，不参与旧屋那套单字循环招牌。
+  const houses = scene.children.filter(
+    (m) => m.userData.house && !m.userData.noAutoSign,
+  );
   const atlas = painted(1024, 768, (c) => {
     c.textAlign = "center";
     c.textBaseline = "middle";

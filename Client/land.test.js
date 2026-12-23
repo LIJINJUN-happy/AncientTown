@@ -9,6 +9,7 @@ test("建筑、船只的顶点及贴图坐标有效", () => {
   boat(scene);
 
   for (const { geometry } of scene.children) {
+    if (!geometry?.attributes?.position) continue; // 招牌与拴在棚里的静态牲畜是小组
     const { position, uv } = geometry.attributes;
     assert.equal(uv.count, position.count);
     assert.ok(position.array.every(Number.isFinite));

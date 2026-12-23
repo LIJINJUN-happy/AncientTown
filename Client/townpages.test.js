@@ -47,15 +47,15 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
       for (const p of npc.pages) assert.ok(p.includes("｜"), npc.id);
     }
   }
-  assert.equal(otherTowns[0].spots.length, 7);
+  assert.equal(otherTowns[0].spots.length, 22);
   assert.equal(otherTowns[0].npcs.length, 11);
-  assert.equal(otherTowns[1].spots.length, 11);
+  assert.equal(otherTowns[1].spots.length, 20);
   assert.equal(otherTowns[1].npcs.length, 14);
 
   const qinglan = new Scene();
   qinglanLandscape(qinglan);
   const q = qinglan.children.map((o) => o.userData.style).filter(Boolean);
-  assert.equal(q.filter((s) => s === "qinglan-mountain").length, 18);
+  assert.equal(q.filter((s) => s === "qinglan-mountain").length, 30);
   assert.equal(q.filter((s) => s === "qinglan-stone").length, 3);
   assert.equal(q.filter((s) => s === "linjiang-water").length, 0);
   checkScene(qinglan);
@@ -72,7 +72,7 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
   const linjiang = new Scene();
   linjiangLandscape(linjiang);
   const l = linjiang.children.map((o) => o.userData.style).filter(Boolean);
-  assert.equal(l.filter((s) => s === "linjiang-water").length, 17);
+  assert.equal(l.filter((s) => s === "linjiang-water").length, 25);
   assert.equal(l.filter((s) => s === "linjiang-tower").length, 1);
   assert.equal(l.filter((s) => s === "linjiang-pavilion").length, 3);
   assert.equal(l.filter((s) => s === "qinglan-mountain").length, 0);

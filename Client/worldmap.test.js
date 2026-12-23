@@ -31,7 +31,7 @@ test("云溪舆图只保留本镇：县衙、南市两处新地标接入 places"
       );
       assert.deepEqual(places[id], [spot.name, spot.x, spot.z]);
     }
-  assert.deepEqual(limits, { west: -62, east: 62, north: -58, south: 52 });
+  assert.deepEqual(limits, { west: -62, east: 62, north: -58, south: 72 });
   assert.deepEqual(waters, []);
   assert.equal(inWater(98, 36), false); // 落星湖不在这张地图
   assert.equal(places.qinglan, undefined); // 青岚镇与临江镇改为独立页面

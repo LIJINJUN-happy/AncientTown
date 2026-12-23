@@ -14,6 +14,8 @@ import {
   buildLinjiangBoundary,
   buildQinglanBoundary,
 } from "./town-boundary.js";
+import { buildQinglanSouthBank } from "./qinglan-expansion.js";
+import { buildLinjiangWestBank } from "./linjiang-expansion.js";
 
 // 邻镇是独立页面：这里只搭各自的场景，不再与云溪共用一张可走地图。
 // 两页的坐标各自在自己的世界里（青岚以西、临江以东），只被 town-page.js 的镜头使用。
@@ -501,11 +503,11 @@ export const qlPines = [
   [-69, -24, 5.2],
   [-64, -12, 5],
   [-72, -5.5, 4.8],
-  [-57, 12, 4.8],
-  [-55, 24, 5],
+  [-107, 38.5, 4.8],
+  [-45, 39.2, 5],
   [-50, -27, 4.8],
-  [-63, 18, 5],
-  [-60, 31, 5.2],
+  [-64, 38.4, 5],
+  [-80, 38.2, 5.2],
   [-110, 31, 5.4],
   [-109, 43, 5],
   [-59, -36, 5.4],
@@ -1159,6 +1161,7 @@ export function qinglanLandscape(scene) {
   styledArch(scene, { x: -86, z: -36.1, span: 4.2, style: "mountain" });
   buildQinglanQuarry(scene);
   buildQinglanBoundary(scene, QL_STONE_PEAK);
+  buildQinglanSouthBank(scene, stoneBridge);
 }
 
 // ── 临江镇：马头墙商埠、听潮楼、码头与落星湖 ──────────────────────────────────
@@ -1182,9 +1185,9 @@ export const ljPeaks = [
   [101, 75, 7, 15],
   [81, 75, 7, 15],
   [61, 74, 6, 13],
-  [14, 2, 6, 14],
-  [12, 22, 7, 17],
-  [14, 43, 7, 16],
+  [-24, 2, 6, 14],
+  [-26, 22, 7, 17],
+  [-24, 43, 7, 16],
   [20, 60, 6, 13],
   [24, -30, 6, 14],
   [18, -50, 6, 15],
@@ -1549,4 +1552,5 @@ export function linjiangLandscape(scene) {
   buildLinjiangPaddies(scene);
   buildLinjiangFisheryProps(scene);
   buildLinjiangBoundary(scene);
+  buildLinjiangWestBank(scene);
 }

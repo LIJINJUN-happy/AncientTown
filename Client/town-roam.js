@@ -18,6 +18,7 @@ import {
   linjiangBoundaryBridges,
   qinglanBoundaryPeaks,
 } from "./town-boundary.js";
+import { QINGLAN_SOUTH_BRIDGES } from "./qinglan-expansion.js";
 
 // 青岚、临江两页的「入镇漫步」路网。
 // 镇页的静态景物是多块合并网格，不能像云溪一样从场景几何自动取碰撞；
@@ -27,6 +28,7 @@ import {
 
 const QINGLAN_BRIDGES = [
   { x: -46.2, z: -7.3, span: 2.75, width: 1.48, rotate: true, rise: 0.28 },
+  ...QINGLAN_SOUTH_BRIDGES,
 ];
 
 // 与 buildLinjiangWaterTown 的十二座石桥同一组参数。
@@ -121,8 +123,8 @@ function boardwalkDistance(x, z) {
 export function createTownRoam(townId, scene) {
   const qinglan = townId === "qinglan";
   const bounds = qinglan
-    ? { x0: -109.4, x1: -38.0, z0: -39.8, z1: -4.0 }
-    : { x0: 27.4, x1: 149.5, z0: 8.0, z1: 54.9 };
+    ? { x0: -109.4, x1: -38.0, z0: -39.8, z1: 36.0 }
+    : { x0: -10.0, x1: 149.5, z0: 8.0, z1: 54.9 };
   const spacing = 0.34;
   const rects = [];
   const circles = [];
@@ -275,7 +277,9 @@ export function createTownRoam(townId, scene) {
     );
   }
   function inQinglanWater(x, z, pad) {
-    return inStream(x, z, pad) && !onQinglanBridge(x, z, pad);
+    const southRiver =
+      z > 0.75 - pad && z < 7.25 + pad && x > -161 - pad && x < -11 + pad;
+    return (inStream(x, z, pad) || southRiver) && !onQinglanBridge(x, z, pad);
   }
   function inLinjiangWater(x, z, pad) {
     // 先看外圈护城江；跨江石桥是江面上唯一的通行口。

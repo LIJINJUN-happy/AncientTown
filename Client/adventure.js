@@ -260,7 +260,12 @@ export function adventure(s, ui) {
   function interact(id = interactions(p)) {
     if (!id || !ui.playing() || distance(p, id) > reach) return;
     const spot = explorePlaces[id];
-    if (spot) return begin({ title: spot.name, pages: spot.pages });
+    if (spot) {
+      // 新补的九处外景门面同时拥有室内页：走到门额前按 E 即可入屋；
+      // 县衙/南市与新增的兵器库、马棚、馒头铺仍读风物页。
+      if (canEnter(id)) return ui.enterInterior(id);
+      return begin({ title: spot.name, pages: spot.pages });
+    }
     if (locations[id]) {
       if (canEnter(id)) return ui.enterInterior(id);
       return ui.show("bag", { key: id });

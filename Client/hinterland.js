@@ -2,6 +2,7 @@ import { box, cone, rock, house, flush, lantern } from "./models.js";
 import { arches } from "./worldmap.js";
 import { styledArch } from "./architecture.js";
 import { road, plaza, pine, peak } from "./scenery.js";
+import { buildYunxiExpansion } from "./yunxi-expansion.js";
 
 // 云溪镇扩容：北衙街 + 云溪县衙、南市新街与两排民居。
 // 青岚镇、临江镇与苍梧山、落星湖已搬到各自的独立页面（townpages.js / qinglan.html / linjiang.html），
@@ -110,14 +111,15 @@ const yunxiPeaks = [
   [35, -70, 8, 18],
   [50, -69, 7, 16],
   [58, -70, 5, 12],
-  [-53, 63, 6, 14],
-  [-37, 63, 8, 18],
-  [-20, 64, 7, 17],
-  [-3, 64, 6, 13],
-  [14, 63, 8, 18],
-  [31, 64, 7, 16],
-  [47, 63, 8, 18],
-  [56, 61, 5, 12],
+  // 南市百业坊是朝南看的，南面不再竖一排挡镜头的近山；改成从西南、东南两翼收住地图。
+  [-80, 55, 6, 16],
+  [-82, 70, 7, 18],
+  [-78, 85, 8, 19],
+  [-72, 98, 6, 15],
+  [80, 55, 6, 16],
+  [82, 70, 7, 18],
+  [78, 85, 8, 19],
+  [72, 98, 6, 15],
   [-72, -48, 8, 20],
   [-72, -28, 7, 18],
   [-72, -8, 6, 15],
@@ -136,10 +138,10 @@ const yunxiPines = [
   [50, 39, 4.9],
   [-49, 47, 4.8],
   [52, 47, 5],
-  [-38, 50.5, 4.7],
-  [10, 50.5, 4.6],
-  [39, 50.4, 4.8],
-  [-14, 50.3, 4.7],
+  [-21, 68, 4.7],
+  [2, 68.2, 4.6],
+  [20, 69, 4.8],
+  [-45, 69, 4.7],
   [-16, -41, 5.3],
   [-16, -47.5, 5],
   [16, -41, 5.3],
@@ -193,6 +195,7 @@ function buildMeadow(scene) {
 export function hinterland(scene) {
   buildYamen(scene);
   buildSouthTown(scene);
+  buildYunxiExpansion(scene);
   buildBackdrop(scene);
   for (const arch of arches) styledArch(scene, arch);
   buildMeadow(scene);

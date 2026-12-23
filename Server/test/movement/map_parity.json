@@ -262,7 +262,7 @@
     },
     {
       "x": 2.70700075,
-      "z": -13.914823506,
+      "z": -5.899336871,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
@@ -270,23 +270,23 @@
     },
     {
       "x": -45.799843407,
-      "z": -5.727823411,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 3.776208696,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -38.660842166,
-      "z": -3.91761495,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 5.915545968,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -19.227835189,
-      "z": -37.680967419,
+      "z": -33.986597859,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -294,15 +294,15 @@
     },
     {
       "x": 32.323064755,
-      "z": -29.051127873,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -23.787696578,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 47.733315961,
-      "z": -42.900205308,
+      "z": -40.154788091,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -310,7 +310,7 @@
     },
     {
       "x": -60.052323752,
-      "z": -53.494441809,
+      "z": -52.675249411,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -318,7 +318,7 @@
     },
     {
       "x": 5.878874284,
-      "z": -22.081130433,
+      "z": -15.550426875,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -326,7 +326,7 @@
     },
     {
       "x": -36.823873875,
-      "z": -36.167580198,
+      "z": -32.198049325,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -334,7 +334,7 @@
     },
     {
       "x": -11.794006935,
-      "z": 34.150205779,
+      "z": 50.904788648,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -342,15 +342,15 @@
     },
     {
       "x": -20.018579365,
-      "z": 3.613582382,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 14.816051906,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 32.895892357,
-      "z": 15.182972544,
+      "z": 28.488967552,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -358,7 +358,7 @@
     },
     {
       "x": -24.415524428,
-      "z": 27.582022369,
+      "z": 43.142390072,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -366,7 +366,7 @@
     },
     {
       "x": -26.207869529,
-      "z": -49.798777194,
+      "z": -48.307645774,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -374,7 +374,7 @@
     },
     {
       "x": 1.531997136,
-      "z": 11.907628736,
+      "z": 24.618106687,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -382,23 +382,23 @@
     },
     {
       "x": 18.812469211,
-      "z": 6.391290699,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
-    },
-    {
-      "x": -40.44829346,
-      "z": -5.12762611,
+      "z": 18.098798099,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
       "all_finished": true
     },
     {
+      "x": -40.44829346,
+      "z": 4.485532779,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
+    },
+    {
       "x": -12.268167145,
-      "z": 41.670673381,
+      "z": 59.792613995,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -406,7 +406,7 @@
     },
     {
       "x": -12.877591626,
-      "z": -31.32365605,
+      "z": -26.473411696,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -414,7 +414,7 @@
     },
     {
       "x": 47.773860891,
-      "z": -14.467852755,
+      "z": -6.552916893,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -422,15 +422,15 @@
     },
     {
       "x": 20.696402709,
-      "z": 22.718378387,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 37.394447185,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -11.551445498,
-      "z": 39.096868507,
+      "z": 56.750844599,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -438,15 +438,15 @@
     },
     {
       "x": -4.488259041,
-      "z": -36.804930942,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": -32.951282023,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 60.073516798,
-      "z": 42.970208165,
+      "z": 61.328427832,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -454,7 +454,7 @@
     },
     {
       "x": -60.068174508,
-      "z": -28.638131406,
+      "z": -23.299609844,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -462,7 +462,7 @@
     },
     {
       "x": -16.583713195,
-      "z": 28.994071337,
+      "z": 44.811175217,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -470,7 +470,7 @@
     },
     {
       "x": -2.750147016,
-      "z": 40.30005818,
+      "z": 58.172796031,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -478,7 +478,7 @@
     },
     {
       "x": -39.104732807,
-      "z": 39.48945097,
+      "z": 57.214805692,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -486,7 +486,7 @@
     },
     {
       "x": -57.104398464,
-      "z": 27.533324704,
+      "z": 43.084838286,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -494,15 +494,15 @@
     },
     {
       "x": -13.223254233,
-      "z": -34.917034076,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -30.72013118,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 27.982061527,
-      "z": -11.662302727,
+      "z": -3.237266859,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -510,7 +510,7 @@
     },
     {
       "x": -15.194489303,
-      "z": -40.28886656,
+      "z": -37.06866048,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -518,7 +518,7 @@
     },
     {
       "x": 51.129410225,
-      "z": 42.088593122,
+      "z": 60.286519144,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -526,7 +526,7 @@
     },
     {
       "x": -15.293440497,
-      "z": 38.896125968,
+      "z": 56.513603416,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -534,7 +534,7 @@
     },
     {
       "x": 39.503830149,
-      "z": 41.488722878,
+      "z": 59.577581583,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -542,7 +542,7 @@
     },
     {
       "x": -48.004598211,
-      "z": 24.886762382,
+      "z": 39.957082815,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -550,7 +550,7 @@
     },
     {
       "x": -0.991328825,
-      "z": 2.020605214,
+      "z": 12.933442526,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
@@ -558,7 +558,7 @@
     },
     {
       "x": 32.534455732,
-      "z": 39.758483565,
+      "z": 57.532753305,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -566,7 +566,7 @@
     },
     {
       "x": -55.434543603,
-      "z": -33.532559128,
+      "z": -29.083933515,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -574,7 +574,7 @@
     },
     {
       "x": 20.27303831,
-      "z": 15.066062373,
+      "z": 28.350800986,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -582,23 +582,23 @@
     },
     {
       "x": -35.577768263,
-      "z": -13.153903943,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
-    },
-    {
-      "x": -12.391550711,
-      "z": 14.142797965,
+      "z": -5.000068296,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
       "all_finished": false
     },
     {
+      "x": -12.391550711,
+      "z": 27.259670322,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
+    },
+    {
       "x": -20.573240698,
-      "z": -56.404054781,
+      "z": -56.113882923,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -606,7 +606,7 @@
     },
     {
       "x": -43.194351043,
-      "z": 0.639944517,
+      "z": 11.301752611,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -614,7 +614,7 @@
     },
     {
       "x": 5.202054496,
-      "z": 49.36732319,
+      "z": 68.888654679,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -622,7 +622,7 @@
     },
     {
       "x": -6.086970388,
-      "z": 24.400124311,
+      "z": 39.381965094,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -630,7 +630,7 @@
     },
     {
       "x": 20.161766878,
-      "z": -57.746663282,
+      "z": -57.70060206,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -638,7 +638,7 @@
     },
     {
       "x": 29.61178079,
-      "z": -46.741524811,
+      "z": -44.694529322,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -646,7 +646,7 @@
     },
     {
       "x": 61.302904773,
-      "z": 20.80878536,
+      "z": 35.137655426,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -654,7 +654,7 @@
     },
     {
       "x": -17.563651747,
-      "z": -3.134717603,
+      "z": 6.840788287,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
@@ -662,7 +662,7 @@
     },
     {
       "x": -39.286596374,
-      "z": 10.699941756,
+      "z": 23.190840257,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -670,15 +670,15 @@
     },
     {
       "x": 46.803486724,
-      "z": -3.876155212,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 5.964543841,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 26.732038121,
-      "z": 10.328941278,
+      "z": 22.752385147,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -686,7 +686,7 @@
     },
     {
       "x": 47.287406371,
-      "z": -10.662674584,
+      "z": -2.055888145,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -694,7 +694,7 @@
     },
     {
       "x": 36.69817803,
-      "z": 50.276531054,
+      "z": 69.963173063,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -702,15 +702,15 @@
     },
     {
       "x": 15.578513038,
-      "z": -26.341663512,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": -20.585602333,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 15.228887829,
-      "z": -51.093071636,
+      "z": -49.837266479,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -718,7 +718,7 @@
     },
     {
       "x": -38.436757765,
-      "z": -2.064991293,
+      "z": 8.105010291,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -726,7 +726,7 @@
     },
     {
       "x": -21.039129944,
-      "z": -46.021461582,
+      "z": -43.843545506,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -734,7 +734,7 @@
     },
     {
       "x": -59.037513132,
-      "z": -9.452705017,
+      "z": -0.625924111,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -742,7 +742,7 @@
     },
     {
       "x": -48.30524758,
-      "z": 47.6042815,
+      "z": 66.805059955,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -750,7 +750,7 @@
     },
     {
       "x": -59.033881276,
-      "z": -36.672741489,
+      "z": -32.795058123,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -758,7 +758,7 @@
     },
     {
       "x": -27.120781341,
-      "z": -0.594720507,
+      "z": 9.842603037,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -766,7 +766,7 @@
     },
     {
       "x": 4.301103708,
-      "z": 50.157095243,
+      "z": 69.822021651,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -774,15 +774,15 @@
     },
     {
       "x": -22.627516848,
-      "z": -29.798348222,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -24.670775171,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 51.170710825,
-      "z": -23.661359285,
+      "z": -17.417970064,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -790,7 +790,7 @@
     },
     {
       "x": -48.581390725,
-      "z": -43.915829493,
+      "z": -41.355071219,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -798,7 +798,7 @@
     },
     {
       "x": 5.502314915,
-      "z": 2.328111262,
+      "z": 13.296858764,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
@@ -806,7 +806,7 @@
     },
     {
       "x": 56.776171516,
-      "z": 20.210525252,
+      "z": 34.430620752,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -814,7 +814,7 @@
     },
     {
       "x": -5.058706864,
-      "z": 22.929829604,
+      "z": 37.644344077,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -822,7 +822,7 @@
     },
     {
       "x": -50.063238674,
-      "z": -12.830052974,
+      "z": -4.617335333,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -830,7 +830,7 @@
     },
     {
       "x": 53.028515202,
-      "z": 20.542684806,
+      "z": 34.823172952,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -838,7 +838,7 @@
     },
     {
       "x": 26.370836738,
-      "z": -57.740058314,
+      "z": -57.692796189,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -846,15 +846,15 @@
     },
     {
       "x": 22.998927363,
-      "z": 38.553076613,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 56.108181451,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 34.738415717,
-      "z": 45.518882701,
+      "z": 64.340497738,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -862,7 +862,7 @@
     },
     {
       "x": 21.638730143,
-      "z": -41.531905836,
+      "z": -38.537706898,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -870,7 +870,7 @@
     },
     {
       "x": -38.997886722,
-      "z": -42.141786695,
+      "z": -39.258475184,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -878,7 +878,7 @@
     },
     {
       "x": -7.361350178,
-      "z": 51.882679074,
+      "z": 71.861347997,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -886,7 +886,7 @@
     },
     {
       "x": 53.380022339,
-      "z": -35.861991981,
+      "z": -31.836899614,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -894,15 +894,15 @@
     },
     {
       "x": 9.880803672,
-      "z": 5.874522899,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 17.488072517,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -9.924061668,
-      "z": -34.470356453,
+      "z": -30.192239445,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -910,7 +910,7 @@
     },
     {
       "x": 46.096658939,
-      "z": -22.079551031,
+      "z": -15.548560309,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -918,7 +918,7 @@
     },
     {
       "x": -49.275572435,
-      "z": 21.009329053,
+      "z": 35.374661608,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -926,15 +926,15 @@
     },
     {
       "x": 61.33358558,
-      "z": 3.928028599,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 15.187670163,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 59.488239328,
-      "z": -14.673754193,
+      "z": -6.796254955,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -942,7 +942,7 @@
     },
     {
       "x": 56.667502747,
-      "z": 50.476181678,
+      "z": 70.199123801,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -950,15 +950,15 @@
     },
     {
       "x": 30.745561755,
-      "z": -1.710953789,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 8.52341825,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 17.59911902,
-      "z": -50.141488376,
+      "z": -48.712668081,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -966,7 +966,7 @@
     },
     {
       "x": 11.304621431,
-      "z": -22.285537805,
+      "z": -15.791999225,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -974,7 +974,7 @@
     },
     {
       "x": -49.428733609,
-      "z": 24.023124727,
+      "z": 38.936420132,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -982,7 +982,7 @@
     },
     {
       "x": 48.083126753,
-      "z": 35.881772989,
+      "z": 52.95118626,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -990,7 +990,7 @@
     },
     {
       "x": -0.955171998,
-      "z": 41.002683857,
+      "z": 59.00317183,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -998,7 +998,7 @@
     },
     {
       "x": -18.809944962,
-      "z": 26.836882278,
+      "z": 42.261769965,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1006,23 +1006,23 @@
     },
     {
       "x": 36.570759625,
-      "z": 4.928446545,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 16.369982281,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -18.652716615,
-      "z": -20.610245282,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": -13.81210806,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 25.295704898,
-      "z": 38.222037454,
+      "z": 55.716953355,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1030,7 +1030,7 @@
     },
     {
       "x": -2.411436719,
-      "z": 8.148961838,
+      "z": 20.176045809,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1038,7 +1038,7 @@
     },
     {
       "x": -20.661295689,
-      "z": -57.941294794,
+      "z": -57.93062112,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1046,15 +1046,15 @@
     },
     {
       "x": 8.173338964,
-      "z": -27.562912686,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -22.02889681,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 15.476497938,
-      "z": 38.695813597,
+      "z": 56.276870615,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1062,7 +1062,7 @@
     },
     {
       "x": 22.652909528,
-      "z": -49.569258384,
+      "z": -48.036396272,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1070,7 +1070,7 @@
     },
     {
       "x": 12.574921922,
-      "z": -23.239682817,
+      "z": -16.919625147,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1078,7 +1078,7 @@
     },
     {
       "x": 54.026434786,
-      "z": -16.63106397,
+      "z": -9.109439237,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1086,7 +1086,7 @@
     },
     {
       "x": 44.20389871,
-      "z": 18.08897124,
+      "z": 31.923329647,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1094,23 +1094,23 @@
     },
     {
       "x": -61.075715122,
-      "z": -7.826433938,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
-    },
-    {
-      "x": 51.873521038,
-      "z": 2.215026098,
+      "z": 1.296032619,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
       "all_finished": false
     },
     {
+      "x": 51.873521038,
+      "z": 13.163212662,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
+    },
+    {
       "x": 30.756233632,
-      "z": 26.325754205,
+      "z": 41.657709515,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1118,7 +1118,7 @@
     },
     {
       "x": -14.671270336,
-      "z": 12.095155858,
+      "z": 24.839729651,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1126,7 +1126,7 @@
     },
     {
       "x": -22.238004331,
-      "z": 42.34180209,
+      "z": 60.585766107,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1134,7 +1134,7 @@
     },
     {
       "x": 55.340084852,
-      "z": -27.829628528,
+      "z": -22.344106442,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1142,15 +1142,15 @@
     },
     {
       "x": 20.901607267,
-      "z": -23.307497988,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": -16.999770349,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 31.428131607,
-      "z": -52.645331795,
+      "z": -51.671755758,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1158,7 +1158,7 @@
     },
     {
       "x": -22.476849032,
-      "z": 25.509557825,
+      "z": 40.693113793,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1166,15 +1166,15 @@
     },
     {
       "x": 19.958858662,
-      "z": -30.954842527,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -26.037541169,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 35.74532394,
-      "z": -29.077134786,
+      "z": -23.81843202,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1182,15 +1182,15 @@
     },
     {
       "x": -18.952248792,
-      "z": 1.747433052,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 12.610602698,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -48.507649918,
-      "z": 51.372401349,
+      "z": 71.258292504,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1198,7 +1198,7 @@
     },
     {
       "x": -14.29006262,
-      "z": 31.409921668,
+      "z": 47.666271062,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1206,7 +1206,7 @@
     },
     {
       "x": -32.881264114,
-      "z": -39.261526095,
+      "z": -35.854530839,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1214,7 +1214,7 @@
     },
     {
       "x": 21.693928492,
-      "z": -45.939032051,
+      "z": -43.746128787,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1222,7 +1222,7 @@
     },
     {
       "x": -18.438629952,
-      "z": -41.36592054,
+      "z": -38.341542456,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1230,7 +1230,7 @@
     },
     {
       "x": 47.436453023,
-      "z": -39.157596228,
+      "z": -35.731704633,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1238,7 +1238,7 @@
     },
     {
       "x": -19.043533177,
-      "z": -38.296878731,
+      "z": -34.714493046,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1246,7 +1246,7 @@
     },
     {
       "x": 32.575884347,
-      "z": -56.966648034,
+      "z": -56.778765858,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1254,15 +1254,15 @@
     },
     {
       "x": 57.658853139,
-      "z": -6.731763586,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 2.589733943,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 2.461762221,
-      "z": -11.841985599,
+      "z": -3.449619344,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1270,23 +1270,23 @@
     },
     {
       "x": -11.398900547,
-      "z": 6.171982324,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
-    },
-    {
-      "x": 11.097908017,
-      "z": -4.228805552,
+      "z": 17.839615474,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
       "all_finished": true
     },
     {
+      "x": 11.097908017,
+      "z": 5.547775256,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
+    },
+    {
       "x": -13.070005638,
-      "z": -18.844867323,
+      "z": -11.72575229,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1294,7 +1294,7 @@
     },
     {
       "x": -2.04336629,
-      "z": -10.984696184,
+      "z": -2.436459127,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1302,7 +1302,7 @@
     },
     {
       "x": 55.857862963,
-      "z": 20.615832673,
+      "z": 34.909620432,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1310,7 +1310,7 @@
     },
     {
       "x": 11.101544608,
-      "z": -24.457396238,
+      "z": -18.358741009,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1318,7 +1318,7 @@
     },
     {
       "x": -7.33377104,
-      "z": -34.90663632,
+      "z": -30.707842924,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1326,7 +1326,7 @@
     },
     {
       "x": -53.943564161,
-      "z": -1.103569322,
+      "z": 9.241236256,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1334,7 +1334,7 @@
     },
     {
       "x": 13.799320525,
-      "z": -42.679732742,
+      "z": -39.894229604,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1342,7 +1342,7 @@
     },
     {
       "x": -35.142217415,
-      "z": -51.05484395,
+      "z": -49.792088305,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1350,15 +1350,15 @@
     },
     {
       "x": 18.984919908,
-      "z": -3.813421439,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 6.038683753,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -61.271675936,
-      "z": 47.462630796,
+      "z": 66.637654577,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1366,7 +1366,7 @@
     },
     {
       "x": 7.320056795,
-      "z": -39.540080896,
+      "z": -36.183731968,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1374,15 +1374,15 @@
     },
     {
       "x": 8.80924127,
-      "z": -17.551136023,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -10.196797119,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -26.740954583,
-      "z": -40.39480108,
+      "z": -37.193855822,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1390,7 +1390,7 @@
     },
     {
       "x": 50.388428451,
-      "z": -27.715314121,
+      "z": -22.209007598,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1398,7 +1398,7 @@
     },
     {
       "x": -2.558634588,
-      "z": 16.547678074,
+      "z": 30.10180136,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1406,7 +1406,7 @@
     },
     {
       "x": -50.937641653,
-      "z": 28.31414548,
+      "z": 44.007626477,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1414,7 +1414,7 @@
     },
     {
       "x": 38.296886432,
-      "z": -15.276862431,
+      "z": -7.509019237,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1422,7 +1422,7 @@
     },
     {
       "x": 24.269041174,
-      "z": -18.051607718,
+      "z": -10.788263666,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1430,7 +1430,7 @@
     },
     {
       "x": -46.634063498,
-      "z": -30.741090385,
+      "z": -25.784925001,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1438,7 +1438,7 @@
     },
     {
       "x": -25.370422642,
-      "z": 9.884792523,
+      "z": 22.227482072,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1446,7 +1446,7 @@
     },
     {
       "x": -61.728285869,
-      "z": 9.62951728,
+      "z": 21.925793149,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1454,7 +1454,7 @@
     },
     {
       "x": -41.464195981,
-      "z": -11.464970239,
+      "z": -3.004055738,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1462,7 +1462,7 @@
     },
     {
       "x": -9.717455828,
-      "z": 8.630673511,
+      "z": 20.745341422,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1470,15 +1470,15 @@
     },
     {
       "x": 14.421535206,
-      "z": -3.744060162,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 6.120656173,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 10.401477429,
-      "z": 40.015389536,
+      "z": 57.836369451,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1486,7 +1486,7 @@
     },
     {
       "x": 8.15489588,
-      "z": 19.476830217,
+      "z": 33.56352662,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1494,7 +1494,7 @@
     },
     {
       "x": -43.079265983,
-      "z": -15.364057368,
+      "z": -7.612067798,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1502,7 +1502,7 @@
     },
     {
       "x": -30.010750349,
-      "z": 26.317033687,
+      "z": 41.647403448,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1510,7 +1510,7 @@
     },
     {
       "x": -9.621509527,
-      "z": 2.435453281,
+      "z": 13.423717514,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
@@ -1518,7 +1518,7 @@
     },
     {
       "x": -29.48977974,
-      "z": -51.212553547,
+      "z": -49.978472373,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1526,7 +1526,7 @@
     },
     {
       "x": -39.144489386,
-      "z": -34.867178315,
+      "z": -30.661210736,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1534,15 +1534,15 @@
     },
     {
       "x": -43.983693185,
-      "z": 22.169800599,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 36.746127981,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -24.450879854,
-      "z": -38.05522633,
+      "z": -34.428903844,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1550,7 +1550,7 @@
     },
     {
       "x": -5.229407228,
-      "z": -22.332579081,
+      "z": -15.847593459,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1558,7 +1558,7 @@
     },
     {
       "x": -28.437974975,
-      "z": -51.81123404,
+      "z": -50.686003866,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1566,7 +1566,7 @@
     },
     {
       "x": 52.561048676,
-      "z": 11.921216131,
+      "z": 24.634164519,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1574,23 +1574,23 @@
     },
     {
       "x": -30.156526436,
-      "z": 44.11050082,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 62.676046424,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 59.006928639,
-      "z": -5.515345537,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 4.027318911,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -10.779737704,
-      "z": 48.779800085,
+      "z": 68.194309192,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1598,23 +1598,23 @@
     },
     {
       "x": -58.951239425,
-      "z": 1.851473612,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 12.733559723,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -5.544914422,
-      "z": -48.601411443,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": -46.89257716,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -48.94056981,
-      "z": 14.129875082,
+      "z": 27.244397824,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1622,7 +1622,7 @@
     },
     {
       "x": 35.269728958,
-      "z": -50.135263225,
+      "z": -48.705311084,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1630,7 +1630,7 @@
     },
     {
       "x": 36.01385871,
-      "z": 47.956952893,
+      "z": 67.221853419,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1638,7 +1638,7 @@
     },
     {
       "x": 20.270606275,
-      "z": -56.064486831,
+      "z": -55.712575346,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1646,7 +1646,7 @@
     },
     {
       "x": 1.154774369,
-      "z": 46.74710667,
+      "z": 65.792035156,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1654,23 +1654,23 @@
     },
     {
       "x": -35.285859474,
-      "z": 37.834395578,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
-    },
-    {
-      "x": 20.59207764,
-      "z": -23.131810899,
+      "z": 55.258831138,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
       "all_finished": false
     },
     {
+      "x": 20.59207764,
+      "z": -16.792140153,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
+    },
+    {
       "x": -29.950511527,
-      "z": -15.355007846,
+      "z": -7.601372909,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1678,7 +1678,7 @@
     },
     {
       "x": -37.726699776,
-      "z": -54.160862227,
+      "z": -53.462837177,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1686,7 +1686,7 @@
     },
     {
       "x": -31.823891,
-      "z": 42.33582163,
+      "z": 60.578698291,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1694,7 +1694,7 @@
     },
     {
       "x": -6.237342219,
-      "z": -33.857158615,
+      "z": -29.467551091,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1702,7 +1702,7 @@
     },
     {
       "x": 38.353675227,
-      "z": 18.759702973,
+      "z": 32.716012605,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1710,7 +1710,7 @@
     },
     {
       "x": 6.266196416,
-      "z": 5.747990332,
+      "z": 17.338534028,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1718,7 +1718,7 @@
     },
     {
       "x": 27.701830364,
-      "z": 20.471504403,
+      "z": 34.739050658,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1726,15 +1726,15 @@
     },
     {
       "x": 13.340532911,
-      "z": 3.933661667,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 15.194327424,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -34.772712675,
-      "z": -42.291998204,
+      "z": -39.435997877,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1742,15 +1742,15 @@
     },
     {
       "x": -8.277311287,
-      "z": -1.489611563,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 8.785004516,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -61.684227915,
-      "z": -54.626403546,
+      "z": -54.013022372,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1758,15 +1758,15 @@
     },
     {
       "x": 18.718517666,
-      "z": -11.968536607,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": -3.599179626,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -8.373689209,
-      "z": 27.375642255,
+      "z": 42.898486301,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1774,7 +1774,7 @@
     },
     {
       "x": -20.412772506,
-      "z": -49.911772923,
+      "z": -48.441186181,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1782,15 +1782,15 @@
     },
     {
       "x": 19.325360618,
-      "z": -10.846867824,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -2.273571065,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 9.359495041,
-      "z": 24.283090283,
+      "z": 39.243652153,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1798,7 +1798,7 @@
     },
     {
       "x": 24.598284381,
-      "z": 50.742494192,
+      "z": 70.513856772,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1806,7 +1806,7 @@
     },
     {
       "x": 12.526675248,
-      "z": 15.974040891,
+      "z": 29.423866508,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1814,7 +1814,7 @@
     },
     {
       "x": 35.375668897,
-      "z": -39.775753452,
+      "z": -36.462254079,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1822,7 +1822,7 @@
     },
     {
       "x": -16.961396108,
-      "z": 44.38438508,
+      "z": 62.999727822,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1830,7 +1830,7 @@
     },
     {
       "x": -11.788012912,
-      "z": -25.105737589,
+      "z": -19.124962606,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1838,7 +1838,7 @@
     },
     {
       "x": 26.04749407,
-      "z": 6.171472914,
+      "z": 17.839013443,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1846,7 +1846,7 @@
     },
     {
       "x": 47.254103846,
-      "z": -14.996606113,
+      "z": -7.177807225,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1854,7 +1854,7 @@
     },
     {
       "x": 5.835426432,
-      "z": -46.9518417,
+      "z": -44.943085645,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1862,15 +1862,15 @@
     },
     {
       "x": -3.762874362,
-      "z": -7.590794574,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 1.574515503,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 15.362933167,
-      "z": -10.449256671,
+      "z": -1.803666974,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1878,7 +1878,7 @@
     },
     {
       "x": -31.554906131,
-      "z": 13.983566592,
+      "z": 27.07148779,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1886,7 +1886,7 @@
     },
     {
       "x": 41.876175736,
-      "z": -25.452843017,
+      "z": -19.535178111,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1894,7 +1894,7 @@
     },
     {
       "x": -25.42597801,
-      "z": 37.119854212,
+      "z": 54.414373159,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1902,7 +1902,7 @@
     },
     {
       "x": -37.989783644,
-      "z": -2.420881779,
+      "z": 7.684412443,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1910,7 +1910,7 @@
     },
     {
       "x": 59.434776357,
-      "z": 22.1835139,
+      "z": 36.762334609,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1918,7 +1918,7 @@
     },
     {
       "x": 38.825883237,
-      "z": -11.367966558,
+      "z": -2.889415023,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1926,7 +1926,7 @@
     },
     {
       "x": -26.566699159,
-      "z": -25.750269044,
+      "z": -19.886681598,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1934,7 +1934,7 @@
     },
     {
       "x": 16.217729562,
-      "z": 37.42637832,
+      "z": 54.776628924,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1942,7 +1942,7 @@
     },
     {
       "x": 3.765685185,
-      "z": 23.971960636,
+      "z": 38.875953479,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1950,7 +1950,7 @@
     },
     {
       "x": 21.130586226,
-      "z": -54.175685986,
+      "z": -53.480356165,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1958,7 +1958,7 @@
     },
     {
       "x": 53.265577118,
-      "z": 44.925067805,
+      "z": 63.638716497,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1966,7 +1966,7 @@
     },
     {
       "x": -56.977791681,
-      "z": -25.554712244,
+      "z": -19.655569016,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1974,7 +1974,7 @@
     },
     {
       "x": 37.841438211,
-      "z": 12.266825957,
+      "z": 25.042612495,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1982,7 +1982,7 @@
     },
     {
       "x": -56.990484643,
-      "z": 42.084367809,
+      "z": 60.281525592,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1990,7 +1990,7 @@
     },
     {
       "x": -7.558856514,
-      "z": 25.061525617,
+      "z": 40.163621183,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -1998,7 +1998,7 @@
     },
     {
       "x": -59.864074728,
-      "z": -55.972937194,
+      "z": -55.60438032,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2006,7 +2006,7 @@
     },
     {
       "x": 42.481424778,
-      "z": 42.109442109,
+      "z": 60.311158856,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2014,15 +2014,15 @@
     },
     {
       "x": 45.19728214,
-      "z": -7.14562454,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 2.100625544,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 56.679657842,
-      "z": -41.374087289,
+      "z": -38.351194069,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2030,7 +2030,7 @@
     },
     {
       "x": -24.436122327,
-      "z": -27.168159352,
+      "z": -21.562370143,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2038,7 +2038,7 @@
     },
     {
       "x": -55.774506786,
-      "z": 18.613773173,
+      "z": 32.543550113,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2046,23 +2046,23 @@
     },
     {
       "x": -20.563933554,
-      "z": 46.476297875,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 65.471988398,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -21.770169181,
-      "z": 45.272903617,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 64.049795184,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 0.970974886,
-      "z": 19.394148107,
+      "z": 33.465811399,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2070,7 +2070,7 @@
     },
     {
       "x": -61.611361668,
-      "z": -40.709366186,
+      "z": -37.565614583,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2078,15 +2078,15 @@
     },
     {
       "x": 48.717804004,
-      "z": -3.015155016,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 6.982089526,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -11.200886716,
-      "z": 12.356757827,
+      "z": 25.148895614,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2094,15 +2094,15 @@
     },
     {
       "x": 48.799225883,
-      "z": -5.896629595,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 3.576710478,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 37.865688927,
-      "z": -39.253091963,
+      "z": -35.844563229,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2110,7 +2110,7 @@
     },
     {
       "x": -24.723626095,
-      "z": 46.27544449,
+      "z": 65.234616215,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2118,7 +2118,7 @@
     },
     {
       "x": -61.766616163,
-      "z": -48.681961458,
+      "z": -46.987772632,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2126,7 +2126,7 @@
     },
     {
       "x": -34.865073255,
-      "z": -21.440780086,
+      "z": -14.793649192,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2134,7 +2134,7 @@
     },
     {
       "x": -60.31400472,
-      "z": -20.240232071,
+      "z": -13.37481972,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2142,15 +2142,15 @@
     },
     {
       "x": 32.329786097,
-      "z": -4.352789379,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 5.401248916,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -29.053363685,
-      "z": -21.554668576,
+      "z": -14.92824468,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2158,7 +2158,7 @@
     },
     {
       "x": 18.325848163,
-      "z": -15.697795094,
+      "z": -8.006485111,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2166,7 +2166,7 @@
     },
     {
       "x": -46.681883343,
-      "z": -21.274107585,
+      "z": -14.5966726,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2174,7 +2174,7 @@
     },
     {
       "x": -48.427631113,
-      "z": -43.279087122,
+      "z": -40.602557507,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2182,7 +2182,7 @@
     },
     {
       "x": 32.100667286,
-      "z": 40.011963349,
+      "z": 57.832320321,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2190,7 +2190,7 @@
     },
     {
       "x": 27.348422938,
-      "z": 20.919098298,
+      "z": 35.268025261,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2198,15 +2198,15 @@
     },
     {
       "x": 14.724508806,
-      "z": -4.514313994,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 5.210356189,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -53.583043556,
-      "z": 51.731944785,
+      "z": 71.683207474,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2214,7 +2214,7 @@
     },
     {
       "x": -60.465236445,
-      "z": -28.21227885,
+      "z": -22.79632955,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2222,7 +2222,7 @@
     },
     {
       "x": -14.075066521,
-      "z": 33.523406408,
+      "z": 50.164025755,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2230,7 +2230,7 @@
     },
     {
       "x": 10.166211463,
-      "z": 27.522497548,
+      "z": 43.072042556,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2238,7 +2238,7 @@
     },
     {
       "x": 6.987076295,
-      "z": -16.80170736,
+      "z": -9.311108698,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2246,7 +2246,7 @@
     },
     {
       "x": 21.445389661,
-      "z": 32.925570372,
+      "z": 49.457492258,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2254,7 +2254,7 @@
     },
     {
       "x": -49.609300694,
-      "z": 39.610837701,
+      "z": 57.358262737,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2262,7 +2262,7 @@
     },
     {
       "x": 45.757535844,
-      "z": -49.463161027,
+      "z": -47.911008487,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2270,7 +2270,7 @@
     },
     {
       "x": -53.140863176,
-      "z": 12.963504263,
+      "z": 25.865959584,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2278,7 +2278,7 @@
     },
     {
       "x": -36.184124623,
-      "z": 44.223374024,
+      "z": 62.809442028,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2286,7 +2286,7 @@
     },
     {
       "x": 59.311264546,
-      "z": 25.289771541,
+      "z": 40.433366367,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2294,7 +2294,7 @@
     },
     {
       "x": 42.770752153,
-      "z": 21.39560405,
+      "z": 35.831168422,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2302,7 +2302,7 @@
     },
     {
       "x": -46.44538522,
-      "z": 50.614657749,
+      "z": 70.36277734,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2310,7 +2310,7 @@
     },
     {
       "x": -40.403896791,
-      "z": -9.239388678,
+      "z": -0.373822983,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2318,7 +2318,7 @@
     },
     {
       "x": -59.150414563,
-      "z": 40.886726941,
+      "z": 58.866131839,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2326,15 +2326,15 @@
     },
     {
       "x": 22.690777077,
-      "z": -14.543712867,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -6.642569752,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 30.782242765,
-      "z": 41.275330217,
+      "z": 59.325390256,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2342,7 +2342,7 @@
     },
     {
       "x": -56.3678041,
-      "z": -1.089903556,
+      "z": 9.257386707,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2350,7 +2350,7 @@
     },
     {
       "x": -12.116782173,
-      "z": -54.073168688,
+      "z": -53.359199359,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2358,7 +2358,7 @@
     },
     {
       "x": -33.980138713,
-      "z": -21.733798089,
+      "z": -15.139943196,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2366,15 +2366,15 @@
     },
     {
       "x": -55.569803256,
-      "z": 2.773566556,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 13.82330593,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 13.346203926,
-      "z": 17.724697281,
+      "z": 31.492824059,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2382,15 +2382,15 @@
     },
     {
       "x": 36.871504673,
-      "z": 13.489289212,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 26.487341796,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -11.167723061,
-      "z": 31.636700163,
+      "z": 47.93428201,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2398,7 +2398,7 @@
     },
     {
       "x": 44.308283542,
-      "z": 42.184848183,
+      "z": 60.400275125,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2406,7 +2406,7 @@
     },
     {
       "x": 51.165792997,
-      "z": -25.300945818,
+      "z": -19.35566324,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2414,7 +2414,7 @@
     },
     {
       "x": 38.472763539,
-      "z": -26.0621489,
+      "z": -20.255266882,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2422,7 +2422,7 @@
     },
     {
       "x": -30.920994827,
-      "z": -55.907609502,
+      "z": -55.527174866,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2430,7 +2430,7 @@
     },
     {
       "x": -14.359871658,
-      "z": 21.750061785,
+      "z": 36.250073018,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2438,7 +2438,7 @@
     },
     {
       "x": 36.703931558,
-      "z": -34.093701292,
+      "z": -29.747101527,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2446,7 +2446,7 @@
     },
     {
       "x": -8.088525898,
-      "z": 18.026282082,
+      "z": 31.849242461,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2454,7 +2454,7 @@
     },
     {
       "x": -13.357576386,
-      "z": -44.304642884,
+      "z": -41.814577954,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2462,7 +2462,7 @@
     },
     {
       "x": -61.694637815,
-      "z": -25.831531926,
+      "z": -19.982719549,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2470,7 +2470,7 @@
     },
     {
       "x": 56.688578288,
-      "z": 40.509772383,
+      "z": 58.420640089,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2478,7 +2478,7 @@
     },
     {
       "x": 11.095465646,
-      "z": 19.378830663,
+      "z": 33.447708965,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2486,7 +2486,7 @@
     },
     {
       "x": -34.85900613,
-      "z": 27.24437855,
+      "z": 42.743356468,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2494,7 +2494,7 @@
     },
     {
       "x": -56.168190527,
-      "z": -52.734329465,
+      "z": -51.776934822,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2502,7 +2502,7 @@
     },
     {
       "x": 12.642369601,
-      "z": 19.649745438,
+      "z": 33.767880972,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2510,7 +2510,7 @@
     },
     {
       "x": 26.483104565,
-      "z": -53.654302505,
+      "z": -52.864175688,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2518,7 +2518,7 @@
     },
     {
       "x": 3.483949034,
-      "z": 33.84914642,
+      "z": 50.548991224,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2526,7 +2526,7 @@
     },
     {
       "x": 24.137675469,
-      "z": 48.036584177,
+      "z": 67.315963118,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2534,7 +2534,7 @@
     },
     {
       "x": 18.312307145,
-      "z": 9.705135569,
+      "z": 22.015160218,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2542,7 +2542,7 @@
     },
     {
       "x": -9.299518137,
-      "z": 33.233504131,
+      "z": 49.821413972,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2550,15 +2550,15 @@
     },
     {
       "x": 33.175981185,
-      "z": -7.120515818,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 2.130299488,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 50.023733792,
-      "z": 26.063404282,
+      "z": 41.347659606,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2566,15 +2566,15 @@
     },
     {
       "x": -1.150554699,
-      "z": -40.06977332,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -36.809732106,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -32.091399348,
-      "z": 50.910761769,
+      "z": 70.712718454,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2582,15 +2582,15 @@
     },
     {
       "x": 41.371928885,
-      "z": -3.710434122,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 6.160396038,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -10.584486078,
-      "z": 46.308575154,
+      "z": 65.273770637,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2598,7 +2598,7 @@
     },
     {
       "x": -20.261421313,
-      "z": 24.466387637,
+      "z": 39.460276298,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2606,7 +2606,7 @@
     },
     {
       "x": -17.079436346,
-      "z": -13.211659991,
+      "z": -5.068325444,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2614,7 +2614,7 @@
     },
     {
       "x": -8.318535321,
-      "z": -42.682865115,
+      "z": -39.897931499,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2622,15 +2622,15 @@
     },
     {
       "x": 39.3554887,
-      "z": 11.282758874,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 23.879624124,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -50.522070345,
-      "z": -31.271208983,
+      "z": -26.411428798,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2638,7 +2638,7 @@
     },
     {
       "x": 2.068760701,
-      "z": 44.174935597,
+      "z": 62.752196615,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2646,7 +2646,7 @@
     },
     {
       "x": -61.276217402,
-      "z": 51.557722667,
+      "z": 71.477308607,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2654,7 +2654,7 @@
     },
     {
       "x": 21.745261823,
-      "z": -37.412195957,
+      "z": -33.668958859,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2662,7 +2662,7 @@
     },
     {
       "x": 40.008835788,
-      "z": 40.168131858,
+      "z": 58.016883105,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2670,7 +2670,7 @@
     },
     {
       "x": 45.822056235,
-      "z": -38.992458821,
+      "z": -35.536542243,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2678,7 +2678,7 @@
     },
     {
       "x": -35.567714342,
-      "z": -17.586132476,
+      "z": -10.238156563,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2686,7 +2686,7 @@
     },
     {
       "x": 26.837755349,
-      "z": 21.834714537,
+      "z": 36.35011718,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2694,15 +2694,15 @@
     },
     {
       "x": 32.895437407,
-      "z": 3.407346409,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 14.572318483,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 61.152976804,
-      "z": -42.043085952,
+      "z": -39.141828853,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2710,7 +2710,7 @@
     },
     {
       "x": 60.109273358,
-      "z": 40.919333341,
+      "z": 58.904666675,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2718,7 +2718,7 @@
     },
     {
       "x": -51.520602803,
-      "z": -19.063381745,
+      "z": -11.983996608,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2726,7 +2726,7 @@
     },
     {
       "x": 51.254365067,
-      "z": -30.246669121,
+      "z": -25.200608961,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2734,7 +2734,7 @@
     },
     {
       "x": 49.65489857,
-      "z": 15.908044896,
+      "z": 29.345871241,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2742,7 +2742,7 @@
     },
     {
       "x": -45.769370818,
-      "z": -0.061671661,
+      "z": 10.472569855,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2750,15 +2750,15 @@
     },
     {
       "x": 19.102308643,
-      "z": -28.223264131,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -22.809312155,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -42.565572944,
-      "z": 51.083660189,
+      "z": 70.917052951,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2766,7 +2766,7 @@
     },
     {
       "x": -44.5907652,
-      "z": 12.815626564,
+      "z": 25.691195031,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2774,7 +2774,7 @@
     },
     {
       "x": 2.000508099,
-      "z": 22.739723826,
+      "z": 37.419673612,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
@@ -2782,15 +2782,15 @@
     },
     {
       "x": -11.533508177,
-      "z": 15.251349577,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 28.569776773,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 60.446296896,
-      "z": 48.108306721,
+      "z": 67.400726125,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2798,7 +2798,7 @@
     },
     {
       "x": 56.602623374,
-      "z": -50.065477208,
+      "z": -48.622836701,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2806,7 +2806,7 @@
     },
     {
       "x": 36.65602406,
-      "z": -44.053727055,
+      "z": -41.518041065,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2814,7 +2814,7 @@
     },
     {
       "x": 46.152017233,
-      "z": -10.312228153,
+      "z": -1.641724181,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2822,7 +2822,7 @@
     },
     {
       "x": 33.142200845,
-      "z": -56.993640933,
+      "z": -56.810666557,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2830,7 +2830,7 @@
     },
     {
       "x": 0.894114279,
-      "z": 47.425236966,
+      "z": 66.593461868,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2838,7 +2838,7 @@
     },
     {
       "x": 26.521937503,
-      "z": -23.141170574,
+      "z": -16.803201588,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2846,7 +2846,7 @@
     },
     {
       "x": 15.801211228,
-      "z": 18.637314172,
+      "z": 32.571371294,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2854,7 +2854,7 @@
     },
     {
       "x": 7.145605396,
-      "z": -13.56225922,
+      "z": -5.482669987,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2862,7 +2862,7 @@
     },
     {
       "x": -43.467642887,
-      "z": 49.334380872,
+      "z": 68.849722848,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2870,7 +2870,7 @@
     },
     {
       "x": 57.81534285,
-      "z": -44.844433667,
+      "z": -42.452512516,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2878,7 +2878,7 @@
     },
     {
       "x": 45.110843522,
-      "z": -41.956744182,
+      "z": -39.039788579,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2886,7 +2886,7 @@
     },
     {
       "x": 1.530904773,
-      "z": 48.929929126,
+      "z": 68.371734422,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2894,7 +2894,7 @@
     },
     {
       "x": 35.222788581,
-      "z": 47.950143444,
+      "z": 67.213805889,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2902,7 +2902,7 @@
     },
     {
       "x": 15.200356006,
-      "z": -51.033805182,
+      "z": -49.767224306,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2910,7 +2910,7 @@
     },
     {
       "x": -60.425685312,
-      "z": -37.216187424,
+      "z": -33.43731241,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2918,15 +2918,15 @@
     },
     {
       "x": 41.253108437,
-      "z": -3.360326171,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 6.57415998,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -29.25518,
-      "z": -32.467240484,
+      "z": -27.824920571,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2934,7 +2934,7 @@
     },
     {
       "x": -47.907198139,
-      "z": -34.678817132,
+      "z": -30.438602066,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2942,7 +2942,7 @@
     },
     {
       "x": -8.026156339,
-      "z": 42.590105508,
+      "z": 60.879215601,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2950,7 +2950,7 @@
     },
     {
       "x": -26.672471416,
-      "z": -8.510284174,
+      "z": 0.487845976,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2958,7 +2958,7 @@
     },
     {
       "x": 45.319024795,
-      "z": 17.419978569,
+      "z": 31.132701945,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2966,7 +2966,7 @@
     },
     {
       "x": 34.714901789,
-      "z": -25.024025945,
+      "z": -19.028394299,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2974,15 +2974,15 @@
     },
     {
       "x": -40.377344768,
-      "z": 37.339129702,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 54.673516921,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -27.240532358,
-      "z": -54.319493987,
+      "z": -53.650311075,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2990,7 +2990,7 @@
     },
     {
       "x": 39.724326001,
-      "z": 24.507533482,
+      "z": 39.508903206,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -2998,7 +2998,7 @@
     },
     {
       "x": 59.89996115,
-      "z": -38.389793711,
+      "z": -34.824301658,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3006,23 +3006,23 @@
     },
     {
       "x": 33.357167554,
-      "z": 11.721723017,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
-    },
-    {
-      "x": 2.223905775,
-      "z": 0.576924,
+      "z": 24.39839993,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
       "all_finished": false
     },
     {
+      "x": 2.223905775,
+      "z": 11.227273818,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
+    },
+    {
       "x": 51.165183761,
-      "z": -44.895390716,
+      "z": -42.512734483,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3030,15 +3030,15 @@
     },
     {
       "x": 34.647056787,
-      "z": 5.401930565,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 16.929554304,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -45.720820363,
-      "z": -30.714465163,
+      "z": -25.753458829,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3046,7 +3046,7 @@
     },
     {
       "x": -38.504811619,
-      "z": 49.969996855,
+      "z": 69.600905374,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3054,7 +3054,7 @@
     },
     {
       "x": -45.11121717,
-      "z": -23.8356881,
+      "z": -17.623995028,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3062,15 +3062,15 @@
     },
     {
       "x": -42.574275472,
-      "z": -39.023170287,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": -35.572837612,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -1.751941147,
-      "z": -14.147005181,
+      "z": -6.173733396,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3078,7 +3078,7 @@
     },
     {
       "x": 30.626713592,
-      "z": -42.286382142,
+      "z": -39.429360714,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3086,7 +3086,7 @@
     },
     {
       "x": -10.44777993,
-      "z": -54.110863094,
+      "z": -53.403747293,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3094,7 +3094,7 @@
     },
     {
       "x": 41.230646684,
-      "z": 49.732437151,
+      "z": 69.320152996,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3102,15 +3102,15 @@
     },
     {
       "x": -15.87707157,
-      "z": -7.685718357,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 1.462332851,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -33.119380225,
-      "z": 29.73626525,
+      "z": 45.688313477,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3118,7 +3118,7 @@
     },
     {
       "x": -13.660308047,
-      "z": -16.288561725,
+      "z": -8.704663857,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3126,7 +3126,7 @@
     },
     {
       "x": 14.386339552,
-      "z": -53.46264437,
+      "z": -52.637670619,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3134,7 +3134,7 @@
     },
     {
       "x": 25.754854959,
-      "z": -23.204708236,
+      "z": -16.878291552,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3142,7 +3142,7 @@
     },
     {
       "x": -40.592526969,
-      "z": -19.572279017,
+      "z": -12.585420657,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3150,7 +3150,7 @@
     },
     {
       "x": -30.170317939,
-      "z": 29.648897129,
+      "z": 45.585060243,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3158,7 +3158,7 @@
     },
     {
       "x": -20.898159088,
-      "z": -9.194524011,
+      "z": -0.320801103,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3166,7 +3166,7 @@
     },
     {
       "x": 51.729035889,
-      "z": -53.799391842,
+      "z": -53.035644905,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3174,7 +3174,7 @@
     },
     {
       "x": -58.324045305,
-      "z": 23.400789469,
+      "z": 38.200933009,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3182,7 +3182,7 @@
     },
     {
       "x": 22.612148584,
-      "z": 43.034990489,
+      "z": 61.404988759,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3190,7 +3190,7 @@
     },
     {
       "x": -24.224602469,
-      "z": 11.945195904,
+      "z": 24.66250425,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3198,7 +3198,7 @@
     },
     {
       "x": -47.143012973,
-      "z": -22.868530924,
+      "z": -16.480991093,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3206,7 +3206,7 @@
     },
     {
       "x": -34.347451163,
-      "z": 16.628016334,
+      "z": 30.196746577,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3214,7 +3214,7 @@
     },
     {
       "x": 33.655711823,
-      "z": -39.375539978,
+      "z": -35.989274519,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3222,7 +3222,7 @@
     },
     {
       "x": -10.950847344,
-      "z": -50.816361366,
+      "z": -49.510245251,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3230,7 +3230,7 @@
     },
     {
       "x": -14.58126996,
-      "z": 26.178736792,
+      "z": 41.483961663,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3238,7 +3238,7 @@
     },
     {
       "x": 25.731229763,
-      "z": -38.046592839,
+      "z": -34.418700628,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3246,7 +3246,7 @@
     },
     {
       "x": -49.575158312,
-      "z": -35.926219204,
+      "z": -31.912804513,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3254,7 +3254,7 @@
     },
     {
       "x": 23.613833523,
-      "z": -44.234128224,
+      "z": -41.731242446,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3262,7 +3262,7 @@
     },
     {
       "x": -57.845020044,
-      "z": 49.590866354,
+      "z": 69.152842055,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3270,7 +3270,7 @@
     },
     {
       "x": -47.586850491,
-      "z": -11.020853754,
+      "z": -2.4791908,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3278,7 +3278,7 @@
     },
     {
       "x": 38.747045198,
-      "z": -43.203369972,
+      "z": -40.513073604,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3286,7 +3286,7 @@
     },
     {
       "x": 1.76343885,
-      "z": -12.470873987,
+      "z": -4.192851076,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3294,15 +3294,15 @@
     },
     {
       "x": -56.990667338,
-      "z": -7.683125666,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 1.46539694,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -4.263674651,
-      "z": 43.327315345,
+      "z": 61.75046359,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3310,7 +3310,7 @@
     },
     {
       "x": 34.43005398,
-      "z": 10.19435583,
+      "z": 22.593329617,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
@@ -3318,15 +3318,15 @@
     },
     {
       "x": -21.300073662,
-      "z": -24.147986138,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": -17.993074527,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -6.379547599,
-      "z": -23.575692425,
+      "z": -17.316727412,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3334,7 +3334,7 @@
     },
     {
       "x": -9.54467271,
-      "z": 49.276612427,
+      "z": 68.78145105,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3342,7 +3342,7 @@
     },
     {
       "x": 38.629011774,
-      "z": 19.261445965,
+      "z": 33.308981595,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3350,7 +3350,7 @@
     },
     {
       "x": 55.587900176,
-      "z": 34.978748428,
+      "z": 51.883975415,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3358,7 +3358,7 @@
     },
     {
       "x": 47.56425928,
-      "z": 28.892211945,
+      "z": 44.690795935,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3366,15 +3366,15 @@
     },
     {
       "x": -45.029034426,
-      "z": -3.225929581,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 6.732992314,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 56.963661925,
-      "z": -2.434003406,
+      "z": 7.668905065,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3382,15 +3382,15 @@
     },
     {
       "x": -9.640701466,
-      "z": 43.718362151,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 62.212609814,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": -47.653883236,
-      "z": 8.779101086,
+      "z": 20.920755829,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3398,7 +3398,7 @@
     },
     {
       "x": 16.009978178,
-      "z": -47.178224038,
+      "z": -45.210628409,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3406,7 +3406,7 @@
     },
     {
       "x": 42.385534891,
-      "z": 21.605181026,
+      "z": 36.078850304,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3414,7 +3414,7 @@
     },
     {
       "x": -5.731918932,
-      "z": 31.518925557,
+      "z": 47.79509384,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3422,7 +3422,7 @@
     },
     {
       "x": 23.143019174,
-      "z": -46.234074838,
+      "z": -44.094815717,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3430,15 +3430,15 @@
     },
     {
       "x": 31.054718311,
-      "z": -2.761411846,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 7.281967819,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -54.204864263,
-      "z": 44.53571847,
+      "z": 63.178576373,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3446,7 +3446,7 @@
     },
     {
       "x": -13.805083581,
-      "z": 48.916766008,
+      "z": 68.35617801,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3454,7 +3454,7 @@
     },
     {
       "x": 12.295779196,
-      "z": -33.925960387,
+      "z": -29.548862276,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3462,7 +3462,7 @@
     },
     {
       "x": 24.522841918,
-      "z": -27.203142691,
+      "z": -21.60371409,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3470,7 +3470,7 @@
     },
     {
       "x": 22.40913164,
-      "z": 19.279342781,
+      "z": 33.330132377,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3478,7 +3478,7 @@
     },
     {
       "x": 32.70186971,
-      "z": -37.639313547,
+      "z": -33.937370555,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3486,7 +3486,7 @@
     },
     {
       "x": -53.44878463,
-      "z": -32.241826101,
+      "z": -27.558521756,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3494,7 +3494,7 @@
     },
     {
       "x": -50.303004821,
-      "z": 39.734143697,
+      "z": 57.503988005,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3502,7 +3502,7 @@
     },
     {
       "x": 29.877539382,
-      "z": 1.003271214,
+      "z": 11.731138707,
       "bridge_closed": false,
       "bridge_open": false,
       "market_open": false,
@@ -3510,7 +3510,7 @@
     },
     {
       "x": -10.162909948,
-      "z": -56.588815825,
+      "z": -56.332236884,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3518,7 +3518,7 @@
     },
     {
       "x": -19.9456604,
-      "z": -14.625599745,
+      "z": -6.739345153,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3526,7 +3526,7 @@
     },
     {
       "x": 16.404502007,
-      "z": -55.360063698,
+      "z": -54.88007528,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3534,7 +3534,7 @@
     },
     {
       "x": 46.150912859,
-      "z": 8.975673172,
+      "z": 21.153068294,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3542,23 +3542,23 @@
     },
     {
       "x": -41.310501964,
-      "z": 2.314669544,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 13.280973097,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": 7.090544646,
-      "z": -25.976897559,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": -20.154515297,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     },
     {
       "x": -27.55294845,
-      "z": -26.282628432,
+      "z": -20.515833601,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3566,7 +3566,7 @@
     },
     {
       "x": 55.097530575,
-      "z": -22.203861044,
+      "z": -15.695472143,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3574,15 +3574,15 @@
     },
     {
       "x": -57.306526759,
-      "z": -4.047315234,
-      "bridge_closed": true,
-      "bridge_open": true,
-      "market_open": true,
-      "all_finished": true
+      "z": 5.762263814,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
     },
     {
       "x": 26.577791628,
-      "z": -49.233055512,
+      "z": -47.639065606,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3590,7 +3590,7 @@
     },
     {
       "x": -57.219614309,
-      "z": -39.58004785,
+      "z": -36.23096564,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3598,7 +3598,7 @@
     },
     {
       "x": 35.87058314,
-      "z": 18.001148517,
+      "z": 31.819539157,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3606,7 +3606,7 @@
     },
     {
       "x": -53.316458271,
-      "z": 0.166122632,
+      "z": 10.741781292,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,
@@ -3614,11 +3614,11 @@
     },
     {
       "x": 18.308797528,
-      "z": -2.576160549,
-      "bridge_closed": false,
-      "bridge_open": false,
-      "market_open": false,
-      "all_finished": false
+      "z": 7.500901169,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
     }
   ]
 }
