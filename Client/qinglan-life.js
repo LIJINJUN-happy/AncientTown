@@ -2,6 +2,7 @@ import * as T from "three";
 import { box, cone, flush } from "./models.js";
 import { pose, resident } from "./villagers.js";
 import { qinglanQuarry as Q } from "./townpages.js";
+import { addQinglanAmbient } from "./ambient-life.js";
 
 // 青岚镇东门外的矿事：采石匠、矿洞把式、碎石苦力和一车一担的搬运人。
 // activity 人物由这里接管；其余 Qinglan 镇民仍由 town-page.js 的 resident/pose 管理。
@@ -370,10 +371,12 @@ export function qinglanActivities(scene, npcs = []) {
       states.set(npc.id, { x: npc.x, z: npc.z, height: 1.1 });
     }
   });
+  const ambient = addQinglanAmbient(scene);
 
   function update(time) {
     for (const updater of updaters) updater(time);
+    ambient.update(time);
   }
   update(0);
-  return { states, update, models, cart };
+  return { states, update, models, cart, ambient };
 }

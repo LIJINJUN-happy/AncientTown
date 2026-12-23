@@ -1,6 +1,7 @@
 import * as T from "three";
 import { box, cone, flush } from "./models.js";
 import { pose, resident } from "./villagers.js";
+import { addLinjiangAmbient } from "./ambient-life.js";
 
 // 临江镇的水上生计：湖田插秧、湖岸垂钓、扁舟撒网与采菱，加上一群在湖面游弋的鸭。
 // 镇页静态 NPC 仍由 town-page.js 创建；这里接管 town.npcs 中带 activity 的条目。
@@ -556,10 +557,12 @@ export function linjiangActivities(scene, npcs = []) {
 
   const ducks = addDucks(scene, updaters);
   duckCount = ducks.length;
+  const ambient = addLinjiangAmbient(scene);
 
   function update(time) {
     for (const updater of updaters) updater(time);
+    ambient.update(time);
   }
   update(0);
-  return { states, update, ducks, boats, models, duckCount };
+  return { states, update, ducks, boats, models, duckCount, ambient };
 }

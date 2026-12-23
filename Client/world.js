@@ -21,6 +21,7 @@ import { explorePlaces } from "./worldmap.js";
 import { seasonLook } from "./seasons.js";
 import { seasonWeather } from "./season-weather.js";
 import { wildlife } from "./wildlife.js";
+import { addYunxiAmbient } from "./ambient-life.js";
 import { treeWildlife } from "./tree-wildlife.js";
 import { nightWildlife } from "./night-wildlife.js";
 import { nightWatch } from "./night-watch.js";
@@ -208,6 +209,7 @@ export function world(select, time, follow, app) {
   const develop = revival(scene, town, app.hero);
   const weatherView = seasonWeather(scene);
   const animals = wildlife(scene, walker.pass);
+  const ambientLife = addYunxiAmbient(scene, { pass: walker.pass });
   const treeAnimals = treeWildlife(scene, foliage.trees, Math.random);
   const nocturnal = nightWildlife(scene, camera);
   const doors = houseDoorways(scene, walker.pass);
@@ -535,6 +537,7 @@ export function world(select, time, follow, app) {
     puddles.update(rainState, rainAge);
     snowmen.update(look);
     animals.update(dt, ambientTime, look, camera, app.hero, hour.clock);
+    ambientLife.update(dt, ambientTime, hour.clock, app.hero);
     treeAnimals.update(dt, ambientTime, look, camera, hour.clock);
     nocturnal.update(dt, hour.clock, look, ambientTime, camera, rainState);
     village.update(dt, ambientTime, hour.clock);
