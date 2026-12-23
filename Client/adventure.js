@@ -24,6 +24,7 @@ import {
   canals,
   irrigate,
   solved,
+  reputationTier,
 } from "./journey.js";
 import { advance, record } from "./town.js";
 import { explorePlaces } from "./worldmap.js";
@@ -36,7 +37,7 @@ const command = (id, text, cls = "") =>
 const smallTalk = [
   [
     "西边水闸冻得紧，太阳一出来就好扳了。",
-    "你听，稻子喝水也有声儿。等打了新米，我留第一袋给你——往后谁再说女子成不了事，我沈禾头一个不答应。",
+    "你听，稻子喝水也有声儿。等打了新米，我留第一袋给郡主府——往后谁还敢说这位郡主只会坐着，我沈禾头一个不答应。",
   ],
   [
     "灶膛里还有一把干柴，等着过桥的客人呢。",
@@ -44,14 +45,14 @@ const smallTalk = [
   ],
   [
     "别看桥心缺了这么大一段，南北两头的榫眼还好好的。",
-    "最后那一锤，我在桥这头听得真切。跟师父当年一个响儿。谁再说女子拿不动墨斗，让他来走走这座桥。",
+    "最后那一锤，我在桥这头听得真切。跟师父当年一个响儿。谁再说贵人手嫩，让他来走走这座桥。",
   ],
   [
     "望江塔的影子落在水里，正好够孩子们练一笔竖。",
     "这回我想把镇志写在街上。桥上一块匾，铺前一副联——还要添上一句：女子亦可任事。",
   ],
   [
-    "诗师傅说，船头的灯不能灭。要给迟归的人留个方向。",
+    "靖王殿下说过，船头的灯不能灭。要给迟归的人留个方向。",
     "现在两岸的灯都亮了，夜里撑船，我连星宿也不用看了。我撑了半辈子船，到今日才晓得：肯为旁人点灯的人，不分男女。",
   ],
   [
@@ -89,9 +90,9 @@ export function adventure(s, ui) {
     return `<section id="storyHud">
     <button class="profile paper" data-action="bag" title="行囊 B">${avatar(6)}<span><b>诗落凝</b><small>${rank(p)} · 威望 ${p.fame}</small></span>${ui.icon("Backpack")}</button>
     <div class="quest paper">
-      ${command("story", `<span><small>初入云溪　·　${task ? names[task.chapter] : "终"}</small><b>${task?.title ?? "万家灯火"}</b></span>${ui.icon("ChevronRight")}`, "summary")}
-      <div>${task ? task.goal + (task.id === "timber" ? " " + p.found.length + "/3" : "") : "第一章已完成 · " + growth(p)}</div>
-      ${task ? command("guide", ui.icon("Footprints") + '<span id="trail">前往目标</span>', "route") : command("story", "翻阅手记　·　旧信 " + p.notes.length + "/3", "route")}
+      ${command("story", `<span><small>空头郡主　·　${task ? names[task.chapter] : "终"}</small><b>${task?.title ?? "归雁实封"}</b></span>${ui.icon("ChevronRight")}`, "summary")}
+      <div>${task ? task.goal + (task.id === "timber" ? " " + p.found.length + "/3" : "") : "卷一已完成 · " + growth(p)}</div>
+      ${task ? command("guide", ui.icon("Footprints") + '<span id="trail">前往目标</span>', "route") : command("story", "翻阅手记　·　旧札 " + p.notes.length + "/3", "route")}
     </div>
     <div class="mode paper">${command("toggle", ui.icon(playing ? "Map" : "Footprints") + (playing ? "全景" : "人物") + "<kbd>Tab</kbd>")}${command("atlas", ui.icon("Mountain") + "舆图")}</div>
     ${p.quest === "letter" && playing ? '<div class="learn"><span><kbd>WASD</kbd> 移动</span><span><kbd>J</kbd> 手记</span><span><kbd>B</kbd> 行囊</span></div>' : ""}
@@ -104,7 +105,7 @@ export function adventure(s, ui) {
       (places[near][3] !== undefined
         ? "交谈 · " + places[near][0]
         : letters[near]
-          ? "拾取旧信"
+          ? "拾取旧札"
           : near === "home" && finished(p, "house")
             ? "回家安寝"
             : near === "stall" && finished(p, "open")
@@ -139,9 +140,9 @@ export function adventure(s, ui) {
         `<div class="person">${avatar(6)}<span><b>诗落凝 · ${rank(p)}</b><small>个人威望 ${p.fame}　私钱 ${p.coins} 文</small></span></div>
       <p>镇库与私钱分开记。民心是全镇的底气，威望是诗落凝个人的声望；办成乡里委托可得 8 文私钱、5 点威望。</p>
       <h3>威望礼遇</h3>${[
-        [35, "热心乡邻 · 修缮工钱九折"],
-        [100, "乡里名人 · 买米只付 20 文"],
-        [150, "云溪义士 · 设宴只用 9 石粮"],
+        [35, "云溪郡主 · 修缮工钱九折"],
+        [100, "贤名郡主 · 买米只付 20 文"],
+        [150, "昭宁郡主 · 设宴只用 9 石粮"],
       ]
         .map(
           ([n, label]) =>
@@ -153,9 +154,10 @@ export function adventure(s, ui) {
       ];
     if (tab === "story")
       return [
-        "初入云溪",
-        `<small>第一章　·　${steps.filter((t) => finished(p, t.id)).length} / ${steps.length}　·　主线不限时</small>
-      ${task ? `<h3>${task.title}</h3><p>${task.goal}</p>${task.at.map((id) => command("approach:" + id, "前往" + places[id][0] + "　" + Math.ceil(distance(p, id)) + " 步", "primary")).join("")}<small>本节所得　${task.reward}</small>` : "<h3>第一章完 · 归雁桥灯长明</h3><p>诗落凝受举为云溪第一位女管事，开了女子任事的先例。明早来吃面，给你留了个靠桥的座儿。</p>"}
+        "空头郡主",
+        `<small>卷一　·　${steps.filter((t) => finished(p, t.id)).length} / ${steps.length}　·　主线不限时</small>
+      <p><b>云溪镇望　${p.townReputation?.yunxi ?? 0} / 100　·　${reputationTier(p.townReputation?.yunxi ?? 0)}</b></p>
+      ${task ? `<h3>${task.title}</h3><p>${task.goal}</p>${task.at.map((id) => command("approach:" + id, "前往" + places[id][0] + "　" + Math.ceil(distance(p, id)) + " 步", "primary")).join("")}<small>本节所得　${task.reward}</small>` : "<h3>卷一完 · 归雁灯会·实封</h3><p>云溪实封于昭宁郡主。百姓改口叫“咱们郡主”，明早来同渡面摊吃面，靠桥的座儿留着。</p>"}
       <h3>两岸近况 · ${growth(p)}</h3><p>${benefits(p)}</p>
       <h3>章回</h3>${chapters
         .map((name, i) => {
@@ -164,7 +166,7 @@ export function adventure(s, ui) {
           return `<details ${task?.chapter === i ? "open" : ""}><summary>${names[i]}　${name}　${done.length}/${all.length}</summary>${done.map((t) => command("review:" + t.id, t.title + "　回顾", "row")).join("") || "<p>尚无记录</p>"}</details>`;
         })
         .join("")}
-      <h3>支线 · 散落的家书　${p.notes.length}/3</h3><p>三位故人各藏了一封信。集齐可得木雁，单封奖励 6 文私钱、5 点威望。</p>
+      <h3>支线 · 河工旧札　${p.notes.length}/3</h3><p>三处旧物各藏了一封河工旧札。集齐可得木雁，单封奖励 6 文私钱、5 点威望。</p>
       ${Object.entries(letters)
         .map(([id, note]) =>
           p.notes.includes(id)
@@ -221,7 +223,7 @@ export function adventure(s, ui) {
       const water = puzzle === "canal",
         recipe = recipes[puzzle];
       const done = solved(puzzle, tiles);
-      body = `<div class="puzzle"><small>初入云溪　/　${task.title}</small><h3>${water ? "疏通水渠" : puzzle === "join" ? "拼合桥面" : puzzle === "herb" ? "照笺采药" : "拓下碑文"}</h3><p>${recipe?.hint ?? "点击竹节旋转渠板，接通两端。青色代表水已流过。"} </p>
+      body = `<div class="puzzle"><small>空头郡主　/　${task.title}</small><h3>${water ? "疏通水渠" : puzzle === "join" ? "拼合桥面" : puzzle === "herb" ? "照笺采药" : "拓下碑文"}</h3><p>${recipe?.hint ?? "点击竹节旋转渠板，接通两端。青色代表水已流过。"} </p>
         ${water ? waterBoard(tiles) : `<div class="tiles">${recipe.tiles.map((word, i) => command("tile:" + i, word + (tiles.includes(i) ? "　✓" : ""), tiles.includes(i) ? "picked" : "")).join("")}</div>`}
         <p class="answer">${done ? "已完成 · " + task.reward : error || (water ? "从左侧中间一格开始引水" : tiles.map((i) => recipe.tiles[i]).join(" → ") || "按顺序点选上方物件")}</p></div>`;
       actions =
@@ -287,8 +289,8 @@ export function adventure(s, ui) {
     if (letters[id] && !p.notes.includes(id))
       return begin({
         id,
-        title: "散落的家书",
-        pages: ["故人来信｜" + letters[id]],
+        title: "河工旧札",
+        pages: ["故人旧札｜" + letters[id]],
         action: "收入行囊",
         effect: () => readNote(p, id),
       });
@@ -322,12 +324,12 @@ export function adventure(s, ui) {
     if (n !== undefined) {
       const greeting =
         p.fame >= 150
-          ? "诗管事，"
+          ? "昭宁郡主，"
           : p.fame >= 100
-            ? "诗师傅，"
+            ? "贤名郡主，"
             : p.fame >= 35
-              ? "诗姑娘，"
-              : "诗家丫头，";
+              ? "云溪郡主，"
+              : "京里来的小郡主，";
       begin({
         title: rank(p) + " · 闲话",
         pages: [
@@ -364,11 +366,11 @@ export function adventure(s, ui) {
     }
     if (task?.id === "festival" && msg) {
       scene = {
-        title: "第一章完 · 初入云溪",
+        title: "卷一完 · 归雁灯会·实封",
         pages: [
-          "万家灯火｜桥通了，田里有了水，临水坊又飘出面香。三口之家在此落户，云溪人记住了诗落凝的名字。",
-          "苏砚｜从今夜起，诗落凝便是云溪镇第一位女管事。她开的不只是一座桥、一片田、一间铺子，更是女子任事、入仕的先例。",
-          "诗落凝｜他们说女子修不了桥、引不了水、撑不起一间铺子。如今桥灯亮着，田里的水也亮着。明日仍可走访乡邻、寻找旧信、经营小镇——这镇上的事，我接住了。",
+          "归雁实封｜桥通了，田里有了水，临水坊又飘出面香。三口之家在此落户，云溪人开始把昭宁郡主叫作“咱们郡主”。",
+          "苏砚｜从今夜起，云溪实封于昭宁郡主。她开的不只是一座桥、一片田、一间铺子，更把这块空头封地经营成了百姓愿意住下来的地方。",
+          "诗落凝｜他们说京里来的空头郡主懂什么修桥治田。如今桥灯亮着，田里的水也亮着。明日仍可走访乡邻、寻找河工旧札、经营封地——这座城的事，我接住了。",
         ],
         action: "留在云溪",
       };

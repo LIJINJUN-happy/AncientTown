@@ -10,6 +10,40 @@ import { steps, places, letters, recipes } from "./story.js";
 import { explorePlaces } from "./worldmap.js";
 
 const index = Object.fromEntries(steps.map(({ id }, i) => [id, i]));
+// 卷一《空头郡主》18 节的一次性云溪镇望来源。归雁灯会完成时合计 70。
+const yunxiReputation = {
+  letter: 5,
+  plan: 3,
+  timber: 5,
+  repair: 5,
+  farmer: 3,
+  water: 5,
+  doctor: 3,
+  pick: 3,
+  medicine: 5,
+  scholar: 3,
+  inscription: 3,
+  promise: 5,
+  choose: 2,
+  order: 3,
+  open: 5,
+  bowl: 3,
+  house: 3,
+  festival: 6,
+};
+const emptyTownReputation = () => ({ yunxi: 0, qinglan: 0, linjiang: 0 });
+const clampReputation = (value) =>
+  Number.isFinite(value) ? Math.max(0, Math.min(100, Math.floor(value))) : 0;
+export const reputationTier = (value) =>
+  value >= 90
+    ? "同灯"
+    : value >= 70
+      ? "相托"
+      : value >= 45
+        ? "共事"
+        : value >= 20
+          ? "相识"
+          : "初到";
 export const finished = (p, id) => (index[p.quest] ?? steps.length) > index[id];
 export function createJourney() {
   return {
@@ -18,6 +52,7 @@ export function createJourney() {
     z: 6.74,
     angle: 0.42,
     fame: 0,
+    townReputation: emptyTownReputation(),
     route: null,
     found: [],
     notes: [],
@@ -39,6 +74,23 @@ export function restoreJourney(data) {
     Object.assign(p, { x: base.x, z: base.z, angle: base.angle });
   if (!Number.isInteger(p.fame) || p.fame < 0) p.fame = 0;
   if (!Array.isArray(p.bonds) || p.bonds.length !== 6) p.bonds = base.bonds;
+  const reps = data.townReputation || {};
+  p.townReputation = {
+    yunxi: clampReputation(reps.yunxi),
+    qinglan: clampReputation(reps.qinglan),
+    linjiang: clampReputation(reps.linjiang),
+  };
+  // 没有镇望字段的旧档按已完成的一次性来源补齐，不凭空给满额。
+  if (!data.townReputation) {
+    p.townReputation.yunxi = Math.min(
+      100,
+      Object.entries(yunxiReputation).reduce(
+        (sum, [id, points]) => sum + (finished(p, id) ? points : 0),
+        0,
+      ) +
+        p.notes.length * 3,
+    );
+  }
   const unique = (arr, keys) => [
     ...new Set(Array.isArray(arr) ? arr.filter((id) => keys.includes(id)) : []),
   ];
@@ -52,19 +104,19 @@ export function restoreJourney(data) {
 }
 export const rank = (p) =>
   p.fame >= 150
-    ? "云溪义士"
+    ? "昭宁郡主"
     : p.fame >= 100
-      ? "乡里名人"
+      ? "贤名郡主"
       : p.fame >= 35
-        ? "热心乡邻"
-        : "异乡人";
+        ? "云溪郡主"
+        : "初到郡主";
 export const growth = (p) =>
   finished(p, "festival")
-    ? "万家灯火"
+    ? "归雁实封"
     : finished(p, "open")
-      ? "百业初兴"
+      ? "市声初起"
       : finished(p, "water")
-        ? "稻香复归"
+        ? "稻香渐起"
         : finished(p, "repair")
           ? "两岸重连"
           : "水患初歇";
@@ -105,7 +157,7 @@ export function inventory(p) {
   const bag = [
     [
       "旧船灯",
-      finished(p, "festival") ? "已挂在归雁桥心" : "父亲亲手扎的最后一盏灯",
+      finished(p, "festival") ? "已挂在归雁桥心" : "父王留下的最后一盏河工灯",
     ],
   ];
   const item = (from, until, name, note) => {
@@ -119,7 +171,7 @@ export function inventory(p) {
   item("farmer", "water", "清淤锄", "沈禾借出的旧农具");
   item("doctor", "pick", "顾棠的药笺", "先采紫叶，再摘白花");
   item("pick", "medicine", "紫苏与白芷", "带回药铺，留给义诊");
-  item("medicine", "scholar", "水浸的名册", "仿佛能看见父亲的名字");
+  item("medicine", "scholar", "水浸的名册", "仿佛能看见父王的名字");
   item("scholar", "inscription", "拓碑纸墨", "北岭旧碑上有四幅小画");
   item("inscription", null, "同渡归家", "十年前的约定");
   item("promise", "open", "面摊招牌", "苏先生亲笔");
@@ -130,8 +182,8 @@ export function inventory(p) {
     "杜芸等着你开张",
   );
   item("open", "bowl", "一碗热面", "给柳溪渡的陆舟");
-  item("bowl", null, "小院铜钥", "杏花里，窗下有故人刻痕");
-  if (p.notes.length === 3) bag.push(["木雁", "三封旧信拼出的木雁图样"]);
+  item("bowl", null, "小院铜钥", "杏花里，窗下有父王旧刻");
+  if (p.notes.length === 3) bag.push(["木雁", "三封河工旧札拼出的木雁图样"]);
   return bag;
 }
 
@@ -192,6 +244,10 @@ export function complete(s, at, answer = [], choice) {
   }
   if (step.id === "choose") p.route = choice;
   p.quest = steps[index[step.id] + 1]?.id ?? "end";
+  p.townReputation = p.townReputation ?? emptyTownReputation();
+  p.townReputation.yunxi = clampReputation(
+    (p.townReputation.yunxi ?? 0) + (yunxiReputation[step.id] ?? 0),
+  );
   const person = places[at][3];
   if (person !== undefined) p.bonds[person] += 10;
   if (step.id === "medicine") s.mood = Math.min(100, s.mood + 8);
@@ -216,16 +272,18 @@ export function complete(s, at, answer = [], choice) {
   );
   const message = step.reward + " · " + extra.slice(step.title.length + 3);
   if (step.id === "festival" && unlockOutfit(p, 60006))
-    return message + " · 获得衣着「云溪管事袍」";
+    return message + " · 获得衣着「归雁郡主袍」";
   return message;
 }
 export function readNote(p, id) {
   if (!letters[id] || p.notes.includes(id) || distance(p, id) > reach) return;
   p.notes.push(id);
   p.fame += 5;
-  grant(p, "散落的家书", [], 0, 6);
+  p.townReputation = p.townReputation ?? emptyTownReputation();
+  p.townReputation.yunxi = clampReputation((p.townReputation.yunxi ?? 0) + 3);
+  grant(p, "河工旧札", [], 0, 6);
   return (
-    "旧信 " +
+    "旧札 " +
     p.notes.length +
     "/3 · 铜钱 +6 · 威望 +5" +
     (p.notes.length === 3 ? " · 获得木雁" : "")

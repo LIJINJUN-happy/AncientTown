@@ -2,19 +2,30 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { steps, roles, faces, letters, recipes, chapters } from "./story.js";
 
-test("主线主角为工匠之女，从被质疑走到受举为第一位女管事", () => {
+test("卷一《空头郡主》：诗落凝以昭宁郡主身份经营封地，归雁灯会实封", () => {
   assert.equal(faces[6], "诗落凝");
-  assert.equal(roles[6], "工匠之女");
+  assert.equal(roles[6], "昭宁郡主");
   const all = steps.flatMap((step) => step.pages).join("\n");
-  assert.match(all, /我是工匠的女儿/);
-  assert.match(all, /女子做木匠，云溪没有这个先例/);
-  assert.match(all, /女子也能把事做成/);
-  assert.match(all, /第一位女管事/);
-  assert.match(all, /女子亦可任事、入仕/);
-  assert.match(steps.at(-1).reward, /受举为云溪第一位女管事/);
+  assert.match(all, /靖王之女诗落凝/);
+  assert.match(all, /封地云溪/);
+  assert.match(all, /开府银向乡邻买料/);
+  assert.match(all, /云溪实封于昭宁郡主/);
+  assert.match(all, /咱们郡主/);
+  assert.match(steps.at(-1).reward, /归雁灯会·实封/);
   assert.match(all, /诗落凝/);
   assert.match(all, /凝儿七岁/);
-  assert.doesNotMatch(all, /木匠之子|诗师傅的孩子|小诗师傅|林川|林师傅|川儿/);
+  assert.doesNotMatch(
+    all,
+    /工匠之女|工匠的女儿|女管事|受举|诗师傅|归乡|林川|林师傅|川儿/,
+  );
+  assert.deepEqual(chapters, [
+    "一纸封邑",
+    "断桥合龙",
+    "水到田头",
+    "药香与旧名",
+    "面香开市",
+    "归雁实封",
+  ]);
   for (const step of steps)
     for (const page of step.pages) {
       const [who, line] = page.split("｜");

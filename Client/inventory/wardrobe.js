@@ -104,13 +104,13 @@ const rows = [
   },
   {
     id: 60006,
-    name: "云溪管事袍",
+    name: "归雁郡主袍",
     slot: "robe",
     icon: "officialRobe",
     grade: 3,
-    desc: "云溪第一位女管事的常服，襟口绣归雁，腰间可悬铜印。",
+    desc: "昭宁郡主归雁灯会受封时穿的礼服，襟口绣归雁，腰间可悬郡主印。",
     stats: stat(0, 0, 2),
-    source: source("story", { text: "第一章 · 归雁灯会完成后获得" }),
+    source: source("story", { text: "卷一 · 归雁灯会·实封后获得" }),
     look: {
       coat: "#82354b",
       hem: "#3a2b3b",

@@ -86,7 +86,7 @@ test("主线从渡口开始，远程、跳步、缺材料、重复拾取和解�
   advance(s, 24 * 12);
   assert.equal(p.quest, "repair");
   assert.ok(complete(s, "bridge", pathAnswers.join));
-  assert.equal(rank(p), "热心乡邻");
+  assert.equal(rank(p), "云溪郡主");
   assert.ok(!inventory(p).some(([n]) => n === "旧船梁"));
 });
 test("引水必须从河口连通至出口，旋转四次复原，水流不可左右穿行换行", () => {
@@ -151,7 +151,7 @@ for (const route of ["kitchen", "trade"]) {
       assert.equal(readNote(p, id), undefined);
     }
     assert.ok(inventory(p).some(([a]) => a === "木雁"));
-    assert.equal(rank(p), "云溪义士");
+    assert.equal(rank(p), "昭宁郡主");
     assert.equal(restore(JSON.parse(JSON.stringify(s))).hero.notes.length, 3);
   });
 }
