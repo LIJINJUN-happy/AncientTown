@@ -52,7 +52,7 @@ function rockMaterial(color, roughness = 0.97) {
   });
 }
 
-function crystalTexture() {
+export function crystalTexture() {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 128;
@@ -76,7 +76,7 @@ function crystalTexture() {
   return tex;
 }
 
-function poolTexture() {
+export function poolTexture() {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1024;
@@ -149,7 +149,7 @@ function addRidge(scene, points, z, color, opacity = 1) {
   return mesh;
 }
 
-function makeCrag({
+export function makeCrag({
   x,
   z,
   height,
@@ -266,7 +266,13 @@ function addPine(parent, x, y, z, h, seed = 1) {
   return group;
 }
 
-function makeFallGeometry(widthTop, widthBottom, height, zBase, bulge = 0.5) {
+export function makeFallGeometry(
+  widthTop,
+  widthBottom,
+  height,
+  zBase,
+  bulge = 0.5,
+) {
   const cols = 20,
     rows = 44;
   const positions = [],
@@ -348,7 +354,7 @@ void main(){
   gl_FragColor = vec4(color, clamp(alpha, 0.0, 0.95));
 }`;
 
-function fallMaterial(opacity, cool = 0.5) {
+export function fallMaterial(opacity, cool = 0.5) {
   return new T.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
