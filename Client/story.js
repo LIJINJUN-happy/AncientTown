@@ -40,6 +40,7 @@ export const places = {
   page3: ["茶楼的信", -10.96, 19.78],
   yamen: ["云溪县衙", 0, -34.2],
   southMarket: ["南市新街", 0, 34.6],
+  yunxiWangfu: ["靖王府", -47.2, -34.82],
   yunxiHotSpring: ["云溪汤泉", -46, 56.53],
   yunxiNoodle: ["柳溪面馆", -37.2, 56.33],
   yunxiBunShop: ["馒头铺", -30.8, 56.28],

@@ -160,8 +160,12 @@ function roofClearance(scene, includeFacades) {
   const roofs = [];
   for (const m of scene.children) {
     let bounds = m.userData.roofs;
-    if (includeFacades && (m.userData.house || m.userData.style)) {
-      // 邻镇还有外挑的马头墙、彩棚和无瓦顶石楼。
+    if (
+      m.userData.houseHull ||
+      (includeFacades && (m.userData.house || m.userData.style))
+    ) {
+      // 邻镇还有外挑的马头墙、彩棚和无瓦顶石楼；靖王府的大屋顶与院墙
+      // 则需要整座合并网格的包围盒，避免大树冠从外侧搭进飞檐。
       m.geometry.computeBoundingBox();
       const { min, max } = m.geometry.boundingBox;
       bounds = [

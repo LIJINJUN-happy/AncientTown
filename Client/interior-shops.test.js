@@ -13,10 +13,10 @@ const ids = [
 const allIds = Object.keys(INTERIORS);
 const extraIds = allIds.filter((id) => !ids.includes(id));
 
-test("云溪原有六家特色店铺仍可进入，十二处新增建筑也已接入室内页", () => {
+test("云溪原有六家特色店铺仍可进入，十三处新增建筑也已接入室内页", () => {
   assert.deepEqual(allIds.slice(0, 6), ids);
   assert.deepEqual(allIds, Object.keys(INTERIOR_BUILDERS));
-  assert.equal(extraIds.length, 12);
+  assert.equal(extraIds.length, 13);
   for (const id of allIds) {
     const room = INTERIORS[id];
     assert.equal(hasInterior(id), true);

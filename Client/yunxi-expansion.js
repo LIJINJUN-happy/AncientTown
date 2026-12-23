@@ -2,6 +2,7 @@ import { box, cone, house, flush, lantern, rock, roofAt } from "./models.js";
 import { road } from "./scenery.js";
 import { addFrontBackPlaques } from "./exterior-kit.js";
 import { createHorseModel } from "./livestock-models.js";
+import { buildPrinceMansion, PRINCE_MANSION } from "./yunxi-prince-mansion.js";
 
 // 南市之外新增的百业坊。北排是铺面与官署，南排留给马棚、刑场、灯影阁与
 // 瀑布观景台；中间一条东西向的大街由南市原有的两条竖街接出来。
@@ -57,6 +58,7 @@ export const YUNXI_EXTERIOR = Object.freeze([
     floors: 2,
   },
   { id: "yunxiWaterfall", name: "瀑布观景台", x: 39, z: 62.4, w: 5, d: 2.5 },
+  { ...PRINCE_MANSION },
 ]);
 
 function frontLanterns(scene, xs, y, z) {
@@ -206,8 +208,15 @@ export function buildYunxiExpansion(scene) {
   road(scene, 28, 34.6, 28, 59.8, 2.0);
   road(scene, -52.5, 58.3, -52.5, 68, 1.8);
   road(scene, 52.5, 58.3, 52.5, 68, 1.8);
+  // 北衙街往西通到王府门前：新街不穿县衙，从县衙广场西缘接出。
+  road(scene, -51.8, -32.9, -4.9, -32.9, 2.2);
+  road(scene, -47.2, -32.9, -47.2, -35.34, 2.6);
   flush(scene);
   for (const s of YUNXI_EXTERIOR) {
+    if (s.id === PRINCE_MANSION.id) {
+      buildPrinceMansion(scene, s);
+      continue;
+    }
     if (s.id === "yunxiStable") {
       buildStable(scene, s);
       continue;

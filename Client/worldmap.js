@@ -169,6 +169,11 @@ const YUNXI_QUARTER_PAGES = {
     "望川守｜“这瀑叫望川瀑，百尺悬流，旱天不歇，雨后更壮。晴日里是白练，阴天里像千军万马；隔着山坳，它把水送进青岚溪。”",
     "诗落凝｜飞瀑落进潭里的声音，把新街的喧闹隔在了帘外。站在潭边，连衣袖都带着一层凉雾。",
   ],
+  yunxiWangfu: [
+    "靖王府｜北衙街西端，朱红院墙一围，青绿重檐高低相叠。门前两座石狮、四盏宫灯，门额上「靖王府」三个金字迎着日光；寻常民居没有这样的三间门屋与深院。",
+    "王府老仆｜“王爷旧年的河工图都收在堂中，堂上的灯夜夜留着。郡主回来住，这些旧物终于又有了看灯的人。”",
+    "诗落凝｜从京中的空头郡主，到在云溪有了自己的门第。这座府不只是砖瓦：门前每一盏灯，都得对得起当初一砖一瓦做实的事。",
+  ],
 };
 
 for (const exterior of YUNXI_EXTERIOR) {
@@ -178,7 +183,7 @@ for (const exterior of YUNXI_EXTERIOR) {
       : exterior.z - exterior.d / 2 - 0.78;
   explorePlaces[exterior.id] = {
     name: exterior.name,
-    area: "南市百业坊",
+    area: exterior.area || "南市百业坊",
     x: exterior.x,
     z: frontZ,
     pages: YUNXI_QUARTER_PAGES[exterior.id],
@@ -188,9 +193,12 @@ for (const exterior of YUNXI_EXTERIOR) {
 // 舆图面板的分组顺序（只影响展示）。
 export const exploreGroups = [
   { area: "云溪新景", ids: ["yamen", "southMarket"] },
+  { area: "北衙西巷", ids: ["yunxiWangfu"] },
   {
     area: "南市百业坊",
-    ids: YUNXI_EXTERIOR.map((exterior) => exterior.id),
+    ids: YUNXI_EXTERIOR.filter((exterior) => exterior.id !== "yunxiWangfu").map(
+      (exterior) => exterior.id,
+    ),
   },
 ];
 

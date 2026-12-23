@@ -28,6 +28,7 @@ import {
   viewTexture,
 } from "./extra-room-kit.js";
 import { YUNXI_EXTRA_INTERIORS } from "./yunxi-extra-interiors.js";
+import { buildYunxiWangfuInterior } from "./yunxi-wangfu-interior.js";
 
 const R = YUNXI_EXTRA_INTERIORS;
 
@@ -1699,4 +1700,5 @@ export const YUNXI_EXTRA_BUILDERS = Object.freeze({
   yunxiExecutionGround: buildYunxiExecutionInterior,
   yunxiShadowPuppet: buildYunxiShadowPuppetInterior,
   yunxiPawnshop: buildYunxiPawnshopInterior,
+  yunxiWangfu: buildYunxiWangfuInterior,
 });

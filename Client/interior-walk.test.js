@@ -17,9 +17,9 @@ const floors = {
   qinglanQinglou3: ["qinglanQinglou2"],
 };
 
-test("三镇 47 间内景：从门口都能走到每位人物身边，活动区域连通且不与家具重叠", () => {
-  assert.equal(Object.keys(builders).length, 47);
-  assert.equal(Object.keys(rooms).length, 47);
+test("三镇 48 间内景：从门口都能走到每位人物身边，活动区域连通且不与家具重叠", () => {
+  assert.equal(Object.keys(builders).length, 48);
+  assert.equal(Object.keys(rooms).length, 48);
   for (const [id, build] of Object.entries(builders)) {
     const entry = build();
     const walk = createInteriorWalk(id, entry, { rooms });
@@ -36,7 +36,7 @@ test("三镇 47 间内景：从门口都能走到每位人物身边，活动区�
     }
     assert.ok(
       reachable / free >= 0.8,
-      `${id} 只有 ${(reachable / free * 100).toFixed(1)}% 的可行走地面能到达`,
+      `${id} 只有 ${((reachable / free) * 100).toFixed(1)}% 的可行走地面能到达`,
     );
 
     for (const actor of entry.actors) {
@@ -45,7 +45,10 @@ test("三镇 47 间内景：从门口都能走到每位人物身边，活动区�
       const route = walk.routeNearest(x, z, INTERIOR_TALK_RANGE - 0.1);
       assert.ok(route, `${id} 走不到 ${actor.name}`);
       for (const [px, pz] of route)
-        assert.ok(walk.canStand(px, pz), `${id} → ${actor.name} 的路线穿过了家具`);
+        assert.ok(
+          walk.canStand(px, pz),
+          `${id} → ${actor.name} 的路线穿过了家具`,
+        );
       if (route.length) {
         const [px, pz] = route.at(-1);
         assert.ok(
@@ -117,7 +120,10 @@ test("倚翠楼三层都有楼梯：梯口可走到、提示指向正确楼层�
     walk.enter();
     assert.equal(walk.stairs.length, targets.length);
     for (const stair of walk.stairs) {
-      assert.ok(walk.canStand(stair.ax, stair.az), `${id} ${stair.label} 站位不可走`);
+      assert.ok(
+        walk.canStand(stair.ax, stair.az),
+        `${id} ${stair.label} 站位不可走`,
+      );
       const route = walk.routeNearest(stair.ax, stair.az, 0.1);
       assert.ok(route, `${id} 走不到 ${stair.label}`);
       assert.match(stair.label, /^(上楼|下楼) · /);
@@ -145,7 +151,9 @@ test("倚翠楼三层都有楼梯：梯口可走到、提示指向正确楼层�
         rooms: TOWN_INTERIORS,
       });
       targetWalk.enter(id);
-      const back = targetWalk.stairs.find((candidate) => candidate.target === id);
+      const back = targetWalk.stairs.find(
+        (candidate) => candidate.target === id,
+      );
       assert.ok(back, `${stair.target} 没有返回 ${id} 的梯口`);
       assert.ok(
         Math.hypot(targetWalk.x - back.ax, targetWalk.z - back.az) < 1e-6,

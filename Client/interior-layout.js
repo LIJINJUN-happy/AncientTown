@@ -36,7 +36,7 @@ const plans = [
   [
     "礼堂",
     0x893d2b,
-    "yunxiPrefect linjiangRuinedTemple qinglanMountainShrine yamen qinglanDaoist linjiangBuddhistTemple",
+    "yunxiPrefect yunxiWangfu linjiangRuinedTemple qinglanMountainShrine yamen qinglanDaoist linjiangBuddhistTemple",
   ],
   ["水榭", 0x26666b, "linjiangFishMarket linjiangLanternShop"],
   ["绣廊", 0x625481, "silkShop qinglanWeavingShop"],
