@@ -773,3 +773,18 @@ output {
     text-align: center;
   }
 }
+
+.town-link.is-locked {
+  border-style: dashed;
+  background: #f3ebd9;
+  opacity: 0.84;
+}
+.town-link.is-locked .town-seal {
+  background: #95846a;
+}
+.town-link.is-locked:hover {
+  border-color: #b89a6a;
+  background: #f3ebd9;
+  color: inherit;
+  transform: none;
+}

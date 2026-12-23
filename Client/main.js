@@ -10,6 +10,7 @@ import { growth } from "./journey.js";
 import { places } from "./story.js";
 import { exploreGroups, explorePlaces } from "./worldmap.js";
 import { otherTowns, withSlot } from "./othertowns.js";
+import { volumeCompleted } from "./volume-story.js";
 import { levelName } from "./upgrades.js";
 import { SECONDS_PER_GAME_HOUR } from "./seasons.js";
 import {
@@ -251,13 +252,14 @@ function renderPanel() {
             "</div>",
         )
         .join("") +
-      "<h3>翻页远行 · 邻镇</h3><p>青岚与临江各自是一张独立的页面与场景，不和云溪拼在同一张地图里。点开下面的镇名即加载新页面；也可用页面左上角直接回云溪或换去另一镇。</p><div class='town-gateways'>" +
+      "<h3>翻页远行 · 邻镇</h3><p>青岚、临江与石鼓各自是一张独立的页面与场景，不和云溪拼在同一张地图里。点开下面的镇名即加载新页面；也可用页面左上角直接回云溪或换去另一镇。</p><div class='town-gateways'>" +
       otherTowns
         .map(
           (t) =>
             `<a class="town-link" href="${withSlot("./" + t.file, second ? 2 : 1)}"><span class="town-seal">${t.seal}</span><span><b>${t.name}</b><small>${t.subtitle}</small></span><i>${t.highlights[0]} · 换页前往 →</i></a>`,
         )
         .join("") +
+      `<a class="town-link town-link-shigu${volumeCompleted(s.hero, "qinglan") ? "" : " is-locked"}" href="${withSlot("./shigu.html?story=1", second ? 2 : 1)}"><span class="town-seal">鼓</span><span><b>石鼓镇</b><small>卷四 · 石鼓回声</small></span><i>${volumeCompleted(s.hero, "qinglan") ? "逆水盐埠 · 前往卷四 →" : "完成卷三《青岚山骨》后开启 · 先看盐埠 →"}</i></a>` +
       "</div>" +
       exploreGroups
         .map(
