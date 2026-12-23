@@ -5,6 +5,7 @@ import "./interior.css";
 import "./barks.css";
 import { districtAt, output } from "./districts.js";
 import { world } from "./world.js";
+import { traveller } from "./villagers.js";
 import { adventure } from "./adventure.js";
 import { growth } from "./journey.js";
 import { places } from "./story.js";
@@ -469,12 +470,13 @@ const interior = createInteriorPage({
   onExit: leaveInterior,
   onShop: openInteriorShop,
   onConsult: consultInterior,
+  heroModel: () => traveller(s.hero.outfit),
 });
 function enterInterior(id, options = {}) {
   if (insideId || !hasInterior(id)) return false;
   view.walker.stop();
   show("");
-  if (!interior.enter(id)) return false;
+  if (!interior.enter(id, { talk: false })) return false;
   insideId = id;
   if (options.shop)
     show("bag", { key: id, sellId: options.sellId, tab: options.tab });
@@ -534,7 +536,11 @@ document.addEventListener("keydown", (e) => {
   }
   if (insideId) {
     if (e.key === "Tab") e.preventDefault();
-    if (!e.repeat) interior.keydown(e);
+    if (e.repeat) {
+      if (e.code.startsWith("Arrow")) e.preventDefault();
+      return;
+    }
+    if (interior.keydown(e)) e.preventDefault();
     return;
   }
   if (e.key === "Tab" && !book.active) e.preventDefault();

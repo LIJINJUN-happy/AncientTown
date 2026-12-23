@@ -622,7 +622,10 @@ const interiorPage = createInteriorPage(
     onExit: () => interiorPage.exit(),
     onShop: () => {
       const room = townInteriors[interiorPage.active];
-      if (room?.prevFloor && interiorPage.enter(room.prevFloor))
+      if (
+        room?.prevFloor &&
+        interiorPage.enter(room.prevFloor, { from: room.id })
+      )
         return townInteriors[room.prevFloor].greeting;
       if (room?.id === outfitCounterRoom) {
         outfitCounter.open();
@@ -632,10 +635,14 @@ const interiorPage = createInteriorPage(
     },
     onConsult: () => {
       const room = townInteriors[interiorPage.active];
-      if (room?.nextFloor && interiorPage.enter(room.nextFloor))
+      if (
+        room?.nextFloor &&
+        interiorPage.enter(room.nextFloor, { from: room.id })
+      )
         return townInteriors[room.nextFloor].greeting;
       return room?.workReply ?? "";
     },
+    heroModel: () => hero.clone(),
   },
   { rooms: townInteriors, builders: TOWN_INTERIOR_BUILDERS },
 );
@@ -784,7 +791,7 @@ function enterTownInterior(id, force = false) {
   }
   closeSpot();
   focusGoal = null;
-  const opened = interiorPage.enter(id);
+  const opened = interiorPage.enter(id, { talk: false });
   if (opened && document.activeElement instanceof HTMLElement)
     document.activeElement.blur();
   return opened;

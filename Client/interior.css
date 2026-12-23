@@ -507,34 +507,39 @@ body.inside #arrival {
   }
 }
 .interior-hint {
-  display: flex;
-  pointer-events: auto;
+  pointer-events: none;
   gap: 3px;
   padding: 4px;
   z-index: 5;
 }
-.interior-hint button {
-  color: #674d32;
-  background: none;
-  border: none;
-  border-radius: 5px;
-  padding: 7px 11px;
+.interior-prompt {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border: 1px solid var(--interior-accent, #28574e);
+  border-radius: 999px;
+  background: #fff8e7f2;
+  color: #264c42;
   font:
-    600 14px KaiTi,
+    700 15px KaiTi,
     serif;
+  box-shadow: 0 4px 14px #2b20102e;
   cursor: pointer;
 }
-.interior-hint button:hover {
-  background: #dcc49266;
-}
-.interior-hint button[aria-pressed="true"] {
-  background: var(--interior-accent);
-  color: #fff0d1;
+.interior-prompt:hover {
+  background: #fffdf4;
 }
 @media (max-width: 760px) {
   .interior-hint {
     top: 73px;
     left: 12px;
+  }
+  .interior-prompt {
+    bottom: 128px;
+    font-size: 14px;
   }
 }
 @media (max-height: 520px) {
@@ -542,8 +547,7 @@ body.inside #arrival {
     top: 61px;
     left: 12px;
   }
-  .interior-hint button {
-    font-size: 12px;
-    padding: 5px;
+  .interior-prompt {
+    bottom: 58px;
   }
 }

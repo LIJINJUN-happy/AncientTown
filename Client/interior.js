@@ -7,6 +7,7 @@ import { inkPass } from "./ink.js";
 import { indoorActor } from "./interior-actors.js";
 import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
 import { roomVoice } from "./bark-lines.js";
+import { createInteriorWalk } from "./interior-walk.js";
 import { YUNXI_EXTRA_INTERIORS } from "./yunxi-extra-interiors.js";
 import { YUNXI_EXTRA_BUILDERS } from "./yunxi-extra-builders.js";
 import { YUNXI_CIVIC_INTERIORS } from "./civic-interiors.js";
@@ -937,7 +938,7 @@ export function createInteriorPage(handlers, registry = {}) {
     '  <div class="interior-title"><span class="seal interior-seal"></span><span><small class="interior-subtitle"></small><strong class="interior-name"></strong></span></div>',
     '  <div class="interior-badge paper"><small class="interior-badge-title"></small><b class="interior-badge-name"></b><span class="interior-badge-note"></span></div>',
     "</div>",
-    '<div class="interior-hint"><button type="button" data-inside="whole">全屋</button><button type="button" data-inside="wing">侧厢</button><button type="button" data-inside="counter">近看</button></div>',
+    '<div class="interior-hint">WASD / 方向键走动 · Shift 快走 · 点地面寻路 · 靠近后按 E</div>',
     '<div class="interior-tags"></div>',
     '<article class="interior-talk paper" hidden aria-live="polite">',
     '  <button type="button" class="interior-x" data-inside="close-talk" aria-label="收起对话">×</button>',
@@ -958,6 +959,7 @@ export function createInteriorPage(handlers, registry = {}) {
     '    <button type="button" data-inside="leave">离开</button>',
     "  </div>",
     "</footer>",
+    '<button type="button" class="interior-prompt paper" data-inside="interact" hidden></button>',
   ].join("");
   document.body.append(root);
   const barkLayer = createBarkLayer({ container: root });
@@ -970,9 +972,13 @@ export function createInteriorPage(handlers, registry = {}) {
   const kicker = root.querySelector(".interior-kicker");
   const consultButton = root.querySelector('[data-inside="consult"]');
   const shopButtons = [...root.querySelectorAll('[data-inside="shop"]')];
+  const promptButton = root.querySelector(".interior-prompt");
 
   let activeId = null;
   let activeEntry = null;
+  let heroModel = null;
+  let lastFrame = null;
+  let promptText = "";
   let renderer = null;
   let paint = null;
   let resizeObserver = null;
@@ -980,6 +986,12 @@ export function createInteriorPage(handlers, registry = {}) {
   const corner = new T.Vector3();
   const tagSlots = [];
   const barkSeen = new Map();
+  const followOffset = new T.Vector3();
+  const walkRay = new T.Raycaster();
+  const walkNdc = new T.Vector2();
+  const walkPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+  const walkHit = new T.Vector3();
+  let walkPointer = null;
 
   function ensureRenderer() {
     if (renderer) return;
@@ -988,17 +1000,72 @@ export function createInteriorPage(handlers, registry = {}) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
     stage.append(renderer.domElement);
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || !activeEntry) return;
+      walkPointer = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    });
+    renderer.domElement.addEventListener("pointerup", (e) => {
+      const start = walkPointer;
+      walkPointer = null;
+      if (
+        !start ||
+        !activeEntry ||
+        e.pointerId !== start.id ||
+        !talk.hidden ||
+        Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6
+      )
+        return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      walkNdc.set(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      walkRay.setFromCamera(walkNdc, activeEntry.camera);
+      if (walkRay.ray.intersectPlane(walkPlane, walkHit))
+        activeEntry.walk.goToPoint(walkHit.x, walkHit.z);
+    });
+    renderer.domElement.addEventListener("pointercancel", () => {
+      walkPointer = null;
+    });
+    window.addEventListener("keyup", (e) => {
+      activeEntry?.walk?.keyup(e);
+    });
+    window.addEventListener("blur", () => {
+      activeEntry?.walk?._clearHeld();
+    });
     paint = inkPass(renderer);
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage);
     renderer.setAnimationLoop((now) => {
-      if (!activeEntry) return;
+      if (!activeEntry) {
+        lastFrame = null;
+        return;
+      }
       const sec = now / 1000;
+      const dt =
+        lastFrame === null ? 0 : Math.max(0, Math.min(0.1, sec - lastFrame));
+      lastFrame = sec;
       const talking = !talk.hidden;
-      activeEntry.update(sec, talking);
+      activeEntry.walk.update(dt, sec, activeEntry.camera, !talking);
+      if (activeEntry.walk) {
+        followOffset.subVectors(
+          activeEntry.camera.position,
+          activeEntry.controls.target,
+        );
+        activeEntry.controls.target.set(
+          activeEntry.walk.x,
+          1.15,
+          activeEntry.walk.z,
+        );
+        activeEntry.camera.position
+          .copy(activeEntry.controls.target)
+          .add(followOffset);
+      }
+      activeEntry.update(sec, !talk.hidden);
       activeEntry.controls.update();
       activeEntry.camera.updateMatrixWorld();
       paint(activeEntry.scene, activeEntry.camera, null);
+      updatePrompt();
       barkSeen.clear();
       tagSlots.length = 0;
       for (const [index, tag] of activeEntry.tags.entries()) {
@@ -1128,8 +1195,15 @@ export function createInteriorPage(handlers, registry = {}) {
       id: index,
       lines: roomVoice(id, roomConfig, actor),
     }));
+    const walk = createInteriorWalk(id, built, {
+      rooms,
+      onTalk: (index) => openTalk(index),
+      onStairs: (target) => enter(target, { from: id, talk: false }),
+      onExit: () => handlers.onExit?.(),
+    });
     const entry = {
       ...built,
+      walk,
       speakerLines,
       controls: makeControls(built.camera),
       tags: makeTags(built.actors, id),
@@ -1148,33 +1222,15 @@ export function createInteriorPage(handlers, registry = {}) {
     return entry;
   }
 
-  function showView(mode) {
+  function focusWalkCamera() {
     const { camera, controls } = activeEntry;
-    const { name, index } = layouts[activeId];
-    const wing = mode === "wing",
-      near = mode === "counter",
-      small = name === "铺面";
-    const x = wing ? -6.2 : near ? 0 : small ? 0 : -1.3;
-    const z = near ? 1.5 : -0.3;
-    controls.target.set(x, 1.75, z);
-    camera.position.set(
-      x + (wing ? 10 : near ? 3 : 5 + (index % 4)),
-      near ? 7.4 : wing ? 8.7 : 9.6,
-      z + 13.8,
-    );
-    camera.zoom = wing
-      ? 1.73
-      : near
-        ? 1.55
-        : small
-          ? 0.93
-          : name === "庭院" || name === "水榭"
-            ? 0.815
-            : 0.85;
+    const { walk } = activeEntry;
+    controls.target.set(walk.x, 1.15, walk.z);
+    camera.position.set(walk.x + 5.4, 9.4, walk.z + 13.8);
+    // 手机竖屏沿用旧画幅会把人缩得很小；竖屏时从一开始就贴近主角一些。
+    camera.zoom = innerWidth < 700 ? 2.05 : 1.35;
     camera.updateProjectionMatrix();
     controls.update();
-    for (const b of root.querySelectorAll(".interior-hint button"))
-      b.setAttribute("aria-pressed", String(b.dataset.inside === mode));
   }
   function resize() {
     if (!renderer || !activeEntry) return;
@@ -1218,8 +1274,25 @@ export function createInteriorPage(handlers, registry = {}) {
     speaker.textContent = room.keeper;
   }
 
+  function updatePrompt() {
+    const prompt =
+      talk.hidden && activeEntry ? activeEntry.walk.getPrompt() : null;
+    if (!prompt) {
+      if (!promptButton.hidden) promptButton.hidden = true;
+      promptText = "";
+      return;
+    }
+    if (prompt.label !== promptText) {
+      promptButton.textContent = "E　" + prompt.label;
+      promptText = prompt.label;
+    }
+    promptButton.hidden = false;
+  }
+
   function openTalk(actorIndex) {
     if (!activeId) return;
+    activeEntry?.walk?.halt();
+    promptButton.hidden = true;
     const room = rooms[activeId];
     const actors = activeEntry?.actors ?? [];
     const primaryIndex = Math.max(
@@ -1271,7 +1344,13 @@ export function createInteriorPage(handlers, registry = {}) {
     if (!entry) return false;
     entry.barks.clear();
     barkLayer.hide();
-    if (activeEntry) activeEntry.controls.enabled = false;
+    if (activeEntry) {
+      activeEntry.controls.enabled = false;
+      activeEntry.walk.halt();
+      activeEntry.walk.detachHero();
+    }
+    if (heroModel?.parent) heroModel.parent.remove(heroModel);
+    heroModel = null;
     entry.controls.enabled = true;
     activeEntry = entry;
     activeId = id;
@@ -1279,8 +1358,13 @@ export function createInteriorPage(handlers, registry = {}) {
     document.body.classList.add("inside");
     applyRoom(rooms[id]);
     tagContainer.replaceChildren(...entry.tags.map((tag) => tag.element));
-    root.querySelector('[data-inside="wing"]').textContent = layouts[id].name;
-    showView("whole");
+    entry.walk.enter(options.from ?? null);
+    heroModel = handlers.heroModel?.() ?? null;
+    if (heroModel) entry.walk.attachHero(heroModel);
+    focusWalkCamera();
+    lastFrame = null;
+    promptText = "";
+    promptButton.hidden = true;
     entry.camera.updateMatrixWorld();
     resize();
     if (options.talk !== false) openTalk();
@@ -1291,6 +1375,13 @@ export function createInteriorPage(handlers, registry = {}) {
   function exit() {
     activeEntry?.barks.clear();
     barkLayer.hide();
+    activeEntry?.walk?.halt();
+    activeEntry?.walk?.detachHero();
+    if (heroModel?.parent) heroModel.parent.remove(heroModel);
+    heroModel = null;
+    promptButton.hidden = true;
+    promptText = "";
+    lastFrame = null;
     if (activeEntry) activeEntry.controls.enabled = false;
     activeEntry = null;
     activeId = null;
@@ -1301,16 +1392,26 @@ export function createInteriorPage(handlers, registry = {}) {
   }
 
   function keydown(e) {
+    if (!talk.hidden) {
+      if (e.code === "KeyE") {
+        openTalk();
+        return true;
+      }
+      if (e.key === "Escape") {
+        closeTalk();
+        return true;
+      }
+      return false;
+    }
     if (e.code === "KeyE") {
-      openTalk();
+      activeEntry?.walk?.interact();
       return true;
     }
     if (e.key === "Escape") {
-      if (!talk.hidden) closeTalk();
-      else handlers.onExit?.();
+      handlers.onExit?.();
       return true;
     }
-    return false;
+    return activeEntry?.walk?.keydown(e) ?? false;
   }
 
   root.addEventListener("click", (event) => {
@@ -1319,13 +1420,20 @@ export function createInteriorPage(handlers, registry = {}) {
     event.preventDefault();
     event.stopPropagation();
     const action = button.dataset.inside;
-    if (["whole", "wing", "counter"].includes(action)) {
-      showView(action);
-      button.blur();
+    if (action === "interact") {
+      activeEntry?.walk?.interact();
     } else if (action === "leave") handlers.onExit?.();
     else if (action === "talk") {
+      const actors = activeEntry?.actors ?? [];
       const speakerIndex = button.dataset.talk;
-      openTalk(speakerIndex === undefined ? undefined : Number(speakerIndex));
+      const primaryIndex = Math.max(
+        0,
+        actors.findIndex((actor) => actor.primary),
+      );
+      const index =
+        speakerIndex === undefined ? primaryIndex : Number(speakerIndex);
+      if (activeEntry?.walk?.goToActor(index)) return;
+      openTalk(index);
     } else if (action === "close-talk") closeTalk();
     else if (action === "shop") {
       if (talk.hidden) openTalk();
