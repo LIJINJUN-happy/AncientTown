@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#567b78" />
+    <title>望川瀑 · 云溪南界 | 云溪镇</title>
+    <link rel="stylesheet" href="/waterfall.css" />
+  </head>
+  <body>
+    <canvas
+      id="wf-canvas"
+      role="img"
+      aria-label="云溪南界的望川瀑：苍梧山坳巨岩悬立，一道白练自高处飞流直下，坠入青潭，潭面浮着水雾与白沫，近旁是山道、松树和观瀑木台。"
+    ></canvas>
+    <div class="wf-sky" aria-hidden="true"></div>
+    <div class="wf-vignette" aria-hidden="true"></div>
+    <div class="wf-grain" aria-hidden="true"></div>
+
+    <header class="wf-brand">
+      <span class="wf-seal" aria-hidden="true">瀑</span>
+      <div>
+        <small>云溪南界　·　苍梧山坳</small>
+        <h1>望川瀑</h1>
+        <p>悬瀑百尺，飞流直下；青潭承之，水雾终年不散。</p>
+      </div>
+    </header>
+
+    <nav class="wf-nav" aria-label="望川瀑导航">
+      <a data-wf-link href="./">← 回云溪</a>
+    </nav>
+
+    <section class="wf-views" aria-label="观景位置">
+      <button type="button" data-wf-view="terrace" aria-pressed="true">
+        <b>观瀑台</b><small>隔潭远望</small>
+      </button>
+      <button type="button" data-wf-view="pool" aria-pressed="false">
+        <b>潭边</b><small>水风扑面</small>
+      </button>
+      <button type="button" data-wf-view="summit" aria-pressed="false">
+        <b>仰望瀑顶</b><small>飞流直下</small>
+      </button>
+    </section>
+
+    <div class="wf-hint">
+      <span class="wf-hint-main">拖动环视　·　滚轮近观</span>
+      <span id="wf-view-hint">隔潭远望，整面悬瀑与群峰尽收眼底</span>
+    </div>
+
+    <div id="wf-loading" role="status">山岚初起…</div>
+    <noscript>望川瀑需要开启 JavaScript 才能观看。</noscript>
+    <script type="module" src="/waterfall.js"></script>
+  </body>
+</html>

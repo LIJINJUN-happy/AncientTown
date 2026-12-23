@@ -314,6 +314,7 @@ function renderPanel() {
   if (tab === "houses") {
     heading = "云溪新去处";
     content =
+      `<a class="waterfall-banner" href="${withSlot("./waterfall.html", second ? 2 : 1)}"><span class="waterfall-stamp">瀑</span><span><small>云溪南界 · 独立观景</small><b>望川瀑 · 临潭观瀑 →</b><em>高山悬瀑　飞流直下　深潭水雾</em></span></a>` +
       "<p>点选去处，诗落凝会先走到门口；到了门前再按 E 或点「入屋」进入。点人物名牌交谈。</p>" +
       YUNXI_NEW_INTERIORS.map((room) =>
         btn(
@@ -473,6 +474,11 @@ const interior = createInteriorPage({
   heroModel: () => traveller(s.hero.outfit),
 });
 function enterInterior(id, options = {}) {
+  if (id === "yunxiWaterfall") {
+    show("");
+    location.assign(withSlot("./waterfall.html", second ? 2 : 1));
+    return true;
+  }
   if (insideId || !hasInterior(id)) return false;
   view.walker.stop();
   show("");

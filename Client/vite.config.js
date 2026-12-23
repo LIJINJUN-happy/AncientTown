@@ -12,6 +12,7 @@ export default defineConfig({
         qinglan: resolve(root, "qinglan.html"),
         linjiang: resolve(root, "linjiang.html"),
         shigu: resolve(root, "shigu.html"),
+        waterfall: resolve(root, "waterfall.html"),
       },
     },
   },

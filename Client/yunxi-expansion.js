@@ -108,43 +108,6 @@ function groundAt(x, z) {
   return 0.021;
 }
 
-function buildWaterfallScenery(scene, s) {
-  const { x, z } = s;
-  // 瀑布在观景楼东南侧的假山石壁，观景楼的窗正对它；水潭连着半圈汀步。
-  const px = x + 8.5,
-    pz = z + 3.5;
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    rock(
-      i % 2 ? "#7f8982" : "#9b9f93",
-      px + Math.cos(a) * 2.15,
-      0.34 + (i % 3) * 0.12,
-      pz - 1.0 + Math.sin(a) * 1.1,
-      0.73 + (i % 2) * 0.2,
-      0.75 + (i % 3) * 0.32,
-      0.65,
-    );
-  }
-  for (let i = 0; i < 7; i++) {
-    const y = 0.65 + i * 0.38;
-    box(
-      i % 2 ? "#95cfd5" : "#bde7e8",
-      px,
-      y,
-      pz - 0.95,
-      1.1 - i * 0.045,
-      0.46,
-      0.12,
-    );
-    box("#d5edf0", px - 0.28, y + 0.08, pz - 0.82, 0.35, 0.42, 0.08);
-    box("#d5edf0", px + 0.27, y - 0.02, pz - 0.82, 0.28, 0.38, 0.08);
-  }
-  box("#8bb9bd", px, 0.08, pz + 0.75, 4.2, 0.1, 1.8);
-  box("#b1d9da", px - 0.6, 0.14, pz + 0.3, 2.0, 0.04, 0.36);
-  box("#d2e8df", px, 0.25, pz - 0.55, 1.25, 0.32, 0.38);
-  flush(scene);
-}
-
 function decorateYunxi(scene, s, mesh) {
   const { x, z, w, d, name } = s;
   if (s.id === "yunxiHotSpring") {
@@ -227,7 +190,8 @@ function decorateYunxi(scene, s, mesh) {
     box("#a04937", x + 0.3, 1.94, z + 1.305, 0.3, 0.44, 0.03);
     frontLanterns(scene, [x - w * 0.45, x + w * 0.45], 2.02, z + 1.35);
   } else if (s.id === "yunxiWaterfall") {
-    buildWaterfallScenery(scene, s);
+    // 原先的几块方盒假水帘已撤去；云溪南界的望川瀑改为独立观景页
+    // waterfall.html。这里的观景台小筑只作入口，不再冒充瀑布本体。
     frontLanterns(scene, [x - 1.9, x + 1.9], 1.88, z + 1.38);
   }
   // 每间都在木牌上写全名；自动小招牌已由 noAutoSign 跳过。

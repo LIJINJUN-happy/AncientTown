@@ -664,3 +664,66 @@ output {
   color: inherit;
   transform: none;
 }
+
+.waterfall-banner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 15px;
+  padding: 13px 15px;
+  overflow: hidden;
+  border: 1px solid #7d9c8d;
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at 92% 0, rgba(255, 250, 215, 0.85), transparent 40%),
+    linear-gradient(135deg, #dbece5, #eef1dc 55%, #e8ddb9);
+  box-shadow: 0 4px 15px rgba(34, 74, 64, 0.12);
+  color: #214944;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.waterfall-banner:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(34, 74, 64, 0.2);
+}
+
+.waterfall-stamp {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: #1d5d56;
+  color: #fff0c2;
+  font: 700 25px/1 KaiTi, STKaiti, serif;
+  box-shadow: inset 0 0 0 2px rgba(255, 240, 194, 0.33);
+}
+
+.waterfall-banner small,
+.waterfall-banner b,
+.waterfall-banner em {
+  display: block;
+}
+
+.waterfall-banner small {
+  margin-bottom: 3px;
+  color: #5e7c70;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.waterfall-banner b {
+  color: #1d4c46;
+  font: 700 19px/1.4 KaiTi, STKaiti, serif;
+  letter-spacing: 0.07em;
+}
+
+.waterfall-banner em {
+  margin-top: 2px;
+  color: #56756a;
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
