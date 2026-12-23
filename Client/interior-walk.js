@@ -4,8 +4,11 @@ import { pose } from "./villagers.js";
 
 // 内景步行层：地板边界、家具碰撞、路径、近身互动与上下楼都只依赖场景几何。
 // 不读写存档，也不改外景移动地图；所有 47 间共用一套逻辑。
-export const INTERIOR_WALK_RADIUS = 0.18;
+export const INTERIOR_WALK_RADIUS = 0.24;
 export const INTERIOR_TALK_RANGE = 1.72;
+// 内景演员为了微缩景深都比外景放大了（0.80–0.96）；主角进内景也按同一量级
+// 显示。traveller() 外景的 0.58 直接带进来会只有掌柜的三分之二高。
+export const INTERIOR_HERO_SCALE = 0.9;
 const CELL = 0.22;
 const WALK_SPEED = 2.25;
 const RUN_SPEED = 3.8;
@@ -467,6 +470,7 @@ export function createInteriorWalk(id, entry, options = {}) {
     walk.hero = hero;
     if (!hero) return;
     scene.add(hero);
+    hero.scale.setScalar(INTERIOR_HERO_SCALE);
     hero.position.set(walk.x, 0.025, walk.z);
     hero.rotation.y = walk.angle;
     pose(hero, 6, 0, 0, 0);

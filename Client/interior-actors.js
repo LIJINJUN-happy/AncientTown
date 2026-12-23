@@ -165,6 +165,8 @@ export function indoorActor({
 }) {
   const random = generator(seed * 7919 + 17);
   const spawn = nodes[start];
+  const head = model.children[0];
+  const headBaseY = head.position.y;
   model.position.set(spawn.x, y, spawn.z);
   if (Number.isFinite(spawn.face)) model.rotation.y = spawn.face;
   const actor = {
@@ -195,6 +197,10 @@ export function indoorActor({
     },
     update(dt, time, talking = false) {
       const safeDt = Math.max(0, Math.min(0.1, dt));
+      // 每帧都从固定的颈根高度起算。以前这里用 += 累加正弦，等效于把
+      // “每帧的微小起伏”积分成了越来越高的头部漂移，二十帧后就悬空。
+      head.position.y =
+        headBaseY + (primary || fixed ? Math.sin(time * 1.5 + seed) * 0.006 : 0);
       if (primary || fixed) {
         actor.state = "work";
         actor.activity = nodes[actor.index].work ?? "idle";
@@ -207,7 +213,6 @@ export function indoorActor({
         workGesture(model, actor.activity, time, seed);
         if (talking && actor.primary)
           model.children[0].rotation.x += Math.sin(time * 4.7) * 0.027;
-        model.children[0].position.y += Math.sin(time * 1.5 + seed) * 0.003;
         return;
       }
       if (actor.state === "walk") {
