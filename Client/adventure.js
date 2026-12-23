@@ -109,7 +109,13 @@ export function adventure(s, ui) {
             ? "回家安寝"
             : near === "stall" && finished(p, "open")
               ? "请客吃面"
-              : (locations[near] ? "进入 · " : "查看 · ") + places[near][0]);
+              : (canEnter(near)
+                  ? locations[near]
+                    ? "进入 · "
+                    : "入屋 · "
+                  : locations[near]
+                    ? "进入 · "
+                    : "查看 · ") + places[near][0]);
     prompt.hidden = ui.blocked() || !near;
     if (!prompt.hidden && lastStatus !== label) {
       prompt.innerHTML = "<kbd>E</kbd>" + label;
@@ -260,8 +266,8 @@ export function adventure(s, ui) {
     if (!id || !ui.playing() || distance(p, id) > reach) return;
     const spot = explorePlaces[id];
     if (spot) {
-      // 新补的九处外景门面同时拥有室内页：走到门额前按 E 即可入屋；
-      // 县衙/南市与新增的兵器库、马棚、馒头铺仍读风物页。
+      // 有室内页的外景（九处新门面、县衙、兵器库、馒头铺等）走到门额前按 E 入屋；
+      // 没有室内页的南市新街、马棚仍读风物页。门额提示会标「入屋」。
       if (canEnter(id)) return ui.enterInterior(id);
       return begin({ title: spot.name, pages: spot.pages });
     }

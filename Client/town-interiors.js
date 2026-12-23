@@ -11,6 +11,11 @@ import {
   QINGLAN_EXTRA_INTERIORS,
 } from "./town-extra-interiors.js";
 import { TOWN_EXTRA_BUILDERS } from "./town-extra-builders.js";
+import {
+  LINJIANG_CIVIC_INTERIORS,
+  QINGLAN_CIVIC_INTERIORS,
+} from "./civic-interiors.js";
+import { CIVIC_INTERIOR_BUILDERS } from "./civic-builders.js";
 
 // 青岚、临江两镇各三间可进入的特色屋子。
 // 这里的 id 与云溪的 INTERIORS 分开，只挂到各自 town-page.js 的室内页上；
@@ -182,11 +187,17 @@ const linkedExtras = (rooms) =>
   );
 export const QINGLAN_INTERIORS = Object.freeze({
   ...QINGLAN_BASE_INTERIORS,
-  ...linkedExtras(QINGLAN_EXTRA_INTERIORS),
+  ...linkedExtras({
+    ...QINGLAN_EXTRA_INTERIORS,
+    ...QINGLAN_CIVIC_INTERIORS,
+  }),
 });
 export const LINJIANG_INTERIORS = Object.freeze({
   ...LINJIANG_BASE_INTERIORS,
-  ...linkedExtras(LINJIANG_EXTRA_INTERIORS),
+  ...linkedExtras({
+    ...LINJIANG_EXTRA_INTERIORS,
+    ...LINJIANG_CIVIC_INTERIORS,
+  }),
 });
 
 export const TOWN_INTERIORS = Object.freeze({
@@ -202,6 +213,9 @@ export const TOWN_INTERIOR_BUILDERS = Object.freeze({
   hudongXiu: buildHudongEmbroideryInterior,
   yuhang: buildLinjiangFishHouseInterior,
   ...TOWN_EXTRA_BUILDERS,
+  qinglanDaoist: CIVIC_INTERIOR_BUILDERS.qinglanDaoist,
+  linjiangRiceWineShop: CIVIC_INTERIOR_BUILDERS.linjiangRiceWineShop,
+  linjiangBuddhistTemple: CIVIC_INTERIOR_BUILDERS.linjiangBuddhistTemple,
 });
 
 export function interiorsForTown(townId) {

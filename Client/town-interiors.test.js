@@ -28,6 +28,7 @@ const expected = {
     "qinglanInkWorkshop",
     "qinglanQinglou2",
     "qinglanQinglou3",
+    "qinglanDaoist",
   ],
   linjiang: [
     ...oldRooms.linjiang,
@@ -38,10 +39,12 @@ const expected = {
     "linjiangRuinedTemple",
     "linjiangWinery",
     "linjiangLanternShop",
+    "linjiangRiceWineShop",
+    "linjiangBuddhistTemple",
   ],
 };
 
-test("青岚 14 处、临江 10 处可入屋；老路牌与新增名册齐全，不与云溪内景撞名", () => {
+test("青岚 15 处、临江 12 处可入屋；老路牌与新增名册齐全，不与云溪内景撞名", () => {
   assert.deepEqual(Object.keys(TOWN_INTERIORS), [
     ...expected.qinglan,
     ...expected.linjiang,
@@ -108,6 +111,14 @@ test("青岚 14 处、临江 10 处可入屋；老路牌与新增名册齐全，
   assert.equal(TOWN_INTERIORS.qinglanQinglou3.prevFloor, "qinglanQinglou2");
   assert.equal(TOWN_INTERIORS.qinglanQinglou3.keeper, "云舒");
   assert.match(TOWN_INTERIORS.qinglanQinglou3.role, /头牌/);
+  assert.equal(TOWN_INTERIORS.qinglanDaoist.keeper, "玄微");
+  assert.equal(TOWN_INTERIORS.linjiangRiceWineShop.keeper, "陶春娘");
+  assert.equal(TOWN_INTERIORS.linjiangBuddhistTemple.keeper, "慧明");
+  assert.equal(TOWN_INTERIORS.qinglanDaoist.spotId, "qinglanDaoist");
+  assert.equal(
+    TOWN_INTERIORS.linjiangBuddhistTemple.spotId,
+    "linjiangBuddhistTemple",
+  );
 });
 
 for (const id of Object.keys(TOWN_INTERIORS)) {

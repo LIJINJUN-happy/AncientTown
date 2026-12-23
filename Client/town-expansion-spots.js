@@ -2,8 +2,8 @@ import { QINGLAN_EXTERIOR } from "./qinglan-expansion.js";
 import { LINJIANG_EXTERIOR } from "./linjiang-expansion.js";
 import { QINGLAN_INTERIORS, LINJIANG_INTERIORS } from "./town-interiors.js";
 
-// 没有室内页的六处新增风物：牛棚羊圈、梯田、道教堂、佛寺与米酒铺。
-// 它们的门额是纯外景，风物牌只负责读这三页说明。
+// 露天农牧与梯田等仍没有室内页的风物，以及被室内页接走前的占位页文。
+// pagesFor 会优先取 room；道教堂、米酒铺、佛寺现已入屋，下面三段仅作兜底。
 const FACILITY_PAGES = {
   qinglanDaoist: [
     "道教堂｜青岚南岸的石阶尽头，一道青灰院墙围出小小的道院。檐下挂着八卦木牌，殿前铜炉里一线艾烟笔直升起。",

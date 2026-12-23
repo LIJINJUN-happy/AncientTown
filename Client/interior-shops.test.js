@@ -13,10 +13,10 @@ const ids = [
 const allIds = Object.keys(INTERIORS);
 const extraIds = allIds.filter((id) => !ids.includes(id));
 
-test("云溪原有六家特色店铺仍可进入，九处新去处也已接入室内页", () => {
+test("云溪原有六家特色店铺仍可进入，十二处新增建筑也已接入室内页", () => {
   assert.deepEqual(allIds.slice(0, 6), ids);
   assert.deepEqual(allIds, Object.keys(INTERIOR_BUILDERS));
-  assert.equal(extraIds.length, 9);
+  assert.equal(extraIds.length, 12);
   for (const id of allIds) {
     const room = INTERIORS[id];
     assert.equal(hasInterior(id), true);
@@ -53,6 +53,9 @@ test("云溪原有六家特色店铺仍可进入，九处新去处也已接入�
   assert.equal(INTERIORS.yunxiHotSpring.keeper, "白露");
   assert.equal(INTERIORS.yunxiPrefect.keeper, "周明远");
   assert.equal(INTERIORS.yunxiHuaman.guests.length, 3);
+  assert.equal(INTERIORS.yamen.keeper, "宋怀民");
+  assert.equal(INTERIORS.yunxiBunShop.keeper, "孟三娘");
+  assert.equal(INTERIORS.yunxiArmory.keeper, "武平");
   assert.equal(hasInterior("bank"), false);
   assert.equal(hasInterior("home"), false);
   assert.equal(hasInterior("qinglanQinglou"), false);

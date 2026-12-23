@@ -9,6 +9,8 @@ import { createBarkDirector, createBarkLayer } from "./ambient-barks.js";
 import { roomVoice } from "./bark-lines.js";
 import { YUNXI_EXTRA_INTERIORS } from "./yunxi-extra-interiors.js";
 import { YUNXI_EXTRA_BUILDERS } from "./yunxi-extra-builders.js";
+import { YUNXI_CIVIC_INTERIORS } from "./civic-interiors.js";
+import { CIVIC_INTERIOR_BUILDERS } from "./civic-builders.js";
 import {
   buildGeneralStoreInterior,
   buildGrainShopInterior,
@@ -140,6 +142,7 @@ const YUNXI_BASE_INTERIORS = Object.freeze({
 export const INTERIORS = Object.freeze({
   ...YUNXI_BASE_INTERIORS,
   ...YUNXI_EXTRA_INTERIORS,
+  ...YUNXI_CIVIC_INTERIORS,
 });
 
 /** 只有可进入的房屋才会走这套室内页。 */
@@ -155,6 +158,9 @@ export const INTERIOR_BUILDERS = Object.freeze({
   silkShop: buildSilkShopInterior,
   general: buildGeneralStoreInterior,
   ...YUNXI_EXTRA_BUILDERS,
+  yamen: CIVIC_INTERIOR_BUILDERS.yamen,
+  yunxiBunShop: CIVIC_INTERIOR_BUILDERS.yunxiBunShop,
+  yunxiArmory: CIVIC_INTERIOR_BUILDERS.yunxiArmory,
 });
 
 const FONT = 'KaiTi, STKaiti, "Noto Serif SC", "Microsoft YaHei", serif';

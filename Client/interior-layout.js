@@ -26,17 +26,25 @@ const plans = [
   [
     "货栈",
     0x76623c,
-    "grainShop general linjiangGranary linjiangRiceSale yunxiPawnshop",
+    "grainShop general linjiangGranary linjiangRiceSale yunxiPawnshop yunxiArmory",
   ],
   [
     "石关",
     0x525e62,
     "yunxiExecutionGround yunxiOutpost linjiangGate qinglanPrison",
   ],
-  ["礼堂", 0x893d2b, "yunxiPrefect linjiangRuinedTemple qinglanMountainShrine"],
+  [
+    "礼堂",
+    0x893d2b,
+    "yunxiPrefect linjiangRuinedTemple qinglanMountainShrine yamen qinglanDaoist linjiangBuddhistTemple",
+  ],
   ["水榭", 0x26666b, "linjiangFishMarket linjiangLanternShop"],
   ["绣廊", 0x625481, "silkShop qinglanWeavingShop"],
-  ["铺面", 0x416053, "pharmacy hudongXiu yuhang"],
+  [
+    "铺面",
+    0x416053,
+    "pharmacy hudongXiu yuhang yunxiBunShop linjiangRiceWineShop",
+  ],
 ];
 export const layouts = Object.fromEntries(
   plans.flatMap(([name, color, ids]) =>
