@@ -11,6 +11,7 @@ export default defineConfig({
         main: resolve(root, "index.html"),
         qinglan: resolve(root, "qinglan.html"),
         linjiang: resolve(root, "linjiang.html"),
+        jingcheng: resolve(root, "jingcheng.html"),
         shigu: resolve(root, "shigu.html"),
         waterfall: resolve(root, "waterfall.html"),
       },

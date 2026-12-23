@@ -7,7 +7,7 @@ export default {
   seal: "鼓",
   town: "石鼓",
   townId: "shigu",
-  next: null,
+  next: "jingcheng",
   entry: "./shigu.html",
   theme: "盐霜",
   epigraph: "灯照路，鼓认人；做过事的名字，不该被风刮走。",

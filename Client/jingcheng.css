@@ -1,0 +1,103 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #e8ddc2;
+  color: #372a20;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+#capital {
+  position: absolute;
+  inset: 0;
+}
+#capital canvas {
+  display: block;
+  touch-action: none;
+}
+.capital-head,
+.capital-return,
+#destinations {
+  position: absolute;
+  background: #fff4dd;
+  border: 1px solid #aa8156;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px #3a2c2530;
+  padding: 12px 16px;
+}
+.capital-head {
+  top: 18px;
+  left: 18px;
+  max-width: 270px;
+  pointer-events: none;
+}
+.capital-head small {
+  color: #894834;
+}
+.capital-head h1 {
+  font:
+    bold 26px KaiTi,
+    serif;
+  margin: 4px 0;
+}
+.capital-head p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.capital-return {
+  top: 18px;
+  right: 18px;
+  display: flex;
+  gap: 14px;
+}
+.capital-return a {
+  color: #763b29;
+}
+#destinations {
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+#destinations button {
+  background: none;
+  border: 0;
+  padding: 8px 10px;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 5px;
+  font: inherit;
+}
+#destinations button[aria-pressed="true"] {
+  background: #773e31;
+  color: #fff5df;
+}
+body[data-volume-story="jingcheng"] {
+  --vs-accent: #7e4130;
+}
+@media (max-width: 640px) {
+  .capital-head {
+    top: 10px;
+    left: 10px;
+    max-width: 56%;
+    padding: 8px 10px;
+  }
+  .capital-return {
+    top: 10px;
+    right: 10px;
+    padding: 8px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  #destinations {
+    bottom: 9px;
+    padding: 5px;
+    font-size: 12px;
+  }
+}
