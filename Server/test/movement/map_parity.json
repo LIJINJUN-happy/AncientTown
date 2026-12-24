@@ -1,7 +1,7 @@
 {
   "generated_by": "test/movement/bake_map.mjs",
   "map_id": "yunxi",
-  "map_version": 7,
+  "map_version": 8,
   "probe_source": "Client/roads.js roads(scene, hero).pass(x,z)",
   "probes": [
     {
@@ -167,6 +167,22 @@
     {
       "x": -39,
       "z": -30,
+      "bridge_closed": true,
+      "bridge_open": true,
+      "market_open": true,
+      "all_finished": true
+    },
+    {
+      "x": -47.2,
+      "z": -24,
+      "bridge_closed": false,
+      "bridge_open": false,
+      "market_open": false,
+      "all_finished": false
+    },
+    {
+      "x": -44,
+      "z": -18.5,
       "bridge_closed": true,
       "bridge_open": true,
       "market_open": true,

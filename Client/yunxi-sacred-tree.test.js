@@ -10,7 +10,7 @@ import { exploreGroups, explorePlaces, extraBlocks } from "./worldmap.js";
 import { places } from "./story.js";
 import { buildYunxiSacredTree, SACRED_TREE } from "./yunxi-sacred-tree.js";
 
-test("归雁圣树是舆图可达的北岭静景，带了一块树干碰撞", () => {
+test("归雁圣树是舆图可达的靖王府旁静景，带了一块树干碰撞", () => {
   assert.deepEqual(places.sacredTree, [
     "归雁圣树",
     SACRED_TREE.viewingSpot.x,

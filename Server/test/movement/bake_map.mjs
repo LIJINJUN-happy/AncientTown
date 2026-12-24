@@ -59,6 +59,7 @@ const { createJourney } = await import(client("journey.js"));
 const { limits, crossings, extraBlocks, waters } = await import(
   client("worldmap.js")
 );
+const { SACRED_TREE } = await import(client("yunxi-sacred-tree.js"));
 
 const round = (n) => Number(n.toFixed(9));
 function sceneColliders() {
@@ -105,7 +106,7 @@ function sceneColliders() {
 
 const map = {
   id: "yunxi",
-  version: 7,
+  version: 8,
   source:
     "Client/land.js landscape + Client/garden.js grove + Client/roads.js colliders",
   bounds: limits,
@@ -180,6 +181,8 @@ const special = [
   [4.9, 5.1],
   [-30, 5.8],
   [-39, -30],
+  [SACRED_TREE.x, SACRED_TREE.z],
+  [SACRED_TREE.viewingSpot.x, SACRED_TREE.viewingSpot.z],
   [39, 31],
   [0, -34.2],
   [0, 35.95],

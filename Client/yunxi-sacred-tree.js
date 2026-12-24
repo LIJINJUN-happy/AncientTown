@@ -2,17 +2,16 @@ import * as T from "three";
 import { exploreGroups, explorePlaces, extraBlocks } from "./worldmap.js";
 import { places } from "./story.js";
 
-// 北岭旧碑旁的归雁圣树：一株大到压过屋脊的常青古树，树冠下密密挂着
+// 靖王府北侧草坡上的归雁圣树：一株大到压过屋脊的常青古树，树冠下密密挂着
 // 云溪人写的许愿牌。它是一处主世界静景，不占镇务等级、任务或存档字段。
 
 export const SACRED_TREE = Object.freeze({
-  // 往旧碑西北的草坪挪了几步：这里的屋顶净空 4.27，能容下约 6.7×12.3 的冠幅与树高，
-  // 体积约为原树的 3 倍（长宽高约 1.44 倍），同时不让任何树叶、牌子碰进邻近屋脊。
-  x: -1.5,
-  z: -22,
+  // 移到靖王府北侧空草坡，离王府正门约 9 米；与茶园分开，也给整株树冠留足屋顶净空。
+  x: -47.2,
+  z: -24,
   name: "归雁圣树",
   height: 12.3,
-  viewingSpot: { x: -2.4, z: -16.9 },
+  viewingSpot: { x: -44, z: -18.5 },
 });
 
 const WISHES = [
@@ -55,16 +54,16 @@ if (
 )
   extraBlocks.push(trunkBlock);
 
-// 也接进舆图的「查看风物」：玩家按 M 便能看到北岭的归雁圣树，点一下前往，
+// 也接进舆图的「查看风物」：玩家按 M 便能看到靖王府北侧的归雁圣树，点一下前往，
 // 在树前按 E 可读三页祈愿旧事。它不算入屋，也没有店务或任务状态。
 if (!explorePlaces.sacredTree) {
   explorePlaces.sacredTree = {
     name: SACRED_TREE.name,
-    area: "北岭",
+    area: "靖王府北侧",
     x: SACRED_TREE.viewingSpot.x,
     z: SACRED_TREE.viewingSpot.z,
     pages: [
-      "归雁圣树｜北岭旧碑西北边立着一株常青古树，树身要比附近的楼阁还高。枝上密密垂着红绳木牌：有祈家中平安的，有盼远行人早归的，也有写给自己的一点心愿。风穿过树冠，百十块木牌轻碰，像一树很小很小的铃。",
+      "归雁圣树｜靖王府北侧的草坡上立着一株常青古树，树身比府墙更高。枝上密密垂着红绳木牌：有祈家中平安的，有盼远行人早归的，也有写给自己的一点心愿。风穿过树冠，百十块木牌轻碰，像一树很小很小的铃。",
       "守树阿婆｜“这树比镇上的石碑还老。早年归雁桥没修好的那些年，出船的人家都来系一块牌。后来日子顺了，大家还是来——不全是求什么，是把盼头挂高一点，心里就踏实了。”",
       "诗落凝｜我踮脚看一块新挂的浅色牌子，上面歪歪写着“平安归来”。桥断了能修，水浅了能引；这满树的心愿，倒比封邑册上的字更真。",
     ],
@@ -75,7 +74,7 @@ if (!explorePlaces.sacredTree) {
     SACRED_TREE.viewingSpot.z,
   ];
   if (!exploreGroups.some((group) => group.ids.includes("sacredTree")))
-    exploreGroups.push({ area: "北岭归雁", ids: ["sacredTree"] });
+    exploreGroups.push({ area: "靖王府北侧", ids: ["sacredTree"] });
 }
 
 function rng(seed) {
