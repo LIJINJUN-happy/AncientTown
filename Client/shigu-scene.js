@@ -153,6 +153,18 @@ function attachCone(parent, x, y, z, r, h, color, o = {}) {
   return mesh;
 }
 
+// 两点之间的斜杆：骆驼的脖子、腿、尾巴与仙人掌的枝都靠它。
+function limb(parent, ax, ay, az, bx, by, bz, rTop, rBot, color, o = {}) {
+  const a = new T.Vector3(ax, ay, az), b = new T.Vector3(bx, by, bz), dir = b.clone().sub(a);
+  const mesh = new T.Mesh(new T.CylinderGeometry(rTop, rBot, dir.length(), o.radial || 7), mat(color, o.material));
+  mesh.position.copy(a).add(b).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.normalize());
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
 // 灯火：灯体是暖色自发光的小圆柱，光晕由 shiguScenery 统一在夜里点亮。
 const glowGeometry = new T.CylinderGeometry(0.115, 0.09, 0.26, 8);
 const flameMaterial = new T.MeshStandardMaterial({
@@ -1252,6 +1264,120 @@ function buildDuneRoad(scene, roam) {
   for (let i = 0; i < 3; i++) attachBox(scene, x - 2.0 + i * 0.62, 0.3 + i * 0.04, z + 2.9 - i * 0.16, 0.36, 0.46 + i * 0.09, 0.25, i === 1 ? "#b09f82" : "#c4b497");
 }
 
+// ── 沙丘边的小活气：北面空地上的三峰双峰驼与仙人掌 ─────────────────────────────
+function buildCamel(scene, x, z, ry, scale, palette) {
+  const g = new T.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = ry;
+  g.scale.setScalar(scale);
+  scene.add(g);
+  const body = palette.body, light = palette.light, dark = palette.dark;
+  const belly = attachSphere(g, 0.08, 1.15, 0, 0.9, 0.38, 0.5, light, { ws: 9, hs: 6 });
+  attachSphere(g, 0, 1.48, 0, 1.15, 0.63, 0.59, body, { ws: 10, hs: 7 });
+  // 双峰
+  attachSphere(g, -0.55, 2.1, 0, 0.45, 0.57, 0.43, body, { ws: 9, hs: 6 });
+  attachSphere(g, 0.48, 2.07, 0, 0.42, 0.54, 0.41, body, { ws: 9, hs: 6 });
+  // 长颈、脑袋与耳朵
+  limb(g, 0.96, 1.72, 0, 1.45, 2.27, 0, 0.24, 0.33, body, { radial: 8 });
+  limb(g, 1.45, 2.27, 0, 1.82, 2.57, 0, 0.18, 0.23, body, { radial: 7 });
+  attachSphere(g, 1.98, 2.6, 0, 0.4, 0.26, 0.24, body, { ws: 9, hs: 6 });
+  attachSphere(g, 2.28, 2.52, 0, 0.26, 0.17, 0.2, light, { ws: 8, hs: 5 });
+  attachSphere(g, 2.49, 2.52, 0, 0.09, 0.075, 0.095, "#70563e", { ws: 7, hs: 5 });
+  for (const sz of [-1, 1]) {
+    attachSphere(g, 2.0, 2.68, sz * 0.19, 0.035, 0.048, 0.025, "#2e2118", { ws: 6, hs: 4 });
+    attachCone(g, 1.84, 2.85, sz * 0.16, 0.07, 0.17, body, { radial: 5 });
+  }
+  // 四条长腿、膝盖与蹄子
+  for (const sx of [0.71, -0.68])
+    for (const sz of [-1, 1]) {
+      const botx = sx + (sx > 0 ? 0.03 : -0.12);
+      limb(g, sx, 1.24, sz * 0.39, botx, 0.12, sz * 0.39, 0.115, 0.078, dark, { radial: 6 });
+      attachSphere(g, sx - (sx > 0 ? 0.02 : 0.06), 0.74, sz * 0.39, 0.125, 0.14, 0.125, body, { ws: 7, hs: 5 });
+      attachBox(g, botx, 0.055, sz * 0.39, 0.28, 0.11, 0.21, "#4e3a2c");
+    }
+  // 尾巴与尾穗
+  limb(g, -1.12, 1.73, 0, -1.38, 1.05, 0, 0.045, 0.028, dark, { radial: 5 });
+  attachSphere(g, -1.39, 0.97, 0, 0.09, 0.14, 0.085, dark, { ws: 6, hs: 5 });
+  // 红褐鞍毯、金色毯边、两侧驮袋与穗子
+  attachBox(g, 0.02, 1.95, 0, 1.02, 0.055, 0.94, "#994936");
+  attachBox(g, 0.02, 2.015, 0, 1.04, 0.035, 0.44, "#d8b469");
+  for (const sz of [-1, 1]) {
+    attachBox(g, 0.03, 1.62, sz * 0.6, 0.9, 0.48, 0.055, "#8e3d31");
+    attachBox(g, 0.03, 1.39, sz * 0.603, 0.9, 0.08, 0.06, "#dbb26b");
+    attachSphere(g, -0.08, 1.58, sz * 0.72, 0.31, 0.35, 0.18, "#d2ad79", { ws: 7, hs: 6 });
+    attachBox(g, -0.08, 1.87, sz * 0.67, 0.07, 0.29, 0.05, "#6f4a32");
+    attachBox(g, -0.38, 1.3, sz * 0.62, 0.07, 0.22, 0.045, "#d7b05d");
+  }
+  attachSphere(g, 1.35, 1.95, 0, 0.075, 0.09, 0.075, GOLD, { ws: 8, hs: 6 });
+  attachCyl(g, 1.35, 2.05, 0, 0.016, 0.016, 0.26, "#6f4a32", { radial: 4 });
+  g.userData.style = "shigu-camel";
+  return g;
+}
+
+function buildCactus(scene, x, z, s, seed) {
+  const g = new T.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = seed * 1.37 + 0.4;
+  g.scale.setScalar(s);
+  scene.add(g);
+  const tones = ["#658156", "#738c5e", "#5e7a54", "#7c9062"];
+  const tone = tones[seed % tones.length], light = "#93a674";
+  const h = 2.25 + (seed % 3) * 0.22;
+  limb(g, 0.02, 0, 0, 0.1, h - 0.08, 0, 0.27, 0.36, tone, { radial: 8 });
+  attachSphere(g, 0.1, h - 0.08, 0, 0.28, 0.22, 0.28, tone, { ws: 8, hs: 6 });
+  // 左右两臂：一臂往上长，一臂短些或省掉
+  const reach = 0.52 + (seed % 2) * 0.13;
+  const ay = h * 0.42;
+  limb(g, 0.04, ay, 0, -reach, ay + 0.12, 0, 0.17, 0.19, tone, { radial: 7 });
+  limb(g, -reach, ay + 0.12, 0, -reach - 0.03, ay + 0.75, 0, 0.145, 0.165, tone, { radial: 7 });
+  attachSphere(g, -reach - 0.03, ay + 0.77, 0, 0.165, 0.14, 0.165, tone, { ws: 8, hs: 6 });
+  if (seed % 3 !== 0) {
+    const by = h * 0.59, rr = reach * 0.85;
+    limb(g, 0.08, by, 0, rr + 0.04, by + 0.08, 0, 0.15, 0.17, tone, { radial: 7 });
+    limb(g, rr + 0.04, by + 0.08, 0, rr + 0.02, by + 0.58, 0, 0.13, 0.15, tone, { radial: 7 });
+    attachSphere(g, rr + 0.02, by + 0.6, 0, 0.15, 0.125, 0.15, tone, { ws: 8, hs: 6 });
+  }
+  // 刺与花
+  for (let i = 0; i < 8; i++) {
+    const a = i * 1.7;
+    attachSphere(g, 0.08 + Math.cos(a) * (0.3 - i * 0.006), 0.38 + i * 0.23, Math.sin(a) * 0.29, 0.024, 0.04, 0.024, "#d9d0a8", { ws: 5, hs: 4 });
+  }
+  if (seed % 2 === 0) {
+    attachSphere(g, 0.1, h + 0.11, 0, 0.12, 0.085, 0.12, "#d97963", { ws: 7, hs: 5 });
+    for (let i = 0; i < 4; i++) attachSphere(g, 0.1 + Math.cos(i * 1.57) * 0.09, h + 0.12, Math.sin(i * 1.57) * 0.09, 0.08, 0.06, 0.08, i % 2 ? "#e6b963" : "#d97963", { ws: 6, hs: 4 });
+  }
+  // 脚下小石子
+  attachSphere(g, 0.35, 0.05, 0.1, 0.16, 0.09, 0.12, "#a99a82", { ws: 6, hs: 4 });
+  attachSphere(g, -0.28, 0.04, 0.22, 0.12, 0.07, 0.1, "#bfae93", { ws: 6, hs: 4 });
+  g.userData.style = "shigu-cactus";
+  return g;
+}
+
+const SHIGU_CACTUS_SITES = [
+  [-45, -30, 0.95, 1], [-39.4, -32.8, 1.12, 2], [-33.2, -30.4, 0.68, 3],
+  [-12.2, -32.4, 1.0, 0], [-4.6, -31.2, 0.82, 1], [6.2, -32.3, 1.06, 2],
+  [15.2, -31.0, 0.9, 0], [23.2, -32.0, 1.05, 3], [31.0, -32.0, 0.8, 1],
+  [-52.0, -27.0, 1.05, 2], [46.0, -28.0, 0.92, 0],
+];
+const SHIGU_CAMEL_SITES = [
+  [-25.8, -30.1, 0.16, 0.88, 0], [-21.8, -30.7, 0.18, 0.82, 1], [-17.8, -30.25, 0.21, 0.56, 2],
+];
+const SHIGU_CAMEL_PALETTES = [
+  { body: "#c39b65", light: "#dab985", dark: "#8f6c47" },
+  { body: "#b78d5c", light: "#d0ab7a", dark: "#805f3e" },
+  { body: "#d0ad79", light: "#e4c794", dark: "#9a7750" },
+];
+function buildDesertLife(scene, roam) {
+  for (const [x, z, s, seed] of SHIGU_CACTUS_SITES) {
+    buildCactus(scene, x, z, s, seed);
+    roam.circles.push({ x, z, r: 0.43 * s });
+  }
+  for (const [x, z, ry, s, i] of SHIGU_CAMEL_SITES) {
+    buildCamel(scene, x, z, ry, s, SHIGU_CAMEL_PALETTES[i]);
+    roam.circles.push({ x, z, r: 1.2 * s });
+  }
+}
+
 // ── 组合外景 ─────────────────────────────────────────────────────────────────
 export function shiguLandscape(scene) {
   const roam = {
@@ -1336,6 +1462,7 @@ export function shiguLandscape(scene) {
   buildPavilion(scene, 41, 16.0, roam);
   buildSaltWell(scene, roam);
   buildCrescentSpring(scene, roam);
+  buildDesertLife(scene, roam);
 
   // 风灯街的灯杆：盐井北面的碎石宽街两边
   for (const [x, z, h] of [

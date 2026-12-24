@@ -54,6 +54,8 @@ test("石鼓镇外景：沙丘围盆、盐井、盐仓、晒盐坡、石鼓台�
   assert.equal(count("shigu-town-gate"), 1);
   assert.equal(count("shigu-salt-well"), 1);
   assert.equal(count("shigu-crescent-spring"), 1);
+  assert.equal(count("shigu-camel"), 3);
+  assert.equal(count("shigu-cactus"), 11);
   assert.equal(count("shigu-harbor"), 0);
   assert.ok(count("shigu-dune") >= 70);
   // 月牙泉：一弯 animated lake + 遮出月牙的沙舌（townGround 同类旱土贴图）。
@@ -116,6 +118,8 @@ test("石鼓镇入镇漫步：出生点可走，盐仓 / 盐池 / 盐井 / 月�
   assert.equal(map.pass(-1.2, 21.3, 0), true); // 盐井风物点
   assert.equal(map.pass(-29, 27.2, 0), false); // 月牙泉水心
   assert.equal(map.pass(-30, 22.1, 0), true); // 月牙泉北岸的风物点
+  assert.equal(map.pass(-25.8, -30.1, 0), false); // 北面空地上的骆驼
+  assert.equal(map.pass(-45, -30, 0), false); // 北面沙丘脚下的仙人掌
   assert.ok(map.groundAt(41, 16.5) > 0.2); // 望沙亭台基
   assert.equal(map.pass(41, 16.5, 0), true);
 });
