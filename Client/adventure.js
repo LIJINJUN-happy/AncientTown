@@ -92,7 +92,7 @@ export function adventure(s, ui) {
     <button class="profile paper" data-action="bag" title="行囊 B">${avatar(6)}<span><b>诗落凝</b><small>${rank(p)} · 威望 ${p.fame}</small></span>${ui.icon("Backpack")}</button>
     <div class="quest paper">
       ${command("story", `<span><small>空头郡主　·　${task ? names[task.chapter] : "终"}</small><b>${task?.title ?? "归雁实封"}</b></span>${ui.icon("ChevronRight")}`, "summary")}
-      <div>${task ? task.goal + (task.id === "timber" ? " " + p.found.length + "/3" : "") : "卷一已完成 · " + growth(p)}</div>
+      <div>${task ? task.goal + (task.id === "timber" ? " " + p.found.length + "/4" : "") : "卷一已完成 · " + growth(p)}</div>
       ${task ? command("guide", ui.icon("Footprints") + '<span id="trail">前往目标</span>', "route") : command("story", "翻阅手记　·　旧札 " + p.notes.length + "/3", "route")}
     </div>
     <div class="mode paper">${command("toggle", ui.icon(playing ? "Map" : "Footprints") + (playing ? "全景" : "人物") + "<kbd>Tab</kbd>")}${command("atlas", ui.icon("Mountain") + "舆图")}</div>

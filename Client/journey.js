@@ -10,6 +10,7 @@ import { steps, places, letters, recipes } from "./story.js";
 import { explorePlaces } from "./worldmap.js";
 
 const index = Object.fromEntries(steps.map(({ id }, i) => [id, i]));
+const timberTotal = steps[index.timber].at.length;
 // 卷一《空头郡主》18 节的一次性云溪镇望来源。归雁灯会完成时合计 70。
 const yunxiReputation = {
   letter: 5,
@@ -97,7 +98,7 @@ export function restoreJourney(data) {
   ];
   p.notes = unique(data.notes, Object.keys(letters));
   p.found = unique(data.found, steps[index.timber].at);
-  if (p.found.length === 3 && p.quest === "timber") p.found = [];
+  if (p.found.length === timberTotal && p.quest === "timber") p.found = [];
   if (finished(p, "choose") && !["kitchen", "trade"].includes(p.route))
     p.route = "kitchen";
   restoreWardrobe(p);
@@ -240,8 +241,10 @@ export function complete(s, at, answer = [], choice) {
   if (step.choices && !step.choices.some(([key]) => key === choice)) return;
   if (step.id === "timber") {
     p.found.push(at);
-    if (p.found.length < 3)
-      return "拾得" + places[at][0] + " · " + p.found.length + " / 3";
+    if (p.found.length < timberTotal)
+      return (
+        "拾得" + places[at][0] + " · " + p.found.length + " / " + timberTotal
+      );
   }
   if (step.id === "choose") p.route = choice;
   p.quest = steps[index[step.id] + 1]?.id ?? "end";

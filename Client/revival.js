@@ -42,10 +42,10 @@ export function revival(scene, land, p) {
   // 同时把“钱庄 / 杂货”的整块木牌收小到能放进一层檐下。
   sign(scene, "杂货", 4.95, 0.975, 8.41, "#9b4228", 0.46, 1.0);
   sign(scene, "钱庄", -3.03, 0.97, -0.04, "#26625c", 0.46, 1.0);
-  const piles = ["beam", "pine", "oak"].map((id, k) => {
+  const piles = ["beam", "pine", "oak", "elm"].map((id, k) => {
     for (let i = 0; i < 3; i++)
       box(
-        ["#9e6038", "#c88a47", "#98643e"][k],
+        ["#9e6038", "#c88a47", "#98643e", "#b17b4e"][k],
         0,
         0.09 + 0.17 * i,
         0,

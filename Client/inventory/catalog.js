@@ -198,6 +198,7 @@ export const questArt = {
   旧船梁: "wood",
   松木料: "wood",
   橡木楔: "wood",
+  榆木榫: "wood",
   清淤锄: "hoe",
   顾棠的药笺: "scroll",
   紫苏与白芷: "leaf",

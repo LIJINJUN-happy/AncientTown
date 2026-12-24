@@ -34,7 +34,7 @@ import { newcomers, traveller, resident, pose } from "./villagers.js";
 const scene = new Scene();
 landscape(scene);
 const pathAnswers = {
-  join: [1, 2, 0],
+  join: [2, 3, 1, 0],
   herb: [2, 1],
   rubbing: [2, 3, 0, 1],
   canal: [...canals],
@@ -72,10 +72,10 @@ test("主线从渡口开始，远程、跳步、缺材料、重复拾取和解�
   complete(s, "gu");
   approach(p, "oak");
   complete(s, "oak");
-  assert.deepEqual(objective(p).at, ["beam", "pine"]);
+  assert.deepEqual(objective(p).at, ["beam", "pine", "elm"]);
   assert.equal(complete(s, "oak"), undefined);
   assert.equal(complete(s, "bridge", pathAnswers.join), undefined);
-  for (const id of ["beam", "pine"]) {
+  for (const id of ["beam", "pine", "elm"]) {
     approach(p, id);
     complete(s, id);
   }
@@ -88,6 +88,34 @@ test("主线从渡口开始，远程、跳步、缺材料、重复拾取和解�
   assert.ok(complete(s, "bridge", pathAnswers.join));
   assert.equal(rank(p), "云溪郡主");
   assert.ok(!inventory(p).some(([n]) => n === "旧船梁"));
+});
+test("四捆木料散在云溪四向，旧档已收三捆仍能继续找榆木榫", () => {
+  const timber = steps.find((step) => step.id === "timber");
+  assert.equal(timber.title, "四捆木料");
+  assert.deepEqual(timber.at, ["beam", "pine", "oak", "elm"]);
+  const points = timber.at.map((id) => places[id]);
+  assert.deepEqual(
+    points.map(([name]) => name),
+    ["旧船梁", "松木料", "橡木楔", "榆木榫"],
+  );
+  const xs = points.map(([, x]) => x);
+  const zs = points.map(([, , z]) => z);
+  assert.ok(Math.max(...xs) - Math.min(...xs) >= 55, "木料横贯云溪东西");
+  assert.ok(Math.max(...zs) - Math.min(...zs) >= 50, "木料纵贯云溪南北");
+  let nearest = Infinity;
+  for (let i = 0; i < points.length; i++)
+    for (let j = i + 1; j < points.length; j++)
+      nearest = Math.min(
+        nearest,
+        Math.hypot(points[i][1] - points[j][1], points[i][2] - points[j][2]),
+      );
+  assert.ok(nearest >= 14, "四捆木料不再挤在南岸一段");
+  const old = start();
+  old.hero.quest = "timber";
+  old.hero.found = ["beam", "pine", "oak"];
+  const restored = restore(JSON.parse(JSON.stringify(old)));
+  assert.deepEqual(restored.hero.found, ["beam", "pine", "oak"]);
+  assert.deepEqual(objective(restored.hero).at, ["elm"]);
 });
 test("引水必须从河口连通至出口，旋转四次复原，水流不可左右穿行换行", () => {
   assert.equal(solved("canal", canals), false);
