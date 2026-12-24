@@ -52,7 +52,7 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
   assert.equal(otherTowns[0].npcs.length, 11);
   assert.equal(otherTowns[1].spots.length, 20);
   assert.equal(otherTowns[1].npcs.length, 14);
-  assert.equal(otherTowns[2].spots.length, 13);
+  assert.equal(otherTowns[2].spots.length, 14);
   assert.equal(otherTowns[2].npcs.length, 12);
 
   const qinglan = new Scene();

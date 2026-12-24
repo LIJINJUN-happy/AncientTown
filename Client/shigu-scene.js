@@ -8,6 +8,7 @@ import { boat } from "./land.js";
 import { pine } from "./scenery.js";
 import {
   townRoad,
+  townWater,
   townGround,
   paintTownSurfaces,
 } from "./town-surfaces.js";
@@ -83,6 +84,9 @@ export const SHIGU_TREE_SITES = [
   [44.9, 14.4, 3.1, 1], [46.0, 20.8, 3.4, 0], [9.6, 11.2, 2.9, 2],
   [-40.0, -16.5, 2.7, 1], [-2.9, -16.1, 2.7, 0], [10.7, -17.3, 2.8, 2],
   [30.4, -16.2, 3.0, 1], [38.3, -28.4, 2.6, 0], [43.0, -24.0, 3.1, 1],
+  // 月牙泉边的沙柳、沙枣与矮松
+  [-37.6, 24.0, 4.2, 0], [-38.8, 28.8, 3.5, 2], [-20.0, 24.2, 3.9, 1],
+  [-18.8, 28.1, 3.6, 0], [-30.4, 31.0, 3.0, 2],
 ];
 
 // 四围的沙丘：暖赭、沙金到浅奶黄，低面数、带波状脊线。
@@ -977,6 +981,111 @@ function buildSaltWell(scene, roam) {
   return null;
 }
 
+// ── 月牙泉：盆地西南的一弯碧水、沙舌草亭、芦苇与月泉灯 ───────────────────────────
+function buildCrescentSpring(scene, roam) {
+  const sx = -29.0, sz = 27.2, rx = 8.8, rz = 3.6;
+  const rnd = (i) => {
+    const v = Math.sin(i * 12.9898 + 4.17) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  // 湖面：仍是镇上统一的动态 lake 水面材质，但只此一汪月牙，不再有河道。
+  townWater(scene, sx, sz, rx * 2, rz * 2, 0.012, true);
+  const springWater = scene.children[scene.children.length - 1];
+  springWater.name = "月牙泉水面";
+  springWater.userData.style = "shigu-crescent-spring";
+  // 把中间偏北的沙舌盖在湖面上：外椭圆减去沙舌，只留下南侧一弯水。
+  const ix = sx + 0.8, iz = sz - 1.1, irx = 7.0, irz = 2.75;
+  const ig = new T.CircleGeometry(1, 64);
+  ig.scale(irx, irz, 1);
+  const ip = ig.attributes.position, iuv = ig.attributes.uv;
+  for (let i = 0; i < ip.count; i++) iuv.setXY(i, (ix + ip.getX(i)) / 15, (iz - ip.getY(i)) / 15);
+  const isle = new T.Mesh(ig, new T.MeshStandardMaterial());
+  isle.rotation.x = -Math.PI / 2;
+  isle.position.set(ix, 0.032, iz);
+  isle.receiveShadow = true;
+  isle.userData.surface = "grass";
+  isle.name = "月牙泉沙舌";
+  scene.add(isle);
+  // 外沿的石子岸线
+  for (let i = 0; i < 76; i++) {
+    const a = (i / 76) * Math.PI * 2 + (rnd(i) - 0.5) * 0.045;
+    const rr = 1 + (rnd(i + 20) - 0.5) * 0.035;
+    const px = sx + Math.cos(a) * rx * rr, pz = sz + Math.sin(a) * rz * rr;
+    const s = 0.14 + rnd(i + 30) * 0.25;
+    attachSphere(scene, px, 0.04 + s * 0.22, pz, s, s * 0.55, s * (0.75 + rnd(i + 40) * 0.3), ["#c7b79d", "#ac9c83", "#998a75", "#b8a78c"][i % 4]);
+    if (i % 3 === 0) {
+      const s2 = 0.08 + rnd(i + 50) * 0.12;
+      attachSphere(scene, sx + Math.cos(a + 0.055) * rx * (rr + 0.035), 0.03 + s2 * 0.3, sz + Math.sin(a + 0.055) * rz * (rr + 0.035), s2, s2 * 0.6, s2, "#d1c2aa");
+    }
+  }
+  // 沙舌边的小石子
+  for (let i = 0; i < 30; i++) {
+    const a = (i / 30) * Math.PI * 2;
+    attachSphere(scene, ix + Math.cos(a) * irx * 0.985, 0.04, iz + Math.sin(a) * irz * 0.97, 0.12 + rnd(i) * 0.15, 0.055, 0.1 + rnd(i + 2) * 0.08, i % 2 ? "#b7a78c" : "#9d8e76");
+  }
+  // 月泉亭：沙舌上的六柱草亭与亭中石桌
+  const px = sx + 1.55, pz = sz - 0.7;
+  attachCyl(scene, px, 0.06, pz, 2.05, 2.3, 0.13, STONE_DARK, { radial: 16 });
+  attachCyl(scene, px, 0.14, pz, 1.95, 2.04, 0.06, STONE_LIGHT, { radial: 16 });
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 6 + (i * Math.PI) / 3;
+    const qx = px + Math.cos(a) * 1.5, qz = pz + Math.sin(a) * 1.5;
+    attachCyl(scene, qx, 0.29, qz, 0.21, 0.23, 0.14, STONE_DARK, { radial: 8 });
+    attachCyl(scene, qx, 1.26, qz, 0.08, 0.105, 1.85, RED, { radial: 8 });
+    attachCyl(scene, qx, 0.37, qz, 0.16, 0.16, 0.05, GOLD, { radial: 10 });
+    attachBox(scene, qx, 2.18, qz, 0.22, 0.11, 0.22, WOOD_DARK);
+    if (i === 0 || i === 2) addLantern(scene, qx, 1.86, qz, 0.55);
+  }
+  attachCyl(scene, px, 2.18, pz, 1.68, 1.68, 0.12, WOOD_DARK, { radial: 12 });
+  attachCone(scene, px, 2.98, pz, 2.03, 1.3, "#b9945b", { radial: 12 });
+  attachCyl(scene, px, 2.4, pz, 1.94, 2.18, 0.22, "#c8a567", { radial: 12, open: true });
+  attachCyl(scene, px, 2.34, pz, 1.97, 1.97, 0.08, "#8c6c40", { radial: 12 });
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    attachBox(scene, px + Math.cos(a) * 1.95, 2.27 - (i % 3) * 0.025, pz + Math.sin(a) * 1.95, 0.27, 0.2 + (i % 2) * 0.06, 0.065, STRAW[i % STRAW.length], { ry: Math.PI / 2 - a });
+  }
+  attachSphere(scene, px, 3.65, pz, 0.15, 0.2, 0.15, GOLD);
+  attachCone(scene, px, 3.86, pz, 0.09, 0.32, GOLD, { radial: 8 });
+  attachCyl(scene, px, 0.56, pz, 0.48, 0.42, 0.48, STONE, { radial: 12 });
+  attachCyl(scene, px, 0.83, pz, 0.55, 0.55, 0.06, STONE_LIGHT, { radial: 12 });
+  attachBox(scene, px, 0.87, pz, 0.34, 0.035, 0.24, "#d8c192");
+  for (const [dx, dz] of [[-1.02, 0.06], [1.02, 0.06], [0.04, -0.82]])
+    attachCyl(scene, px + dx, 0.48, pz + dz, 0.215, 0.25, 0.34, STONE_DARK, { radial: 10 });
+  nameBoard(scene, "月泉亭", px, 2.03, pz + 1.46, 1.22, 0.36);
+  // 月牙泉木牌
+  const bx = sx + 4.6, bz = sz - rz - 0.45;
+  nameBoard(scene, "月牙泉", bx, 1.62, bz, 2.25, 0.6);
+  for (const dx of [-1.05, 1.05]) attachBox(scene, bx + dx, 0.92, bz, 0.12, 1.8, 0.12, WOOD_DARK);
+  attachBox(scene, bx, 0.22, bz, 2.7, 0.14, 0.34, STONE_DARK);
+  // 水面上的睡莲与两朵粉莲
+  for (const [dx, dz, r, c] of [[-3.1, 2.4, 0.38, "#708a55"], [-1.4, 2.85, 0.3, "#7c9560"], [0.7, 2.5, 0.36, "#6b8452"], [2.5, 2.55, 0.28, "#819864"], [4.5, 2.05, 0.4, "#738c58"], [-5.0, 1.7, 0.3, "#7a9160"], [5.9, 1.15, 0.24, "#6c8552"]]) {
+    attachCyl(scene, sx + dx, 0.037, sz + dz, r, r, 0.022, c, { radial: 11 });
+    if (r > 0.33) {
+      attachCyl(scene, sx + dx + 0.08, 0.042, sz + dz - 0.04, r * 0.62, r * 0.62, 0.024, c, { radial: 11 });
+      attachSphere(scene, sx + dx - 0.05, 0.07, sz + dz + 0.04, 0.065, 0.055, 0.065, "#e2a1a1");
+    }
+  }
+  // 泉边芦苇丛
+  const reeds = [[-35.4, 29.3, 5], [-33.5, 30.4, 4], [-22.2, 29.9, 5], [-20.7, 27.2, 4], [-37.1, 26.0, 3], [-25.4, 24.9, 3], [-31.5, 30.5, 4]];
+  for (const [cx, cz, n] of reeds)
+    for (let i = 0; i < n; i++) {
+      const dx = (i - (n - 1) / 2) * 0.14 + (rnd(i + cx) - 0.5) * 0.07;
+      const dz = (rnd(i + cz) - 0.5) * 0.28;
+      const h = 0.62 + rnd(i + cx + cz) * 0.72;
+      attachCyl(scene, cx + dx, 0.035 + h / 2, cz + dz, 0.018, 0.03, h, i % 2 ? "#6f8150" : "#89935b", { radial: 4 });
+      attachCyl(scene, cx + dx, 0.04 + h + 0.1, cz + dz, 0.045, 0.035, 0.24, "#795937", { radial: 5 });
+    }
+  // 整湾泉水面与沙舌一起作为不可踩的景观；留出北岸与木牌前的看台。
+  for (let k = 0; k < 9; k++) {
+    const dx = -7.2 + k * 1.8;
+    const hh = rz * Math.sqrt(Math.max(0.08, 1 - (dx / rx) ** 2));
+    roam.circles.push({ x: sx + dx, z: sz, r: hh + 0.22 });
+  }
+  roam.rects.push({ x: bx, z: bz, hw: 1.16, hd: 0.1, angle: 0 });
+  scene.userData.shiguSpring = { x: sx, z: sz, rx, rz, island: { x: ix, z: iz, rx: irx, rz: irz } };
+  return null;
+}
+
 // ── 望沙亭：六角亭、亭柱上的名字、空着的一列 ──────────────────────────────────
 function buildPavilion(scene, x, z, roam) {
   const wood = mat("#73432f");
@@ -1226,6 +1335,7 @@ export function shiguLandscape(scene) {
   buildDuneRoad(scene, roam);
   buildPavilion(scene, 41, 16.0, roam);
   buildSaltWell(scene, roam);
+  buildCrescentSpring(scene, roam);
 
   // 风灯街的灯杆：盐井北面的碎石宽街两边
   for (const [x, z, h] of [
@@ -1277,7 +1387,7 @@ export function shiguLandscape(scene) {
   }
   // 一小片白色的盐碱霜 + 盐堆装饰
   const crustMat = new T.MeshStandardMaterial({ color: "#eee6d4", roughness: 0.95, transparent: true, opacity: 0.7 });
-  for (const [x, z, sx, sz] of [[-44.7, -1.3, 1.3, .55], [-30.2, 2.8, 1.6, .4], [25.5, -1.0, 1.1, .5], [13.5, 16.5, 1.0, .4], [-13.3, 21.5, 1.0, .4], [-32, 28, 4.0, 1.0], [18.5, 28.8, 3.2, .85], [33, 26.5, 2.0, .58]]) {
+  for (const [x, z, sx, sz] of [[-44.7, -1.3, 1.3, .55], [-30.2, 2.8, 1.6, .4], [25.5, -1.0, 1.1, .5], [13.5, 16.5, 1.0, .4], [-13.3, 21.5, 1.0, .4], [18.5, 28.8, 3.2, .85], [33, 26.5, 2.0, .58]]) {
     const patch = new T.Mesh(new T.CircleGeometry(1, 14), crustMat);
     patch.rotation.x = -Math.PI / 2;
     patch.position.set(x, 0.017, z);

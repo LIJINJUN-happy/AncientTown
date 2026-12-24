@@ -10,12 +10,12 @@ import { chooseTownWeather } from "./town-atmosphere.js";
 import { townBarkLines, TOWN_BARKS } from "./bark-lines.js";
 import { interiorsForTown } from "./town-interiors.js";
 
-test("石鼓镇并列为第四张独立镇页：十三处风物、十二位镇民、导览与入屋名册齐全", () => {
+test("石鼓镇并列为第四张独立镇页：十四处风物、十二位镇民、导览与入屋名册齐全", () => {
   assert.equal(otherTownById.shigu, shiguTown);
   assert.equal(otherTowns[2], shiguTown);
   assert.equal(shiguTown.file, "shigu.html");
   assert.equal(shiguTown.seal, "鼓");
-  assert.equal(shiguTown.spots.length, 13);
+  assert.equal(shiguTown.spots.length, 14);
   assert.equal(shiguTown.npcs.length, 12);
   assert.ok(shiguTown.intro.length > 60);
   assert.equal(shiguTown.highlights.length, 5);
@@ -53,8 +53,13 @@ test("石鼓镇外景：沙丘围盆、盐井、盐仓、晒盐坡、石鼓台�
   assert.equal(count("shigu-salt-pans"), 1);
   assert.equal(count("shigu-town-gate"), 1);
   assert.equal(count("shigu-salt-well"), 1);
+  assert.equal(count("shigu-crescent-spring"), 1);
   assert.equal(count("shigu-harbor"), 0);
   assert.ok(count("shigu-dune") >= 70);
+  // 月牙泉：一弯 animated lake + 遮出月牙的沙舌（townGround 同类旱土贴图）。
+  assert.ok(scene.userData.shiguSpring && scene.userData.shiguSpring.rx > 8);
+  assert.equal(scene.children.find((o) => o.name === "月牙泉水面").userData.surface, "lake");
+  assert.equal(scene.children.find((o) => o.name === "月牙泉沙舌").userData.surface, "grass");
   // 34 栋盐埠民居都是错缝红砖房 + 草棚顶，不是青岚那种石基灰瓦楼。
   const brickHouses = scene.children.filter(
     (o) => o.userData.style === "shigu-salt-house",
@@ -89,7 +94,7 @@ test("石鼓镇外景：沙丘围盆、盐井、盐仓、晒盐坡、石鼓台�
   assert.doesNotMatch(html, /<svg\b/);
 });
 
-test("石鼓镇入镇漫步：出生点可走，盐仓 / 盐池 / 盐井挡人，望沙亭台基可上，四围沙丘内是盆地", () => {
+test("石鼓镇入镇漫步：出生点可走，盐仓 / 盐池 / 盐井 / 月牙泉挡人，望沙亭台基可上，四围沙丘内是盆地", () => {
   const scene = new Scene();
   shiguLandscape(scene);
   const map = createTownRoam("shigu", scene);
@@ -106,9 +111,11 @@ test("石鼓镇入镇漫步：出生点可走，盐仓 / 盐池 / 盐井挡人�
   assert.equal(map.pass(-20, 0, 0), true); // 主街
   assert.equal(map.pass(-20, -7, 0), false); // 盐仓屋基
   assert.equal(map.pass(-52, -9, 0), false); // 晒盐坡盐池
-  assert.equal(map.pass(-30, 28, 0), true); // 河道已撤，原河心是盆地里的盐霜旱地
+  assert.equal(map.pass(-10, 28, 0), true); // 河道已撤，原河心的东段是盆地里的盐霜旱地
   assert.equal(map.pass(1.2, 25.0, 0), false); // 石鼓盐井的井台
   assert.equal(map.pass(-1.2, 21.3, 0), true); // 盐井风物点
+  assert.equal(map.pass(-29, 27.2, 0), false); // 月牙泉水心
+  assert.equal(map.pass(-30, 22.1, 0), true); // 月牙泉北岸的风物点
   assert.ok(map.groundAt(41, 16.5) > 0.2); // 望沙亭台基
   assert.equal(map.pass(41, 16.5, 0), true);
 });

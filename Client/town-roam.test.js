@@ -52,7 +52,7 @@ test("入镇漫步地图：两镇出生点可行走，屋基/水面/山石挡住
   assert.equal(s.pass(-20, 0, 0), true); // 主街
   assert.equal(s.pass(-20, -7, 0), false); // 盐仓屋基
   assert.equal(s.pass(-52, -9, 0), false); // 晒盐坡盐池
-  assert.equal(s.pass(-30, 28, 0), true); // 原河心已是旱地
+  assert.equal(s.pass(-10, 28, 0), true); // 原河心已是旱地（西段现在是月牙泉）
   assert.equal(s.pass(1.2, 25.0, 0), false); // 石鼓盐井井台
   assert.ok(s.groundAt(41, 16.5) > 0.2); // 望沙亭台基
 });
