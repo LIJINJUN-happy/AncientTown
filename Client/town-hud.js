@@ -52,7 +52,7 @@ export function townHud(town, slot) {
     { qinglan: "Mountain", linjiang: "Sailboat", shigu: "Drum" }[town.id] ||
     "Map";
   const townPlace =
-    { qinglan: "苍梧山下", linjiang: "落星湖畔", shigu: "逆水河畔" }[
+  { qinglan: "苍梧山下", linjiang: "落星湖畔", shigu: "沙丘盐盆" }[
       town.id
     ] || town.subtitle;
   const sections = {

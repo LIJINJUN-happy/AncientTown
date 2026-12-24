@@ -47,7 +47,8 @@ host.append(renderer.domElement);
 
 const scene = new T.Scene();
 const paint = inkPass(renderer);
-applyRoofTiles();
+// 石鼓镇是草棚顶：不铺青岚 / 临江的瓦面贴图，让红砖房与草檐的固有色出来。
+if (townId !== "shigu") applyRoofTiles();
 let life = null;
 if (townId === "qinglan") {
   qinglanLandscape(scene);
@@ -166,8 +167,8 @@ const looks = {
   shigu: {
     day: {
       bg: 0xe8d5ae,
-      near: 58,
-      far: 122,
+      near: 76,
+      far: 230,
       sunColor: 0xffdfa6,
       sunIntensity: 2.12,
       sky: 0xfff2d6,
@@ -207,7 +208,8 @@ const looks = {
   },
 };
 const cameraSpec = town.camera;
-const camera = new T.OrthographicCamera(-15, 15, 10, -10, 0.1, 160);
+  // far 放到 420：为石鼓盐盆缩到最远时的环镇沙丘留出余量。
+  const camera = new T.OrthographicCamera(-15, 15, 10, -10, 0.1, 420);
 const homeTarget = new T.Vector3(...cameraSpec.target);
 const offset = new T.Vector3(...cameraSpec.offset).setLength(47);
 const homePosition = homeTarget.clone().add(offset);

@@ -193,10 +193,143 @@ function waterMaterial(round, time, night) {
   return mat;
 }
 
-export function paintTownSurfaces(scene, mountain) {
+// 石鼓镇：旱土与石头粒。地面是带砂砾、旧车辙和干草的黄土；路是碎石 / 卵石粒铺成的。
+function shiguEarth() {
+  return painted(1024, 1024, (c) => {
+    const rr = (i, j = 0) => {
+      const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    c.fillStyle = "#a38d6f";
+    c.fillRect(0, 0, 1024, 1024);
+    const washes = ["#8e795e66", "#b29b7a66", "#7f6e583d", "#c0ab8e4d", "#7668563d", "#b09a7f4d"];
+    for (let i = 0; i < 95; i++) {
+      const x = rr(i, 1) * 1024, y = rr(i, 2) * 1024, s = 40 + rr(i, 3) * 180;
+      for (const ox of [-1024, 0, 1024])
+        for (const oy of [-1024, 0, 1024]) {
+          if (x + ox + s < 0 || x + ox - s > 1024 || y + oy + s < 0 || y + oy - s > 1024) continue;
+          const g = c.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, s);
+          g.addColorStop(0, washes[i % washes.length]);
+          g.addColorStop(1, "#00000000");
+          c.fillStyle = g;
+          c.fillRect(x + ox - s, y + oy - s, s * 2, s * 2);
+        }
+    }
+    // 砂粒与尘土
+    for (let i = 0; i < 17000; i++) {
+      const x = rr(i, 11) * 1024, y = rr(i, 12) * 1024;
+      c.fillStyle = i % 3 ? "#5e544633" : "#e5d3b333";
+      c.fillRect(x, y, 0.7 + rr(i, 13) * 1.7, 0.6 + rr(i, 14) * 1.4);
+    }
+    // 散落的小石子与碎砾石
+    const stones = ["#c2b39a", "#a99a82", "#8e8270", "#d2c3aa", "#786d5e", "#b6a489", "#988d7a", "#6f6657"];
+    for (let i = 0; i < 1250; i++) {
+      const x = rr(i, 21) * 1024, y = rr(i, 22) * 1024;
+      const rx = 1.1 + rr(i, 23) * 4.2, ry = rx * (0.55 + rr(i, 24) * 0.5);
+      const rot = rr(i, 25) * Math.PI;
+      for (const ox of x < 16 || x > 1008 ? [-1024, 0, 1024] : [0])
+        for (const oy of y < 16 || y > 1008 ? [-1024, 0, 1024] : [0]) {
+          c.fillStyle = "#453b2e44";
+          c.beginPath(); c.ellipse(x + ox + 1, y + oy + 1.5, rx, ry, rot, 0, 7); c.fill();
+          c.fillStyle = stones[Math.abs(i * 7 + Math.round(x)) % stones.length];
+          c.beginPath(); c.ellipse(x + ox, y + oy, rx, ry, rot, 0, 7); c.fill();
+          if (rx > 2.6) {
+            c.fillStyle = "#f1e3c855";
+            c.beginPath(); c.ellipse(x + ox - rx * 0.25, y + oy - ry * 0.25, rx * 0.4, ry * 0.35, rot, 0, 7); c.fill();
+          }
+        }
+    }
+    // 干裂细纹
+    c.lineWidth = 1.1;
+    for (let k = 0; k < 28; k++) {
+      let x = rr(k, 31) * 1024, y = rr(k, 32) * 1024;
+      c.strokeStyle = "#594b3a55";
+      c.beginPath(); c.moveTo(x, y);
+      for (let j = 0; j < 4; j++) { x += (rr(k, 40 + j) - 0.5) * 46; y += (rr(k, 50 + j) - 0.3) * 24; c.lineTo(x, y); }
+      c.stroke();
+    }
+    // 稀疏的干草与枯草根
+    for (let i = 0; i < 115; i++) {
+      const x = rr(i, 61) * 1024, y = rr(i, 62) * 1024;
+      c.strokeStyle = i % 3 ? "#7d744455" : "#95834d55";
+      c.lineWidth = 1;
+      for (let j = -2; j <= 2; j++) {
+        c.beginPath(); c.moveTo(x, y);
+        c.lineTo(x + j * 2.1, y - (4 + rr(i, 70 + j) * 5));
+        c.stroke();
+      }
+    }
+  });
+}
+
+function shiguGravelPath() {
+  return painted(1024, 256, (c) => {
+    const rr = (i, j = 0) => {
+      const v = Math.sin(i * 17.331 + j * 59.873) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    c.fillStyle = "#756a59";
+    c.fillRect(0, 0, 1024, 256);
+    // 细砂底
+    for (let i = 0; i < 9000; i++) {
+      c.fillStyle = i % 3 ? "#4f463833" : "#e1d1b033";
+      c.fillRect(rr(i, 1) * 1024, rr(i, 2) * 256, 1 + rr(i, 3) * 2.2, 1 + rr(i, 4) * 1.6);
+    }
+    // 泥土斑块，让石子路有干有湿、有深有浅
+    for (let i = 0; i < 26; i++) {
+      const x = rr(i, 8) * 1024, y = rr(i, 9) * 256, s = 20 + rr(i, 10) * 65;
+      for (const ox of [-1024, 0, 1024]) {
+        const g = c.createRadialGradient(x + ox, y, 0, x + ox, y, s);
+        g.addColorStop(0, i % 2 ? "#6c5b4544" : "#85735a55");
+        g.addColorStop(1, "#00000000");
+        c.fillStyle = g;
+        c.fillRect(x + ox - s, y - s, s * 2, s * 2);
+      }
+    }
+    const palette = ["#b8aa92", "#938875", "#c7b99e", "#8b8070", "#d0c2a7", "#a59983", "#7e7364", "#b0a187", "#cebda1"];
+    // 石头粒：小碎石 + 稍大的卵石，交错挤铺
+    for (let i = 0; i < 760; i++) {
+      const x = rr(i, 21) * 1024, y = rr(i, 22) * 256;
+      const rx = 3 + rr(i, 23) * 6.6, ry = rx * (0.58 + rr(i, 24) * 0.46);
+      const rot = rr(i, 25) * Math.PI;
+      const color = palette[Math.abs(i * 5 + Math.round(x)) % palette.length];
+      for (const ox of x < 22 ? [-1024, 0, 1024] : x > 1002 ? [-1024, 0, 1024] : [0])
+        for (const oy of y < 18 || y > 238 ? [-256, 0, 256] : [0]) {
+          c.fillStyle = "#302a2155";
+          c.beginPath(); c.ellipse(x + ox + 1.8, y + oy + 2.4, rx + 0.6, ry + 0.6, rot, 0, 7); c.fill();
+          c.fillStyle = color;
+          c.beginPath(); c.ellipse(x + ox, y + oy, rx, ry, rot, 0, 7); c.fill();
+          c.fillStyle = "#f5e8cc66";
+          c.beginPath(); c.ellipse(x + ox - rx * 0.25, y + oy - ry * 0.28, rx * 0.38, ry * 0.3, rot, 0, 7); c.fill();
+          if (i % 7 === 0) {
+            c.strokeStyle = "#3e342a55"; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(x + ox - rx * 0.7, y + oy + 0.5); c.lineTo(x + ox + rx * 0.45, y + oy - ry * 0.15); c.stroke();
+          }
+        }
+    }
+    // 夹在石子间的细碎砾石和砂
+    for (let i = 0; i < 2600; i++) {
+      const x = rr(i, 51) * 1024, y = rr(i, 52) * 256;
+      const s = 0.8 + rr(i, 53) * 2.2;
+      c.fillStyle = palette[(i * 3) % palette.length] + "aa";
+      c.beginPath(); c.ellipse(x, y, s, s * 0.7, 0, 0, 7); c.fill();
+    }
+    // 偶尔露出的深色泥土和柴草屑
+    for (let i = 0; i < 48; i++) {
+      const x = rr(i, 61) * 1024, y = rr(i, 62) * 256;
+      c.strokeStyle = "#4e4133aa"; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + 4 + rr(i, 63) * 9, y + (rr(i, 64) - 0.5) * 4); c.stroke();
+    }
+  });
+}
+
+export function paintTownSurfaces(scene, mountain, shigu = false) {
   const time = { value: 0 },
     night = { value: 0 };
-  const maps = { grass: grass(mountain), pave: flagstones(mountain) };
+  const maps = {
+    grass: shigu ? shiguEarth() : grass(mountain),
+    pave: shigu ? shiguGravelPath() : flagstones(mountain),
+  };
   const materials = {
     canal: waterMaterial(false, time, night),
     lake: waterMaterial(true, time, night),

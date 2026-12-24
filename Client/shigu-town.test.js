@@ -38,7 +38,7 @@ test("石鼓镇并列为第四张独立镇页：十三处风物、十二位镇�
     assert.ok(shiguTown.spots.some((s) => s.id === room.spotId), room.id);
 });
 
-test("石鼓镇外景：盐埠屋排、盐仓、晒盐坡、石鼓台、石鼓楼、茶摊与栈桥都落进场景", () => {
+test("石鼓镇外景：沙丘围盆、盐井、盐仓、晒盐坡、石鼓台、石鼓楼与茶摊都落进场景", () => {
   const scene = new Scene();
   shiguLandscape(scene);
   const styles = scene.children.map((o) => o.userData.style).filter(Boolean);
@@ -52,17 +52,27 @@ test("石鼓镇外景：盐埠屋排、盐仓、晒盐坡、石鼓台、石鼓�
   assert.equal(count("shigu-council-shed"), 1);
   assert.equal(count("shigu-salt-pans"), 1);
   assert.equal(count("shigu-town-gate"), 1);
-  assert.equal(count("shigu-harbor"), 1);
-  // 34 栋盐埠民居都是错缝石砖房，不是夯土 / 粉墙。
+  assert.equal(count("shigu-salt-well"), 1);
+  assert.equal(count("shigu-harbor"), 0);
+  assert.ok(count("shigu-dune") >= 70);
+  // 34 栋盐埠民居都是错缝红砖房 + 草棚顶，不是青岚那种石基灰瓦楼。
   const brickHouses = scene.children.filter(
     (o) => o.userData.style === "shigu-salt-house",
   );
-  assert.ok(brickHouses.every((o) => o.userData.masonry === "stone-brick"));
+  assert.ok(brickHouses.every((o) => o.userData.masonry === "red-brick"));
+  assert.ok(brickHouses.every((o) => o.userData.roofStyle === "thatch"));
   assert.ok(
     scene.children.some((o) => o.userData.style === "shigu-salt-warehouse"),
-    "盐仓也改用石砖砌墙",
+    "盐仓也改用红砖砌墙、草棚顶",
   );
-  assert.equal(scene.userData.shiguBoats.length, 6);
+  const warehouse = scene.children.find(
+    (o) => o.userData.style === "shigu-salt-warehouse",
+  );
+  assert.equal(warehouse.userData.roofStyle, "thatch");
+  assert.equal(scene.children.find((o) => o.userData.style === "shigu-old-store").userData.masonry, "red-brick");
+  // 河道、栈桥与泊船都撤掉了；石鼓是四围沙丘的一只盐盆。
+  assert.equal(scene.userData.shiguBoats, undefined);
+  assert.equal(scene.userData.shiguRoam.river, undefined);
   assert.ok(scene.userData.shiguGlows.length > 80);
   assert.ok(scene.getObjectByName("石鼓面"));
   // 所有几何都是有限数（node 下无贴图也能正常合批）。
@@ -79,7 +89,7 @@ test("石鼓镇外景：盐埠屋排、盐仓、晒盐坡、石鼓台、石鼓�
   assert.doesNotMatch(html, /<svg\b/);
 });
 
-test("石鼓镇入镇漫步：出生点可走，盐仓 / 盐池 / 河心挡人，栈桥与归帆亭台基可上", () => {
+test("石鼓镇入镇漫步：出生点可走，盐仓 / 盐池 / 盐井挡人，望沙亭台基可上，四围沙丘内是盆地", () => {
   const scene = new Scene();
   shiguLandscape(scene);
   const map = createTownRoam("shigu", scene);
@@ -96,10 +106,10 @@ test("石鼓镇入镇漫步：出生点可走，盐仓 / 盐池 / 河心挡人�
   assert.equal(map.pass(-20, 0, 0), true); // 主街
   assert.equal(map.pass(-20, -7, 0), false); // 盐仓屋基
   assert.equal(map.pass(-52, -9, 0), false); // 晒盐坡盐池
-  assert.equal(map.pass(-30, 28, 0), false); // 河心
-  assert.equal(map.pass(2, 25.5, 0), true); // 石鼓渡栈桥
-  assert.ok(map.groundAt(2, 25.5) > 0.07);
-  assert.ok(map.groundAt(41, 16.5) > 0.2); // 归帆亭台基
+  assert.equal(map.pass(-30, 28, 0), true); // 河道已撤，原河心是盆地里的盐霜旱地
+  assert.equal(map.pass(1.2, 25.0, 0), false); // 石鼓盐井的井台
+  assert.equal(map.pass(-1.2, 21.3, 0), true); // 盐井风物点
+  assert.ok(map.groundAt(41, 16.5) > 0.2); // 望沙亭台基
   assert.equal(map.pass(41, 16.5, 0), true);
 });
 

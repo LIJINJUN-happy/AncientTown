@@ -1,20 +1,25 @@
-// 石鼓镇的独立外景：逆水盐埠。
-// 造型只画盐埠自己的东西：晒盐坡的白格子、抬高的盐仓与木廊、层层飞檐的石鼓楼、
-// 红漆大鼓与鼓钉潮痕、石鼓渡的栈桥盐帆、半盏茶摊和归帆亭。
+// 石鼓镇的独立外景：沙丘环抱的旱盐盆地。
+// 造型只画盐盆自己的东西：四围沙丘、红砖草棚、石头粒路、晒盐坡的白格子、
+// 抬高的盐仓、层层草檐的石鼓楼、红漆大鼓与鼓钉盐霜、石鼓盐井、半盏茶摊和望沙亭。
 // 所有位置在 x（东正）/ z（南正）里；供 town-page / createShiguRoam 共用。
 import * as T from "three";
 import { box, cone, rock, flush, roofAt } from "./models.js";
 import { boat } from "./land.js";
-import { peak, pine } from "./scenery.js";
+import { pine } from "./scenery.js";
 import {
   townRoad,
-  townWater,
   townGround,
   paintTownSurfaces,
 } from "./town-surfaces.js";
 
-const ROOF = { ink: "#59483b", edge: "#b09a79", drip: "#3d3228" };
-const THATCH = { ink: "#9b845d", edge: "#c1ac80", drip: "#705f45" };
+// 草棚顶：晒干稻草的黄褐色，不用青岚 / 临江的灰瓦。preserve 让 ink 色直接留在草顶上
+// （石鼓镇不调用 applyRoofTiles，没有瓦面贴图罩色）。
+const ROOF = { ink: "#b78f51", edge: "#d9bc78", drip: "#7b5e35", preserve: true, straw: true };
+const THATCH = { ink: "#a98048", edge: "#ceaa66", drip: "#73542e", preserve: true, straw: true };
+const THATCH_LIGHT = { ink: "#c19d60", edge: "#e0c98a", drip: "#876a3f", preserve: true, straw: true };
+const THATCH_DARK = { ink: "#9c7844", edge: "#c3a05f", drip: "#6a4d2c", preserve: true, straw: true };
+const THATCH_SET = [ROOF, THATCH, THATCH_LIGHT, THATCH_DARK];
+const STRAW = ["#d9bc7a", "#c4a262", "#aa864b", "#9a7844", "#e1c88a"];
 const WOOD = "#705038";
 const WOOD_DARK = "#4b3325";
 const WOOD_LIGHT = "#9c7650";
@@ -29,16 +34,40 @@ const GOLD = "#d8a653";
 const RED = "#903e2f";
 const CREAM = "#f1e6cd";
 
-export const SHIGU_RIVER = { x0: -76, x1: 76, z0: 23.7, z1: 33.1 };
-export const SHIGU_BOUNDS = { x0: -56.5, x1: 49, z0: -35.5, z1: 32.3 };
-export const SHIGU_DECKS = [
-  { x0: -0.4, x1: 4.4, z0: 22.35, z1: 27.5, y: 0.085 },
-  { x0: -3.5, x1: 7.5, z0: 27.05, z1: 28.5, y: 0.085 },
-  { x0: -12.1, x1: -9.9, z0: 22.35, z1: 26.5, y: 0.085 },
-];
+function thatchFringe(cx, cz, rw, rd, y, seed, o = {}) {
+  // 顺着草棚四边垂下一圈长短不齐的稻草束；跟着 roofAt 的翘角略微抬起两端。
+  const h = o.h ?? 0.2;
+  const step = o.step ?? 0.31;
+  const hash01 = (v) => Math.abs(Math.sin(v * 12.9898) * 43758.5453) % 1;
+  for (const sz of [-1, 1]) {
+    const n = Math.max(3, Math.round(rw / step));
+    for (let i = 0; i < n; i++) {
+      const fx = ((i + 0.5) / n) * 2 - 1;
+      const lift = 0.36 * Math.pow(Math.abs(fx), 5);
+      const len = h * (0.68 + 0.58 * hash01(seed + i * 1.7 + sz * 0.31));
+      const tone = STRAW[Math.floor(hash01(seed * 1.37 + i * 2.71) * STRAW.length)];
+      box(tone, cx + fx * rw * 0.5, y + lift - len * 0.5 + 0.012, cz + sz * (rd * 0.5 + 0.022), (rw / n) * 0.96, len, 0.065);
+      if (i % 3 === (sz + 1) % 3)
+        box(STRAW[(Math.floor(hash01(seed + i) * 5) + 2) % STRAW.length], cx + fx * rw * 0.5 + 0.04, y + lift - len * 0.72, cz + sz * (rd * 0.5 + 0.06), (rw / n) * 0.54, len * 0.72, 0.05);
+    }
+  }
+  for (const sx of [-1, 1]) {
+    const n = Math.max(3, Math.round(rd / step));
+    for (let i = 0; i < n; i++) {
+      const fz = ((i + 0.5) / n) * 2 - 1;
+      const lift = 0.36 * Math.pow(Math.abs(fz), 5);
+      const len = h * (0.68 + 0.58 * hash01(seed + i * 2.1 + sx * 0.43));
+      const tone = STRAW[Math.floor(hash01(seed * 1.61 + i * 2.37) * STRAW.length)];
+      box(tone, cx + sx * (rw * 0.5 + 0.022), y + lift - len * 0.5 + 0.012, cz + fz * rd * 0.5, 0.065, len, (rd / n) * 0.96);
+    }
+  }
+}
+
+// 沙丘围起的盐盆地；南面不再有河，步行边界收在沙丘内沿。
+export const SHIGU_BOUNDS = { x0: -56.5, x1: 49, z0: -35.5, z1: 31.2 };
 
 export const SHIGU_TREE_SITES = [
-  // 河岸与镇外：干盐地的金褐树色。
+  // 盆地内与沙丘脚：干盐地的金褐树色。
   [-29, 22.4, 3.5, 0], [-34, 21.6, 4.0, 2], [-40.5, 21.9, 3.3, 0],
   [-46.5, 21.5, 3.8, 1], [-52.5, 20.2, 3.2, 0], [-58, 18.4, 3.0, 0],
   [-58.3, -4.2, 3.3, 1], [-58.7, -17.5, 3.9, 0], [-53.5, -18.0, 3.4, 2],
@@ -56,25 +85,15 @@ export const SHIGU_TREE_SITES = [
   [30.4, -16.2, 3.0, 1], [38.3, -28.4, 2.6, 0], [43.0, -24.0, 3.1, 1],
 ];
 
-const SHIGU_PEAKS = [
-  // 北面远山退到盐道之外，让镇子与山之间留出一线盐霜色的天。
-  [-51, -45, 7, 12], [-37, -49, 8, 15], [-22, -48, 6.5, 12], [-7, -50, 9, 17],
-  [9, -49, 7.5, 14], [24, -51, 8, 16], [38, -46, 7, 13], [50, -44, 7, 14],
-  // 东西两面只留低矮的远峰。
-  [62, -27, 6.5, 12], [63, -12, 7, 14], [62, 3, 6.5, 12], [61, 18, 6, 11],
-  [-69, -23, 6.5, 12], [-69, -7, 7, 14], [-68, 9, 6.5, 12], [-67, 21, 5.5, 10],
-  // 南岸的山退到河面之外，不再挡住石鼓渡的栈桥与盐帆。
-  [-41, 51, 7, 12], [-23, 53, 8, 14], [-4, 52, 7, 12], [14, 53, 8, 14],
-  [32, 51, 7, 12], [49, 50, 7, 13],
+// 四围的沙丘：暖赭、沙金到浅奶黄，低面数、带波状脊线。
+const DUNE_TONES = [
+  { low: "#8f6c4a", mid: "#bd9862", high: "#ecd29b" },
+  { low: "#987350", mid: "#c8a068", high: "#f1d8a1" },
+  { low: "#896747", mid: "#b08c5a", high: "#e2c48b" },
+  { low: "#967651", mid: "#c19d66", high: "#edd09a" },
 ];
-const SHIGU_PEAK_PALETTE = {
-  base: "#8a6c52",
-  mid: "#a28260",
-  high: "#b89a76",
-  cap: "#ebdcb7",
-};
 
-// ── 小型几何工具：街道陈设、鼓与船 ─────────────────────────────────────────────
+// ── 小型几何工具：街道陈设、鼓与盐井 ─────────────────────────────────────────────
 const UNIT_BOX = new T.BoxGeometry(1, 1, 1);
 const materialCache = new Map();
 function mat(color, extra = {}) {
@@ -233,11 +252,11 @@ function banner(scene, x, y, z, w, h, color, ry = 0) {
   return mesh;
 }
 
-// ── 石砖民居：错缝石砖墙、石窗楣、木腰檐、褐灰瓦顶 ─────────────────────────────
-// 石鼓镇的屋子用石砖砌成：灰缝墙芯外贴一层大小不一的暖灰石块，四向错缝。
-const BRICK_TONES = ["#d3c5aa", "#c4b497", "#b5a486", "#cdbda1", "#a9997b", "#c9b9a0"];
-const MORTAR = "#655c4e";
-function stoneFaceBlocks(w, d, y0, h, seed, o = {}) {
+// ── 红砖民居：错缝红砖墙、石窗楣、木腰檐、草棚顶 ─────────────────────────────
+// 石鼓镇的屋子用红砖砌成：浅泥灰缝外墙贴一层大小不一的红砖，四向错缝。
+const BRICK_TONES = ["#b65f45", "#c47558", "#a3533b", "#cb8363", "#aa553d", "#bd674b"];
+const MORTAR = "#d4bfa0";
+function brickCourses(w, d, y0, h, seed, o = {}) {
   const rowH = o.rowH || 0.3;
   const rows = Math.max(1, Math.round(h / rowH));
   const rh = h / rows;
@@ -291,6 +310,11 @@ function saltHouse(
   opts = {},
 ) {
   const seed = Math.abs(x * 0.731 + z * 0.337 + 1.7);
+  const thatchPalette =
+    opts.roof || THATCH_SET[Math.abs(Math.floor(seed * 37.1)) % THATCH_SET.length];
+  const rise = opts.rise ?? 0.8;
+  const eaveW = opts.eaveW ?? opts.eave ?? 1.28;
+  const eaveD = opts.eaveD ?? opts.eave ?? 1.38;
   box(STONE_DARK, 0, 0.11, 0, w + 0.46, 0.24, d + 0.46);
   box(STONE_LIGHT, 0, 0.3, 0, w + 0.18, 0.14, d + 0.18);
   box(WOOD_DARK, 0, 0.405, 0, w + 0.06, 0.05, d + 0.06);
@@ -298,7 +322,7 @@ function saltHouse(
   for (let f = 0; f < floors; f++) {
     const fh = f === 0 ? 1.42 : 1.26;
     box(MORTAR, 0, y + fh / 2, 0, w, fh, d);
-    stoneFaceBlocks(w, d, y, fh, seed + f * 1.37);
+    brickCourses(w, d, y, fh, seed + f * 1.37);
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
         box(WOOD_DARK, sx * (w / 2 - 0.02), y + fh / 2, sz * (d / 2 - 0.02), 0.2, fh, 0.2);
@@ -334,21 +358,25 @@ function saltHouse(
       box(WOOD, 0, y + 0.2, d / 2 + 0.455, w * 0.88, 0.045, 0.05);
     }
     if (f < floors - 1) {
-      roofAt(0, 0, y + fh - 0.02, w + 0.9, d + 0.95, 0.31, opts.roof || ROOF);
+      roofAt(0, 0, y + fh - 0.02, w + 1.0, d + 1.04, 0.3, thatchPalette);
+      thatchFringe(0, 0, w + 1.0, d + 1.04, y + fh - 0.02, seed * 17 + f * 0.9, { h: 0.14, step: 0.36 });
     }
     y += fh;
   }
-  const roofBase = y - (opts.rise || 0) * 0.08;
-  roofAt(0, 0, roofBase, w + (opts.eave || 1.04), d + (opts.eave || 1.12), opts.rise || 0.95, opts.roof || ROOF);
-  if (opts.gable !== false) {
-    roofAt(0, 0, roofBase - 0.02, w * 0.56, d * 0.65, (opts.rise || 0.95) + 0.38, opts.roof || ROOF);
-  }
-  box(GOLD, 0, roofBase + (opts.rise || 0.95) + 0.14, 0, 0.15, 0.16, 0.66);
+  const roofBase = y - rise * 0.08;
+  const rw = w + eaveW,
+    rd = d + eaveD;
+  roofAt(0, 0, roofBase, rw, rd, rise, thatchPalette);
+  thatchFringe(0, 0, rw, rd, roofBase, Math.round(seed * 89 + 11), { h: 0.22, step: 0.31 });
+  // 草棚顶上压脊的草绳结
+  box("#85673e", 0, roofBase + rise + 0.13, 0, 0.34, 0.085, 0.15);
+  box("#9f7d4b", 0, roofBase + rise + 0.19, 0, 0.21, 0.055, 0.24);
   const mesh = flush(scene, x, 0, z);
   mesh.rotation.y = angle;
   mesh.userData.house = { x, z, w, d, angle, floors };
   mesh.userData.style = "shigu-salt-house";
-  mesh.userData.masonry = "stone-brick";
+  mesh.userData.masonry = "red-brick";
+  mesh.userData.roofStyle = "thatch";
   const front = d / 2 + 0.56;
   const [lightL, lightR] = [
     rot(x, z, -w * 0.36, front, angle),
@@ -364,7 +392,7 @@ function addWindow(x, y, z, w, h) {
   box(WOOD_DARK, x, y, z + 0.088, 0.04, h, 0.03);
   box(WOOD_DARK, x, y, z + 0.088, w, 0.035, 0.03);
   box(WOOD_LIGHT, x, y - h / 2 - 0.07, z + 0.07, w + 0.2, 0.06, 0.12);
-  // 石窗楣、石窗台：比木窗框更凸出一线，和石砖墙咬在一起
+  // 石窗楣、石窗台：比木窗框更凸出一线，和红砖墙咬在一起
   box(STONE, x, y + h / 2 + 0.09, z + 0.04, w + 0.24, 0.085, 0.095);
   box(STONE_LIGHT, x, y - h / 2 - 0.105, z + 0.04, w + 0.26, 0.075, 0.125);
 }
@@ -379,9 +407,9 @@ function saltWarehouse(scene, x, z) {
   box(STONE_DARK, 0, 0.18, 0, w + 0.6, 0.36, d + 0.6);
   box(STONE_LIGHT, 0, 0.44, 0, w + 0.26, 0.16, d + 0.26);
   const y0 = 0.52;
-  // 仓身：大块石砖砌墙 + 深木柱梁
+  // 仓身：错缝红砖砌墙 + 深木柱梁
   box(MORTAR, 0, y0 + 1.25, 0, w, 2.5, d);
-  stoneFaceBlocks(w, d, y0, 2.5, 8.25, { rowH: 0.42, minW: 0.62, extraW: 0.55 });
+  brickCourses(w, d, y0, 2.5, 8.25, { rowH: 0.42, minW: 0.62, extraW: 0.55 });
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       box(WOOD_DARK, sx * (w / 2 - 0.02), y0 + 1.25, sz * (d / 2 - 0.02), 0.26, 2.5, 0.26);
@@ -420,11 +448,12 @@ function saltWarehouse(scene, x, z) {
   box(WOOD_LIGHT, 0, 0.13, d / 2 + 2.23, 3.7, 0.2, 0.62);
   box(STONE_LIGHT, 0, 0.09, d / 2 + 2.75, 4.6, 0.18, 0.46);
   roofAt(0, 0, 3.06, w + 1.7, d + 1.95, 1.4, ROOF);
-  roofAt(0, 0, 4.2, w * 0.6, d * 0.68, 0.74, ROOF);
-  box(GOLD, 0, 4.89, 0, 0.17, 0.37, 0.17);
+  thatchFringe(0, 0, w + 1.7, d + 1.95, 3.06, 82, { h: 0.26, step: 0.33 });
+  box("#85673e", 0, 4.55, 0, 1.05, 0.09, 0.2);
   const mesh = flush(scene, x, 0, z);
   mesh.userData.house = { x, z, w: w + 0.4, d: d + 0.4, angle: 0, floors: 1 };
   mesh.userData.style = "shigu-salt-warehouse";
+  mesh.userData.roofStyle = "thatch";
   nameBoard(scene, "石鼓盐仓", x, 3.48, z + d / 2 + 2.16, 3.05, 0.74);
   // 廊下靠着的盐包、竹筐、斗笠
   scatterSaltSacks(scene, x - 4.2, 0.58, z + d / 2 + 0.9, 5);
@@ -526,10 +555,11 @@ function buildDrumTerrace(scene, roam) {
     box(WOOD, cx, 6.28, cz + sz, 5.7, 0.085, 0.1);
   }
   for (const sx of [-2.78, 2.78]) box(WOOD_DARK, cx + sx, 6.86, cz, 0.26, 0.3, 4.2);
-  // 两重檐：屋盖抬高、进深收窄，让整面红漆大鼓从檐下完整露出来。
-  // （绿瓦金脊用深褐瓦色代替，金脊由 models.roofAt 自动上沿。）
-  roofAt(cx, cz, 7.08, 9.7, 6.8, 1.02, { ink: "#5b4a3c", edge: "#b7a07f", drip: "#3e3228" });
-  roofAt(cx, cz, 8.12, 6.55, 5.0, 0.96, { ink: "#59483b", edge: "#b7a07f", drip: "#3e3228" });
+  // 两重草檐：屋盖抬高、进深收窄，让整面红漆大鼓从檐下完整露出来。
+  roofAt(cx, cz, 7.08, 9.7, 6.8, 1.02, THATCH);
+  thatchFringe(cx, cz, 9.7, 6.8, 7.08, 603, { h: 0.25, step: 0.33 });
+  roofAt(cx, cz, 8.12, 6.55, 5.0, 0.96, ROOF);
+  thatchFringe(cx, cz, 6.55, 5.0, 8.12, 625, { h: 0.22, step: 0.33 });
   box(GOLD, cx, 9.32, cz, 0.24, 0.62, 0.24);
   cone(GOLD, cx, 9.7, cz, 0.18, 0.34, 0.03);
   for (const sx of [-0.56, 0.56])
@@ -570,7 +600,7 @@ function buildDrumTerrace(scene, roam) {
   backFace.position.set(cx, 3.28, drumZ - 0.717);
   backFace.rotation.y = Math.PI;
   scene.add(backFace);
-  // 鼓面上的盐霜潮痕（三圈不闭合的细环）与裂纹
+  // 鼓面上的盐霜旧痕（三圈不闭合的细环）与裂纹
   const saltLine = mat("#afc0b8", { roughness: 0.65 });
   for (const [radius, arc, turn, az] of [[1.12, 3.9, 0.4, 0.02], [0.78, 3.3, 2.4, -0.03], [0.42, 2.6, 4.8, 0.02]]) {
     const ring = new T.Mesh(new T.TorusGeometry(radius, 0.026, 4, 30, arc), saltLine);
@@ -603,17 +633,17 @@ function buildDrumTerrace(scene, roam) {
   banner(scene, cx + 2.79, 4.25, cz + 2.0, 0.55, 2.25, "#a54132");
   nameBoard(scene, "石鼓台", cx, 5.63, cz + 2.16, 2.45, 0.64);
   roam.rects.push({ x: cx, z: cz, hw: 5.08, hd: 4.26, angle: 0 });
-  // 铜钉 / 潮痕在缓存里用名字留作验收
+  // 铜钉 / 盐霜旧痕在缓存里用名字留作验收
   face.name = "石鼓面";
   drum.name = "石鼓";
   scene.userData.shiguDrum = drum;
   return terrace;
 }
 function GREEN_LIKE() {
-  return "#4f6355";
+  return "#6c5a3d";
 }
 
-// ── 石鼓楼：三层木楼，可登楼听水 ────────────────────────────────────────────────
+// ── 石鼓楼：三层木楼，可登楼听风 ────────────────────────────────────────────────
 function buildDrumTower(scene, x, z) {
   box(STONE_DARK, 0, 0.36, 0, 5.0, 0.72, 4.65);
   box(STONE_LIGHT, 0, 0.68, 0, 4.7, 0.1, 4.35);
@@ -622,7 +652,7 @@ function buildDrumTower(scene, x, z) {
   // 第一层
   let y = 0.72;
   box(MORTAR, 0, y + 1.08, 0, 3.7, 2.16, 3.45);
-  stoneFaceBlocks(3.7, 3.45, y, 2.16, 4.2, { rowH: 0.36, minW: 0.38, extraW: 0.3 });
+  brickCourses(3.7, 3.45, y, 2.16, 4.2, { rowH: 0.36, minW: 0.38, extraW: 0.3 });
   for (const sx of [-1, 1])
     for (const sz of [-1, 1])
       box(WOOD_DARK, sx * 1.78, y + 1.08, sz * 1.65, 0.18, 2.16, 0.18);
@@ -633,10 +663,11 @@ function buildDrumTower(scene, x, z) {
   addWindow(-1.15, y + 1.2, 1.735, 0.62, 0.62);
   addWindow(1.15, y + 1.2, 1.735, 0.62, 0.62);
   roofAt(0, 0, y + 2.16, 4.95, 4.7, 0.57, ROOF);
+  thatchFringe(0, 0, 4.95, 4.7, y + 2.16, 421, { h: 0.16, step: 0.29 });
   // 第二层与回廊
   y = 3.5;
   box(MORTAR, 0, y + 0.86, 0, 3.05, 1.72, 2.85);
-  stoneFaceBlocks(3.05, 2.85, y, 1.72, 7.9, { rowH: 0.34, minW: 0.34, extraW: 0.28 });
+  brickCourses(3.05, 2.85, y, 1.72, 7.9, { rowH: 0.34, minW: 0.34, extraW: 0.28 });
   for (const sx of [-1, 1])
     for (const sz of [-1, 1])
       box(WOOD_DARK, sx * 1.47, y + 0.86, sz * 1.36, 0.16, 1.72, 0.16);
@@ -651,7 +682,8 @@ function buildDrumTower(scene, x, z) {
   addWindow(-0.85, y + 0.84, 1.445, 0.6, 0.6);
   addWindow(0.85, y + 0.84, 1.445, 0.6, 0.6);
   roofAt(0, 0, y + 1.73, 4.2, 4.05, 0.56, ROOF);
-  // 第三层：四面开敞的听水楼，挂一面小铜锣
+  thatchFringe(0, 0, 4.2, 4.05, y + 1.73, 437, { h: 0.16, step: 0.29 });
+  // 第三层：四面开敞的听风楼，挂一面小铜锣
   y = 5.78;
   box(WOOD_LIGHT, 0, y + 0.02, 0, 2.7, 0.12, 2.5);
   for (const sx of [-1, 1])
@@ -670,6 +702,7 @@ function buildDrumTower(scene, x, z) {
   attachCyl(scene, x, y + 0.6, z + 0.35, 0.025, 0.025, 0.72, WOOD_DARK, { radial: 5, castShadow: false });
   attachCyl(scene, x, y + 0.24, z + 0.35, 0.075, 0.06, 0.18, "#a38255", { radial: 8 });
   roofAt(0, 0, y + 1.92, 3.7, 3.48, 1.25, ROOF);
+  thatchFringe(0, 0, 3.7, 3.48, y + 1.92, 453, { h: 0.18, step: 0.29 });
   box(GOLD, 0, y + 3.4, 0, 0.17, 0.46, 0.17);
   cone(GOLD, 0, y + 3.75, 0, 0.14, 0.32, 0.025);
   // 楼外风灯与旗
@@ -694,9 +727,11 @@ function buildTeaStall(scene, x, z, roam) {
     for (const sz of [-1, 1]) box(wood, sx * 2.42, 1.4, sz * 2.05, 0.16, 2.65, 0.16);
   for (const sx of [-2.42, 2.42]) box(wood, sx, 2.66, 0, 0.15, 0.15, 4.24);
   for (const sz of [-2.05, 2.05]) box(wood, 0, 2.66, sz, 5.0, 0.15, 0.15);
-  // 草棚顶：两级，瓦色是晒干的芦苇黄
+  // 草棚顶：两级，稻草是晒干的芦苇黄
   roofAt(0, 0, 2.72, 5.9, 5.15, 0.72, THATCH);
+  thatchFringe(0, 0, 5.9, 5.15, 2.72, 731, { h: 0.21, step: 0.31 });
   roofAt(0, 0, 3.22, 3.6, 3.1, 0.36, THATCH);
+  thatchFringe(0, 0, 3.6, 3.1, 3.22, 733, { h: 0.15, step: 0.31 });
   // 柜台与后灶
   box(WOOD_DARK, 0.42, 0.46, 1.58, 3.9, 0.9, 0.68);
   box(WOOD_PALE, 0.42, 0.94, 1.58, 4.08, 0.09, 0.86);
@@ -762,6 +797,7 @@ function buildCouncilShed(scene, x, z, roam) {
   }
   for (const sz of [-2.1, 2.1]) box(wood, 0, 2.58, sz, 7.4, 0.14, 0.14);
   roofAt(0, 0, 2.68, 8.5, 5.2, 0.8, THATCH);
+  thatchFringe(0, 0, 8.5, 5.2, 2.68, 811, { h: 0.21, step: 0.33 });
   // 四面的半截竹帘 / 挡风草帘
   for (const [sx, w] of [[-0.6, 2.6], [0.7, 2.2]])
     box("#b9a176", sx, 1.95, -2.11, w, 1.15, 0.04);
@@ -859,7 +895,7 @@ function buildOldStore(scene, x, z, roam) {
   box(STONE_DARK, 0, 0.12, 0, w + 0.4, 0.24, d + 0.4);
   box(STONE, 0, 0.3, 0, w + 0.15, 0.14, d + 0.15);
   box(MORTAR, 0, 1.43, 0, w, 2.26, d);
-  stoneFaceBlocks(w, d, 0.3, 2.26, 16.4, { rowH: 0.38, minW: 0.48, extraW: 0.42 });
+  brickCourses(w, d, 0.3, 2.26, 16.4, { rowH: 0.38, minW: 0.48, extraW: 0.42 });
   for (const sx of [-1, 1])
     for (const sz of [-1, 1])
       box(WOOD_DARK, sx * (w / 2 - 0.04), 1.43, sz * (d / 2 - 0.04), 0.2, 2.26, 0.2);
@@ -868,9 +904,11 @@ function buildOldStore(scene, x, z, roam) {
   box(WOOD_DARK, 0, 2.54, d / 2 + 0.02, w + 0.08, 0.15, 0.085);
   box("#3a2920", 0, 1.25, d / 2 + 0.07, 1.6, 2.1, 0.08);
   box(WOOD_LIGHT, -0.85, 1.22, d / 2 + 0.19, 0.62, 1.99, 0.075, 0.5);
-  // 塌了一角的檐：右侧只铺半截瓦，露出断梁
-  roofAt(-0.9, 0, 2.62, w * 0.78, d + 1.0, 0.9, { ink: "#6b5c4c", edge: "#b6a688", drip: "#473b30" });
-  roofAt(1.6, 0, 3.26, w * 0.38, d * 0.52, 0.33, { ink: "#655848", edge: "#b6a688", drip: "#473b30" });
+  // 塌了一角的草棚：右侧只余半截稻草，露出断梁
+  roofAt(-0.9, 0, 2.62, w * 0.78, d + 1.0, 0.9, THATCH_DARK);
+  thatchFringe(-0.9, 0, w * 0.78, d + 1.0, 2.62, 164, { h: 0.18, step: 0.32 });
+  roofAt(1.6, 0, 3.26, w * 0.38, d * 0.52, 0.33, THATCH);
+  thatchFringe(1.6, 0, w * 0.38, d * 0.52, 3.26, 168, { h: 0.14, step: 0.32 });
   attachBox(scene, x + 1.75, 2.78, z + 0.3, 1.3, 0.12, 0.12, WOOD_DARK, { rz: -0.33 });
   attachBox(scene, x + 2.55, 2.75, z + 0.95, 0.14, 0.52, 0.14, WOOD_DARK, { rz: 0.19 });
   for (let i = 0; i < 3; i++) {
@@ -882,6 +920,8 @@ function buildOldStore(scene, x, z, roam) {
   }
   const m = flush(scene, x, 0, z);
   m.userData.style = "shigu-old-store";
+  m.userData.masonry = "red-brick";
+  m.userData.roofStyle = "thatch";
   m.userData.house = { x, z, w: w + 0.15, d: d + 0.15, angle: 0, floors: 1 };
   nameBoard(scene, "旧盐仓", x, 2.86, z + d / 2 + 0.16, 1.75, 0.5);
   addLantern(scene, x - 2.6, 2.2, z + d / 2 + 0.5, 0.78);
@@ -890,117 +930,54 @@ function buildOldStore(scene, x, z, roam) {
   return m;
 }
 
-// ── 石鼓渡：石岸、栈桥、官舫、盐帆 ────────────────────────────────────────────
-function buildHarbor(scene, roam) {
-  // 北岸压边石
-  for (let i = 0; i < 46; i++)
-    box(i % 3 ? "#b2a184" : "#a49479", -69 + i * 3.07, 0.075, 23.47, 2.95, 0.17, 0.52);
-  for (let i = 0; i < 40; i++)
-    box(i % 3 ? "#a8997e" : "#9b8c72", -60 + i * 3.1, 0.03, 33.18, 3.0, 0.14, 0.55);
-  // 主栈桥：从 22.35 一直伸到 27.5
-  for (let i = 0; i < 22; i++) {
-    box(i % 2 ? "#a9835a" : "#997550", 2, 0.06, 22.65 + i * 0.235, 4.7, 0.075, 0.22);
-    if (i % 3 === 0) {
-      box(WOOD_DARK, -0.34, 0.36, 22.65 + i * 0.235, 0.11, 0.62, 0.11);
-      box(WOOD_DARK, 4.34, 0.36, 22.65 + i * 0.235, 0.11, 0.62, 0.11);
+// ── 石鼓盐井：小草棚、木辘轳与白盐堆，代替了旧渡口 ────────────────────────────
+function buildSaltWell(scene, roam) {
+  const wx = 1.2, wz = 25.0;
+  attachCyl(scene, wx, 0.065, wz, 2.38, 2.62, 0.13, STONE_DARK, { radial: 20 });
+  attachCyl(scene, wx, 0.18, wz, 2.17, 2.32, 0.1, STONE_LIGHT, { radial: 20 });
+  attachCyl(scene, wx, 0.5, wz, 0.9, 0.98, 0.56, STONE, { radial: 18 });
+  attachCyl(scene, wx, 0.795, wz, 0.94, 0.94, 0.06, "#c7b89d", { radial: 18 });
+  attachCyl(scene, wx, 0.83, wz, 0.69, 0.69, 0.028, "#69675d", { radial: 18 });
+  attachCyl(scene, wx, 0.845, wz, 0.55, 0.55, 0.014, "#8b8d82", { radial: 18 });
+  // 井台边的白盐堆
+  for (const [dx, dz, r, h, c] of [[2.1, 1.1, 0.74, 0.45, "#efe6d1"], [2.85, 0.35, 0.6, 0.36, "#e8ddc2"], [-2.25, 1.25, 0.6, 0.36, "#eee5cf"]])
+    attachCyl(scene, wx + dx, 0.18 + h / 2, wz + dz, 0.05, r, h, c, { radial: 12 });
+  // 四根木柱的草棚
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) {
+      attachBox(scene, wx + sx * 1.46, 1.45, wz + sz * 1.06, 0.15, 2.6, 0.15, WOOD_DARK);
+      attachBox(scene, wx + sx * 1.46, 0.25, wz + sz * 1.06, 0.27, 0.24, 0.27, STONE_DARK);
     }
-  }
-  // 横向 T 形栈台
-  for (let i = 0; i < 20; i++) {
-    box(i % 2 ? "#a68158" : "#96724c", -3.2 + i * 0.54, 0.06, 27.78, 0.525, 0.075, 1.46);
-  }
-  for (const x of [-3.42, -1.2, 1.2, 3.4, 5.6, 7.4]) {
-    box(WOOD_DARK, x, 0.53, 28.46, 0.16, 1.05, 0.16);
-    box(GOLD, x, 1.08, 28.46, 0.22, 0.065, 0.22);
-  }
-  for (const x of [-3.42, 7.4]) {
-    box(WOOD_DARK, x, 0.52, 27.1, 0.16, 1.03, 0.16);
-  }
-  for (const [x, z] of [[-0.3, 22.4], [4.3, 22.4], [-0.3, 27.4], [4.3, 27.4]]) {
-    box(WOOD_DARK, x, 0.55, z, 0.16, 1.05, 0.16);
-    addLantern(scene, x, 1.17, z, 0.87);
-  }
-  // 西侧小栈桥（风灯堤旁）
-  for (let i = 0; i < 16; i++)
-    box(i % 2 ? "#a8835a" : "#98744e", -11, 0.06, 22.6 + i * 0.24, 2.15, 0.075, 0.225);
-  for (const [x, z] of [[-12, 26.3], [-10, 26.3], [-12, 22.4], [-10, 22.4]]) {
-    box(WOOD_DARK, x, 0.53, z, 0.15, 1.05, 0.15);
-    addLantern(scene, x, 1.15, z, 0.82);
-  }
-  // 岸上石阶
-  for (let i = 0; i < 4; i++)
-    box("#c2b294", 10.8, 0.05 + i * 0.03, 22.9 + i * 0.22, 4.0, 0.1 + i * 0.06, 0.25);
-  flush(scene, 0, 0, 0).userData.style = "shigu-harbor";
-  // 泊船与盐帆
-  addMooredBoats(scene);
+  for (const sz of [-1, 1]) attachBox(scene, wx, 2.7, wz + sz * 1.06, 3.2, 0.14, 0.14, WOOD_DARK);
+  for (const sx of [-1, 1]) attachBox(scene, wx + sx * 1.46, 2.7, wz, 0.14, 0.14, 2.12, WOOD_DARK);
+  // 辘轳、井绳与吊桶
+  attachCyl(scene, wx, 2.05, wz, 0.14, 0.14, 2.95, WOOD_LIGHT, { rz: Math.PI / 2, radial: 10 });
+  attachCyl(scene, wx - 0.75, 2.05, wz, 0.22, 0.22, 0.08, WOOD_DARK, { rz: Math.PI / 2, radial: 10 });
+  attachCyl(scene, wx + 0.78, 2.05, wz, 0.22, 0.22, 0.08, WOOD_DARK, { rz: Math.PI / 2, radial: 10 });
+  attachBox(scene, wx + 1.55, 1.93, wz, 0.07, 0.6, 0.07, WOOD_DARK, { rz: 0.08 });
+  attachBox(scene, wx + 1.78, 2.18, wz + 0.2, 0.3, 0.07, 0.07, WOOD_DARK);
+  attachCyl(scene, wx, 1.54, wz, 0.028, 0.028, 0.95, "#c8b28d", { radial: 5, castShadow: false });
+  attachCyl(scene, wx, 0.9, wz, 0.2, 0.16, 0.32, WOOD, { radial: 10 });
+  attachCyl(scene, wx, 1.08, wz, 0.03, 0.03, 0.2, WOOD_DARK, { radial: 4 });
+  // 挂在棚柱上的风灯
+  addLantern(scene, wx + 1.46, 2.32, wz + 1.06, 0.85);
+  // 草棚顶
+  roofAt(0, 0, 2.82, 4.25, 3.9, 0.75, THATCH);
+  thatchFringe(0, 0, 4.25, 3.9, 2.82, 1711, { h: 0.22, step: 0.31 });
+  flush(scene, wx, 0, wz).userData.style = "shigu-salt-well";
+  // 井边的木牌
+  nameBoard(scene, "石鼓盐井", wx - 5.4, 1.78, wz - 2.5, 2.2, 0.6);
+  for (const dx of [-1.05, 1.05]) attachBox(scene, wx - 5.4 + dx, 1.0, wz - 2.5, 0.12, 1.95, 0.12, WOOD_DARK);
+  roam.circles.push({ x: wx, z: wz, r: 2.62 });
+  roam.rects.push({ x: wx - 5.4, z: wz - 2.5, hw: 1.2, hd: 0.1, angle: 0 });
+  // 扁担、木桶与倚在墙角的盐袋
+  saltSack(scene, wx - 2.85, 0.42, wz + 1.9, 0.36, 0.23, 0.27, -0.15);
+  saltSack(scene, wx + 3.2, 0.42, wz + 1.7, 0.36, 0.23, 0.27, 0.1);
+  attachCyl(scene, wx + 3.65, 0.28, wz - 0.3, 0.25, 0.21, 0.36, "#8d6744", { radial: 10 });
   return null;
 }
-function decorateSaltBoat(mesh, withSacks = true) {
-  if (withSacks) {
-    for (let i = 0; i < 6; i++) {
-      const x = -0.85 + i * 0.3;
-      const s = new T.Mesh(sackGeo, sackMat);
-      s.position.set(x, 0.52 + (i % 3 === 0 ? 0.13 : 0), (i % 2 ? -0.12 : 0.13));
-      s.scale.set(0.25, 0.18, 0.2);
-      s.castShadow = true;
-      mesh.add(s);
-    }
-  }
-  return mesh;
-}
-function addMooredBoats(scene) {
-  const boats = (scene.userData.shiguBoats ||= []);
-  const small = [
-    [-6.6, 0.12, 25.2, 0.25, 1.02, true],
-    [9.7, 0.12, 25.45, -0.3, 1.1, true],
-    [-15.8, 0.12, 25.3, 1.6, 0.95, false],
-    [7.0, 0.12, 29.25, -0.05, 1.0, false],
-  ];
-  for (const [x, y, z, ry, s, cargo] of small) {
-    const b = boat(scene);
-    b.position.set(x, y, z);
-    b.rotation.y = ry;
-    b.scale.setScalar(s);
-    if (cargo) decorateSaltBoat(b);
-    boats.push({ obj: b, baseY: y, phase: x * 0.35, amp: 0.035 });
-  }
-  // 一叶载满盐包的长船：两桅白帆，给石鼓渡一个远远可认的轮廓。
-  const barge = boat(scene);
-  barge.position.set(13.8, 0.11, 29.95);
-  barge.rotation.y = -0.04;
-  barge.scale.set(1.55, 1.35, 1.55);
-  decorateSaltBoat(barge);
-  const mastMat = mat("#6a4a32");
-  for (const [mx, mh] of [[-0.42, 3.6], [0.46, 3.1]]) {
-    const m = new T.Mesh(new T.CylinderGeometry(0.045, 0.06, mh, 7), mastMat);
-    m.position.set(mx, mh / 2 + 0.35, 0);
-    m.castShadow = true;
-    barge.add(m);
-    const sail = new T.Mesh(
-      new T.PlaneGeometry(1.2, mh * 0.62),
-      new T.MeshStandardMaterial({ color: "#e9dbc0", roughness: 0.95, side: T.DoubleSide }),
-    );
-    sail.position.set(mx + 0.43, mh * 0.63 + 0.35, 0.015);
-    sail.rotation.y = 0.12;
-    sail.castShadow = true;
-    barge.add(sail);
-    const flag = new T.Mesh(
-      new T.PlaneGeometry(0.36, 0.24),
-      new T.MeshStandardMaterial({ color: "#a23d2e", side: T.DoubleSide }),
-    );
-    flag.position.set(mx + 0.12, mh + 0.32, 0);
-    barge.add(flag);
-  }
-  boats.push({ obj: barge, baseY: 0.11, phase: 2.1, amp: 0.03 });
-  // 一条夜里缓缓进港的盐船（日间也能看见它在河心走）
-  const drifting = boat(scene);
-  drifting.position.set(-34, 0.1, 30.25);
-  drifting.scale.setScalar(1.1);
-  decorateSaltBoat(drifting);
-  boats.push({ obj: drifting, baseY: 0.1, phase: 4.4, amp: 0.04, drift: { from: -38, to: 46, speed: 0.82 } });
-}
 
-// ── 归帆亭：六角亭、亭柱上的名字、空着的一列 ──────────────────────────────────
+// ── 望沙亭：六角亭、亭柱上的名字、空着的一列 ──────────────────────────────────
 function buildPavilion(scene, x, z, roam) {
   const wood = mat("#73432f");
   const stone = mat("#b4a487");
@@ -1048,12 +1025,12 @@ function buildPavilion(scene, x, z, roam) {
     attachBox(scene, mx, 2.3, mz, len - 0.14, 0.075, 0.09, WOOD, { ry: -(a + b) / 2 + Math.PI / 2 });
   }
   // 六角攒尖顶：下檐、上檐、金顶与六只翘角
-  const lower = new T.Mesh(new T.ConeGeometry(3.55, 1.05, 6), mat("#58483c", { flatShading: true }));
+  const lower = new T.Mesh(new T.ConeGeometry(3.55, 1.05, 6), mat("#c1a366", { flatShading: true }));
   lower.position.set(x, 3.23, z);
   lower.rotation.y = Math.PI / 6;
   lower.castShadow = true;
   scene.add(lower);
-  const upper = new T.Mesh(new T.ConeGeometry(2.25, 1.05, 6), mat("#55463a", { flatShading: true }));
+  const upper = new T.Mesh(new T.ConeGeometry(2.25, 1.05, 6), mat("#ad8e57", { flatShading: true }));
   upper.position.set(x, 3.88, z);
   upper.rotation.y = Math.PI / 6;
   upper.castShadow = true;
@@ -1065,7 +1042,7 @@ function buildPavilion(scene, x, z, roam) {
     const a = (i * Math.PI) / 3;
     const ex = x + Math.cos(a) * 3.2,
       ez = z + Math.sin(a) * 3.2;
-    attachCone(scene, ex, 3.1, ez, 0.09, 0.42, "#6a5544", { radial: 6 });
+    attachCone(scene, ex, 3.1, ez, 0.09, 0.42, "#947648", { radial: 6 });
   }
   // 亭中石桌、石鼓凳与悬挂的铜钟
   attachCyl(scene, x, 0.58, z - 0.25, 0.62, 0.5, 0.58, STONE, { radial: 14 });
@@ -1078,7 +1055,7 @@ function buildPavilion(scene, x, z, roam) {
   attachCyl(scene, x, 1.64, z - 0.25, 0.03, 0.03, 0.24, WOOD, { radial: 5 });
   roam.rects.push({ x, z: z - 0.25, hw: 0.72, hd: 0.72, angle: 0 });
   roam.raised.push({ x0: x - 3.04, x1: x + 3.04, z0: z - 3.04, z1: z + 3.04, y: 0.3 });
-  // 亭角的归帆灯
+  // 亭角的望沙灯
   addLantern(scene, x + 0.22, 2.96, z + 2.9, 1.0);
   attachBox(scene, x + 0.22, 3.1, z + 2.68, 0.055, 0.05, 0.5, WOOD_DARK);
   // 柱上的名字板：一侧刻满，另一列空着
@@ -1088,7 +1065,7 @@ function buildPavilion(scene, x, z, roam) {
     attachBox(scene, x - 0.75, 2.03 - i * 0.145, z + 2.153, 0.055, 0.055, 0.012, "#6e4f37", { castShadow: false });
   attachBox(scene, x - 0.35, 1.48, z + 2.12, 0.14, 1.45, 0.035, "#b28d5b");
   attachBox(scene, x - 0.35, 1.48, z + 2.14, 0.09, 1.35, 0.015, "#d8ba86");
-  nameBoard(scene, "归帆亭", x, 2.82, z + 2.42, 1.8, 0.5);
+  nameBoard(scene, "望沙亭", x, 2.82, z + 2.42, 1.8, 0.5);
   bannersFor(scene, x, z);
   return { posts };
 }
@@ -1097,7 +1074,7 @@ function bannersFor(scene, x, z) {
   banner(scene, x + 2.16, 1.82, z + 2.1, 0.4, 1.3, "#a43e30", -0.4);
 }
 
-// ── 镇口牌坊、上游盐道 ───────────────────────────────────────────────────────
+// ── 镇口牌坊、北沙盐道 ───────────────────────────────────────────────────────
 function buildTownGate(scene, roam) {
   const x = -48.9;
   box("#8b7c66", x, 0.2, 0, 2.0, 0.4, 5.4);
@@ -1117,7 +1094,9 @@ function buildTownGate(scene, roam) {
     cone(GOLD, x, 4.2, z, 0.14, 0.26, 0.02);
   }
   roofAt(x, 0, 3.82, 1.05, 5.15, 0.38, ROOF);
+  thatchFringe(x, 0, 1.05, 5.15, 3.82, 1171, { h: 0.15, step: 0.33 });
   roofAt(x, 0, 4.08, 0.6, 5.0, 0.3, ROOF);
+  thatchFringe(x, 0, 0.6, 5.0, 4.08, 1173, { h: 0.12, step: 0.33 });
   box(GOLD, x, 4.43, 0, 0.18, 0.16, 0.36);
   const m = flush(scene, 0, 0, 0);
   m.userData.style = "shigu-town-gate";
@@ -1128,14 +1107,14 @@ function buildTownGate(scene, roam) {
   return m;
 }
 
-function buildUpstream(scene, roam) {
-  // 山脚的盐道尽头：石碑、两根旧缆桩、一辆歪着的独轮盐车
+function buildDuneRoad(scene, roam) {
+  // 沙脊脚的盐道尽头：石碑、风灯与一辆歪着的独轮盐车
   const x = 38.4,
     z = -30.6;
   attachBox(scene, x + 1.2, 0.45, z, 0.9, 0.9, 0.6, STONE_DARK);
   attachBox(scene, x + 1.2, 1.22, z, 0.88, 1.35, 0.24, STONE_LIGHT);
   attachBox(scene, x + 1.2, 1.86, z, 0.98, 0.18, 0.36, STONE);
-  nameBoard(scene, "上游盐道", x + 1.2, 1.31, z + 0.155, 1.1, 0.56);
+  nameBoard(scene, "北沙盐道", x + 1.2, 1.31, z + 0.155, 1.1, 0.56);
   roam.circles.push({ x: x + 1.2, z, r: 0.5 });
   // 路口的木箭牌与风灯
   attachBox(scene, x - 2.2, 1.2, z + 2.3, 0.14, 2.4, 0.14, WOOD_DARK);
@@ -1160,25 +1139,31 @@ function buildUpstream(scene, roam) {
   }
   attachBox(scene, cx - 0.05, 1.02, cz, 1.35, 0.05, 0.96, "#7d7661", { rz: -0.07 });
   roam.circles.push({ x: cx, z: cz, r: 1.0 });
-  // 石壁上三道水线：白灰短线，横在高处的岩壁上
-  for (let i = 0; i < 3; i++) attachBox(scene, x - 1.9, 1.04 + i * 0.24, z - 3.8 - i * 0.06, 4.2 - i * 0.7, 0.045, 0.06, i === 2 ? "#d8cdb2" : "#c4b79a", { castShadow: false });
+  // 道口三块风蚀界石，记着老盐道的三个风口
+  for (let i = 0; i < 3; i++) attachBox(scene, x - 2.0 + i * 0.62, 0.3 + i * 0.04, z + 2.9 - i * 0.16, 0.36, 0.46 + i * 0.09, 0.25, i === 1 ? "#b09f82" : "#c4b497");
 }
 
 // ── 组合外景 ─────────────────────────────────────────────────────────────────
 export function shiguLandscape(scene) {
   const roam = {
     bounds: SHIGU_BOUNDS,
-    river: SHIGU_RIVER,
-    decks: SHIGU_DECKS,
     rects: [],
     circles: [],
     raised: [],
   };
   scene.userData.shiguRoam = roam;
   scene.userData.shiguGlows = [];
-  scene.userData.shiguBoats = [];
   scene.userData.shiguFlags = [];
   townGround(scene, -4, -2);
+  // 沙地裙边：拉到最远看盆地时，田字地面的外边仍然接得上沙色。
+  const sandSkirt = new T.Mesh(
+    new T.PlaneGeometry(620, 620),
+    new T.MeshStandardMaterial({ color: "#a38c6b", roughness: 1 }),
+  );
+  sandSkirt.rotation.x = -Math.PI / 2;
+  sandSkirt.position.set(-4, -0.08, -2);
+  sandSkirt.receiveShadow = true;
+  scene.add(sandSkirt);
 
   // 街道与广场（surface 在 shiguScenery 里统一上纹理）
   for (const [x1, z1, x2, z2, w] of [
@@ -1195,12 +1180,7 @@ export function shiguLandscape(scene) {
     [40.9, 17.2, 41.2, 16.3, 6.0],
   ])
     townRoad(scene, x1, z1, x2, z2, w);
-  townWater(scene, 0, 28.4, 152, 9.4, 0.05);
-
-  // 河岸石、栈桥、泊船
-  buildHarbor(scene, roam);
-
-  // 民居：先排屋，同一套错缝石砖墙 / 木腰檐 / 褐瓦
+  // 民居：先排屋，同一套错缝红砖墙 / 木腰檐 / 草棚顶
   const houses = [
     // 主街北侧
     [6.8, -7.3, 4.6, 3.2, 1, 0.01], [12.2, -7.5, 4.8, 3.3, 1, -0.01],
@@ -1222,7 +1202,7 @@ export function shiguLandscape(scene) {
     [-17.0, 8.4, 4.4, 3.2, 1, -0.02],
     [17.2, 7.6, 4.4, 3.2, 1, 0.02], [24.0, 7.9, 4.4, 3.2, 2, -0.02],
     [31.0, 8.1, 4.4, 3.2, 1, 0.01], [37.0, 10.3, 4.0, 3.0, 1, -0.05],
-    // 河沿背后的南排
+    // 南排：草棚前是晒盐的旱地
     [-37.0, 16.2, 4.6, 3.0, 1, 0.02], [-27.0, 15.5, 4.2, 3.0, 1, -0.01],
     [17.0, 15.4, 4.2, 3.0, 1, 0.0], [24.0, 15.6, 4.2, 3.0, 1, 0.0],
     [31.0, 14.9, 4.0, 2.8, 1, 0.02],
@@ -1243,10 +1223,11 @@ export function shiguLandscape(scene) {
   buildCouncilShed(scene, -9.0, 5.8, roam);
   buildSaltPans(scene, roam);
   buildTownGate(scene, roam);
-  buildUpstream(scene, roam);
+  buildDuneRoad(scene, roam);
   buildPavilion(scene, 41, 16.0, roam);
+  buildSaltWell(scene, roam);
 
-  // 风灯堤的灯杆：沿石鼓渡岸边排开
+  // 风灯街的灯杆：盐井北面的碎石宽街两边
   for (const [x, z, h] of [
     [-23.0, 22.05, 2.85], [-19.0, 22.05, 2.65], [-15.0, 22.05, 2.85], [-7.8, 22.05, 2.65],
     [-1.0, 22.05, 2.7], [6.0, 22.05, 2.85], [12.0, 22.05, 2.65], [18.0, 22.05, 2.8],
@@ -1256,7 +1237,7 @@ export function shiguLandscape(scene) {
     lampPost(scene, x, z, h);
     roam.circles.push({ x, z, r: 0.2 });
   }
-  // 渡口货场：盐袋、装盐木桶、告示牌
+  // 盐井前的货场：盐袋、装盐木桶、告示牌
   for (const [x, z, n] of [[-5.6, 20.9, 5], [7.2, 20.9, 3], [25.6, 20.9, 4], [30.6, 18.9, 3]]) {
     scatterSaltSacks(scene, x, 0.13, z, n);
   }
@@ -1264,20 +1245,15 @@ export function shiguLandscape(scene) {
     attachCyl(scene, x, 0.35, z, 0.33, 0.28, 0.52, "#8b6543", { radial: 12 });
     attachCyl(scene, x, 0.6, z, 0.345, 0.345, 0.035, "#5f432b", { radial: 12 });
   }
-  nameBoard(scene, "石鼓渡", 0.3, 2.86, 20.1, 2.4, 0.64);
-  attachBox(scene, -0.7, 1.2, 20.1, 0.15, 2.5, 0.15, WOOD_DARK);
-  attachBox(scene, 1.3, 1.2, 20.1, 0.15, 2.5, 0.15, WOOD_DARK);
-  roam.rects.push({ x: 0.3, z: 20.1, hw: 1.25, hd: 0.12, angle: 0 });
-
-  // 茶摊 / 账房 / 风灯堤 / 晒盐坡附近的指路灯与货箱
+  // 茶摊 / 账房 / 风灯街 / 晒盐坡附近的指路灯与货箱
   for (const [x, z] of [[-13.6, 17.9], [13.8, 17.9]]) {
     lampPost(scene, x, z, 2.35);
     roam.circles.push({ x, z, r: 0.17 });
   }
 
-  // 树：金褐色阔叶、芦苇色细树、老松混合
+  // 树：金褐阔叶、沙荆与耐旱老松混合
   for (const [x, z, h, kind] of SHIGU_TREE_SITES) {
-    if (kind === 1) pine(scene, x, z, h, { trunk: "#675039", dark: "#5f714c", light: "#7d8b5d" });
+    if (kind === 1) pine(scene, x, z, h, { trunk: "#675039", dark: "#676747", light: "#897f53" });
     else if (kind === 2) {
       box("#6b5138", x, h * 0.24, z, 0.14, h * 0.48, 0.14);
       for (let j = 0; j < 4; j++)
@@ -1294,22 +1270,14 @@ export function shiguLandscape(scene) {
   }
   flush(scene);
 
-  // 岸边的芦苇、散石与小盐丘
-  for (let i = 0; i < 12; i++) {
-    const rx = [-54, -50.8, -47, -39, -37, -34, 16.2, 18.2, 22, 28.8, 34, 45.8][i];
-    const rz = rx > 20 ? 22.9 : 21.9;
-    for (let k = 0; k < 5; k++) {
-      cone(k % 2 ? "#b6a06a" : "#9b8555", rx + (k - 2) * 0.13, 0.41 + (k % 3) * 0.08, rz + ((k * 2) % 3 - 1) * 0.15, 0.045, 0.9 + (k % 3) * 0.2, 0.005);
-      cone("#c5b17a", rx + (k - 2) * 0.13, 0.94 + (k % 3) * 0.06, rz + ((k * 2) % 3 - 1) * 0.15, 0.035, 0.22, 0.01);
-    }
-  }
+  // 沙丘脚的散石与小盐丘
   for (const [x, z, s] of [[-57.2, 3.4, 0.9], [-59.5, -13.5, 1.2], [-46.9, 14.0, 0.75], [44.6, -34.0, 0.9], [33.6, -31.6, 0.6], [46.2, 3.5, 0.85]]) {
     rock("#94826c", x, 0.28 * s, z, 0.62 * s, 0.55 * s, 0.55 * s);
     rock("#b09a7e", x + 0.3 * s, 0.24 * s, z - 0.15 * s, 0.4 * s, 0.42 * s, 0.36 * s);
   }
   // 一小片白色的盐碱霜 + 盐堆装饰
   const crustMat = new T.MeshStandardMaterial({ color: "#eee6d4", roughness: 0.95, transparent: true, opacity: 0.7 });
-  for (const [x, z, sx, sz] of [[-44.7, -1.3, 1.3, .55], [-30.2, 2.8, 1.6, .4], [25.5, -1.0, 1.1, .5], [13.5, 16.5, 1.0, .4], [-13.3, 21.5, 1.0, .4]]) {
+  for (const [x, z, sx, sz] of [[-44.7, -1.3, 1.3, .55], [-30.2, 2.8, 1.6, .4], [25.5, -1.0, 1.1, .5], [13.5, 16.5, 1.0, .4], [-13.3, 21.5, 1.0, .4], [-32, 28, 4.0, 1.0], [18.5, 28.8, 3.2, .85], [33, 26.5, 2.0, .58]]) {
     const patch = new T.Mesh(new T.CircleGeometry(1, 14), crustMat);
     patch.rotation.x = -Math.PI / 2;
     patch.position.set(x, 0.017, z);
@@ -1319,13 +1287,104 @@ export function shiguLandscape(scene) {
   }
   flush(scene);
 
-  // 四围的暖灰石山
-  for (const [x, z, r, h] of SHIGU_PEAKS) peak(scene, x, z, r, h, SHIGU_PEAK_PALETTE);
-  flush(scene);
+  // 四围的沙丘：把镇子合在盆底。
+  buildDuneRing(scene);
   return scene;
 }
 
-// ── 动态层：水面、风灯、盐尘、泊船 ─────────────────────────────────────────────
+// ── 盆地边界：一圈环镇的沙丘 ─────────────────────────────────────────────────
+function addDune(scene, x, z, w, d, h, rot, tone, seed) {
+  const nx = 20,
+    nz = 8;
+  const pos = [],
+    col = [],
+    idx = [];
+  const low = new T.Color(tone.low),
+    mid = new T.Color(tone.mid),
+    high = new T.Color(tone.high);
+  for (let j = 0; j <= nz; j++) {
+    const v = (j / nz) * 2 - 1;
+    for (let i = 0; i <= nx; i++) {
+      const u = (i / nx) * 2 - 1;
+      // 月牙形沙丘：脊线中段往盆外鼓，内坡缓、外坡陡，两翼收成丘角。
+      const env = Math.pow(Math.max(0, 1 - u * u), 0.58);
+      const crest = 0.34 * (1 - u * u);
+      let prof;
+      if (v <= crest) prof = Math.pow(Math.max(0, (v + 1) / (crest + 1)), 1.55);
+      else prof = Math.pow(Math.max(0, (1 - v) / (1 - crest)), 0.82);
+      const ripple = 1 + 0.028 * Math.sin(u * 15 + seed * 0.67) * Math.sin(v * 4.8 + seed * 0.31);
+      const y = Math.max(0, h * env * prof * ripple);
+      pos.push((u * w) / 2, y, (v * d) / 2);
+      const t = Math.min(1, env * prof * 1.04);
+      const c = new T.Color();
+      if (t < 0.55) c.copy(low).lerp(mid, t / 0.55);
+      else c.copy(mid).lerp(high, (t - 0.55) / 0.45);
+      const fleck = 0.93 + 0.07 * Math.sin(u * 37 + v * 17 + seed);
+      col.push(c.r * fleck, c.g * fleck, c.b * fleck);
+    }
+  }
+  for (let j = 0; j < nz; j++)
+    for (let i = 0; i < nx; i++) {
+      const a = j * (nx + 1) + i,
+        b = a + nx + 1,
+        c = a + 1,
+        d = b + 1;
+      idx.push(a, b, c, c, b, d);
+    }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mesh = new T.Mesh(
+    geo,
+    new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, flatShading: true }),
+  );
+  mesh.position.set(x, 0.004, z);
+  mesh.rotation.y = rot;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.userData.style = "shigu-dune";
+  scene.add(mesh);
+  return mesh;
+}
+
+function buildDuneRing(scene) {
+  const cx = -4,
+    cz = -2;
+  const rings = [
+    { rx: 72, rz: 46, n: 28, p: 0.56, w: [18, 27], d: [11, 15], h: [5.2, 9.6], seed: 2.7, tone: 0 },
+    { rx: 92, rz: 62, n: 32, p: 0.58, w: [24, 36], d: [17, 25], h: [10, 19], seed: 41.3, tone: 2 },
+    { rx: 110, rz: 76, n: 26, p: 0.6, w: [30, 42], d: [22, 30], h: [15, 24], seed: 83.7, tone: 1 },
+  ];
+  for (let ri = 0; ri < rings.length; ri++) {
+    const R = rings[ri];
+    for (let k = 0; k < R.n; k++) {
+      const seed = R.seed + k * 17.319;
+      const rnd = (j) => {
+        const t = Math.sin(seed * 1.37 + k * 12.9898 + j * 78.233) * 43758.5453;
+        return t - Math.floor(t);
+      };
+      const theta = ((k + (ri === 0 ? 0.5 : 0.38)) / R.n) * Math.PI * 2 + (rnd(1) - 0.5) * 0.085;
+      const cs = Math.cos(theta),
+        sn = Math.sin(theta);
+      const px = Math.sign(cs) * Math.pow(Math.abs(cs), R.p),
+        pz = Math.sign(sn) * Math.pow(Math.abs(sn), R.p);
+      const dx = px * R.rx,
+        dz = pz * R.rz;
+      const x = cx + dx * (1 + (rnd(2) - 0.5) * 0.035),
+        z = cz + dz * (1 + (rnd(3) - 0.5) * 0.035);
+      const rot = Math.atan2(dx, dz);
+      const w = R.w[0] + (R.w[1] - R.w[0]) * rnd(4),
+        d = R.d[0] + (R.d[1] - R.d[0]) * rnd(5),
+        h = R.h[0] + (R.h[1] - R.h[0]) * rnd(6);
+      const tone = DUNE_TONES[(R.tone + k + (rnd(7) > 0.6 ? 1 : 0)) % DUNE_TONES.length];
+      addDune(scene, x, z, w, d, h, rot, tone, seed);
+    }
+  }
+}
+
+// ── 动态层：风灯、盐尘、旗幡 ─────────────────────────────────────────────────
 function haloMap() {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
@@ -1339,7 +1398,7 @@ function haloMap() {
   return new T.CanvasTexture(c);
 }
 export function shiguScenery(scene, map) {
-  const surfaces = paintTownSurfaces(scene, true);
+  const surfaces = paintTownSurfaces(scene, true, true);
   // 灯晕：与云溪、青岚、临江同一套做法，入夜才显出来；白天只留暖色灯体。
   const glows = scene.userData.shiguGlows || [];
   let lights = null,
@@ -1403,7 +1462,6 @@ export function shiguScenery(scene, map) {
     );
     scene.add(motes);
   }
-  const boats = scene.userData.shiguBoats || [];
   const flags = scene.userData.shiguFlags || [];
   return (sec, camera, night) => {
     surfaces(sec, night);
@@ -1415,15 +1473,6 @@ export function shiguScenery(scene, map) {
     if (motes) {
       motes.rotation.y = sec * 0.013;
       motes.material.opacity = 0.45 + 0.1 * Math.sin(sec * 0.8);
-    }
-    for (const b of boats) {
-      if (b.drift) {
-        const span = b.drift.to - b.drift.from;
-        b.obj.position.x = b.drift.from + ((sec * b.drift.speed + b.phase * 10) % span + span) % span;
-        b.obj.rotation.y = -0.04 + 0.05 * Math.sin(sec * 0.6 + b.phase);
-      }
-      b.obj.position.y = b.baseY + Math.sin(sec * 0.95 + b.phase) * b.amp;
-      b.obj.rotation.z = Math.sin(sec * 0.8 + b.phase) * 0.018;
     }
     for (const f of flags) f.mesh.rotation.y = f.base + Math.sin(sec * 1.35 + f.phase) * f.amp;
   };

@@ -258,7 +258,7 @@ export function buildShiguDrumTowerInterior() {
     addSphere(shell, p.brass, 1.97 + i * 0.55, 1.09, -3.74, 0.1, 0.12, 0.1);
   }
   addCurio(shell, p, 3.43, 0.95, -3.75, "book", 0.85, p.paperLight);
-  // 旧木梯与墙上的水路图
+  // 旧木梯与墙上的盐路图
   for (const y of [0.6, 1.2, 1.8, 2.4]) addBox(shell, p.woodLight, 1.45, 0.09, 0.14, 5.25, y, -4.74, { shadow: false });
   for (const x of [4.55, 5.95]) addBox(shell, p.woodDark, 0.13, 2.8, 0.15, x, 1.48, -4.74);
   addBox(shell, p.paper, 1.85, 0.95, 0.045, 0, 2.3, -5.0);
@@ -271,7 +271,7 @@ export function buildShiguDrumTowerInterior() {
     z: 1.88,
     w: 4.1,
     d: 1.0,
-    plaque: "听水守鼓",
+    plaque: "听风守鼓",
     plaqueColors: { background: "#543529", foreground: "#efd48e" },
   });
   addCurio(counter, p, 0.1, 1.09, 1.84, "book", 0.92, p.paperLight);

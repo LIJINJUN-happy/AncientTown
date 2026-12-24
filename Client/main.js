@@ -244,7 +244,7 @@ function renderPanel() {
             `<a class="town-link" href="${withSlot("./" + t.file, second ? 2 : 1)}"><span class="town-seal">${t.seal}</span><span><b>${t.name}</b><small>${t.subtitle}</small></span><i>${t.highlights[0]} · 换页前往 →</i></a>`,
         )
         .join("") +
-      `<a class="town-link town-link-shigu${volumeCompleted(s.hero, "qinglan") ? "" : " is-locked"}" href="${withSlot("./shigu.html?story=1", second ? 2 : 1)}"><span class="town-seal">鼓</span><span><b>石鼓镇</b><small>卷四 · 石鼓回声</small></span><i>${volumeCompleted(s.hero, "qinglan") ? "逆水盐埠 · 前往卷四 →" : "完成卷三《青岚山骨》后开启 · 先看盐埠 →"}</i></a>` +
+      `<a class="town-link town-link-shigu${volumeCompleted(s.hero, "qinglan") ? "" : " is-locked"}" href="${withSlot("./shigu.html?story=1", second ? 2 : 1)}"><span class="town-seal">鼓</span><span><b>石鼓镇</b><small>卷四 · 石鼓回声</small></span><i>${volumeCompleted(s.hero, "qinglan") ? "沙丘盐盆 · 前往卷四 →" : "完成卷三《青岚山骨》后开启 · 先看盐盆 →"}</i></a>` +
       `<a class="town-link${volumeCompleted(s.hero, "shigu") ? "" : " is-locked"}" href="${withSlot("./jingcheng.html?story=1", second ? 2 : 1)}"><span class="town-seal">灯</span><span><b>京城</b><small>卷五 · 金殿灯书</small></span><i>${volumeCompleted(s.hero, "shigu") ? "奉诏入京 →" : "石鼓完卷后解锁"}</i></a>` +
       "</div>" +
       exploreGroups

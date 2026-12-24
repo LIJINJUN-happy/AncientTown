@@ -168,6 +168,17 @@ export function roofAt(x, z, y, w, d, h, palette = {}) {
   if (!palette.preserve)
     for (let i = 0; i < pos.count; i++)
       tile.attributes.color.setXYZ(i, 0.9, 0.95, 1);
+  // 草棚：沿坡面把顶点明暗织成一束束晒干的稻草，避免整片平涂。
+  if (palette.straw) {
+    const col = tile.attributes.color;
+    for (let i = 0; i < pos.count; i++) {
+      const u = uv[i * 2],
+        v = uv[i * 2 + 1];
+      const strand = 0.85 + 0.21 * Math.pow(Math.abs(Math.sin(u * 57.3 + v * 3.1)), 2);
+      const fleck = 0.943 + 0.09 * Math.abs(Math.sin(i * 12.9898) % 1);
+      col.setXYZ(i, col.getX(i) * strand, col.getY(i) * strand * 0.985 * fleck, col.getZ(i) * strand * 0.93);
+    }
+  }
 
   box(rim, x, y + h, z, ridge + 0.32, 0.12, 0.13);
 }

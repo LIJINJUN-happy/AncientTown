@@ -266,15 +266,18 @@
 
 ## 石鼓镇 3D 镇页与卷五章图重制（2026-12-24）
 
-### 石鼓镇 · 逆水盐埠（卷四）
-- `shigu.html` 现在与青岚 / 临江共用 `town-page.js`、`town.css` 的镇页规范（`data-town="shigu"`），旧的静态 SVG 插画已撤下。纸色 / 印章 / 提示条在 `shigu.css` 改成石砖灰、盐霜白、灯笼金的暖色主题。
-- 外景：`shigu-town.js`（镇志、13 处风物 × 3 页、12 位镇民、相机、镇口）与 `shigu-scene.js`（34 栋石砖民居：四向错缝石块 + 灰缝墙芯 + 石门楣/石窗台，盐仓 / 旧盐仓 / 账房 / 议事棚也同样改砌石砖；九格晒盐坡、半盏茶摊、石鼓台、石鼓楼、石鼓渡栈桥与 6 条船、风灯堤、上游盐道、归帆亭、34 座暖灰石山）。石鼓台的重檐被抬高、进深收窄，红漆鼓面、咸霜潮痕、裂纹与十八铜钉在檐下完整可见。
-- 漫步：`shigu-roam.js` 给 `createTownRoam("shigu", scene)` 提供 13 处风物与 12 位镇民都走得到的格点路网；屋基 / 盐池 / 河面挡住，只留三座栈桥可下水；归帆亭台基是抬高地面。
-- 天色：`town-atmosphere.js` 给石鼓加了盐雾日与夜雾；`town-page.js` 新增 `looks.shigu` 四套色温，`shiguScenery` 统一铺水 / 地纹理，夜里点亮 117 盏风灯（sprite 灯晕 + 地面光池），并让泊船轻摇、盐船夜航。
+### 石鼓镇 · 沙丘盐盆（卷四）
+- `shigu.html` 现在与青岚 / 临江共用 `town-page.js`、`town.css` 的镇页规范（`data-town="shigu"`），旧的静态 SVG 插画已撤下。纸色 / 印章 / 提示条在 `shigu.css` 改成红砖赭、盐霜白、草棚黄的暖色主题；页头小字改为「沙丘盐盆」。
+- 外景：`shigu-town.js`（镇志、13 处风物 × 3 页、12 位镇民、相机、镇口）与 `shigu-scene.js`（34 栋红砖草棚民居：浅泥灰缝 + 错缝红砖 + 石门楣/石窗台 + 木柱木腰檐，顶上是稻草色草棚顶（长短垂穗 + 草绳压脊 + 分层草檐）；盐仓 / 旧盐仓 / 账房 / 议事棚、石鼓台与石鼓楼也换成草顶；九格晒盐坡、半盏茶摊、石鼓盐井、风灯街、北沙盐道、望沙亭与镇口）。
+- 沙丘盆地：`addDune` 用 20×8 的低面数网格画月牙形沙丘（内坡缓、外坡陡、丘角收尖、沙色由赭到金乳白），`buildDuneRing` 沿超椭圆放三圈共 86 座，把镇子整个围在盆底；`shiguLandscape` 再铺一张很大的沙色裙边，缩到最远也不露底。原本的 34 座暖灰石山与 `peak` 引用已删除；`townpages.test.js` 的 `qinglan-mountain` 检查仍为 0，新增 `shigu-dune` 计数 ≥70。
+- 河道移除：`SHIGU_RIVER` / `SHIGU_DECKS` / `townWater` / `buildHarbor` / 泊船与盐帆（含 `shiguBoats` 的动画）都已撤掉；原渡口位置改建成 `buildSaltWell` 的 **石鼓盐井**（青石井台、木辘轳、麻绳吊桶、四柱草棚、白盐堆、木牌），风物 `shiguFerry` 改名「石鼓盐井」并移到井边可走的 (-1.2, 21.3)。原风灯堤 → 风灯街；上游盐道 → 北沙盐道；归帆亭 → 望沙亭（草顶也改暖草色）。`shigu-roam.js` 去掉了 inWater / inDeck 判定，旱地都可走；盐井井台是新障碍，望沙亭台基仍可上。`SHIGU_BOUNDS` 收到 z1=31.2，镇外就是沙丘内沿。
+- 路面与地面：`town-surfaces.js` 的 `paintTownSurfaces(scene, true, true)` 为石鼓选旱土 / 碎石粒两套 canvas 贴图：地面是带砂砾、干裂纹、干草与碎石的黄土；主街、北街、盐道、风灯街与盐井广场等处铺深浅卵石、碎砾、细砂和泥斑。石鼓不再调用 `applyRoofTiles()`，让草顶的固有色（`preserve`）露出来。
+- 文本：`shigu-town.js` 的 subtitle / tagline / intro / highlights 与全部 13 风物、12 镇民、`shigu-barks.js` 的 60 句短话、`shigu-interiors.js` 的茶摊 / 鼓楼台词都改成沙丘盐盆版本：渡口→盐井、船→盐队/盐车、风灯堤→风灯街、上游盐道→北沙盐道、归帆亭→望沙亭；`main.js` 云溪舆图、`town-hud.js` 的页头小字与 `shigu.html` 标题也同步。主故事卷 `volume-shigu.js` 保持原对白不动。
+- 天色：`town-atmosphere.js` 给石鼓加了盐雾日与夜雾；`town-page.js` 的 `looks.shigu` 四套色温中，白天把雾推远（near 76 / far 230）以露出完整沙丘，相机 far 放宽到 420。`shiguScenery` 统一铺旱土 / 碎石粒纹理，夜里点亮 110 个风灯光点（sprite 灯晕 + 地面光池）。
 - 可入屋三间：`shigu-interiors.js` / `shigu-interior-builders.js` 的 `shiguSaltStore`（石鼓盐仓 · 桑青 + 阿秤）、`shiguTea`（半盏茶摊 · 许半盏 + 阿沫）、`shiguDrumTower`（石鼓楼 · 祝九 + 豆子），接入 `TOWN_INTERIORS` 与 `interior-layout.js` 的「货栈 / 铺面 / 楼座」布局。镇页可直接用 `shigu.html?interior=shiguSaltStore`、`shiguTea`、`shiguDrumTower` 验收。
 - 短话：`shigu-barks.js` 给 12 人各写 5 句环境短话（`TOWN_BARKS.shigu`，`bark-lines.test.js` 自动覆盖）。`shigu-life.js` 另添两个挑盐脚夫在主街与盐道上往返。
 - 数据接口：`otherTowns` 末尾加入 `shiguTown`；`interior-layout.js` 的布局表增加 3 个 id；`town-hud.js` 的镇徽换成 `Drum` 图标，页头「去下一镇」按 青岚 → 临江 → 石鼓 → 青岚 轮转；`main.js` 的云溪舆图仍单独保留带锁的石鼓卷四入口，不重复渲染。
-- 测试：`shigu-town.test.js`（镇页数据 / 外景 / 漫步 / 天气与短话）；可入屋三间由扩展后的 `town-interiors.test.js` 和既有的 `interior-walk.test.js` / `interior-character.test.js` 覆盖（全量 51 间、109 个室内人物）。扩展后的 `townpages.test.js` 锁 34 栋 salt-house、1 石鼓楼、1 石鼓台等；`town-roam.test.js` 加入石鼓出生点、盐仓 / 盐池 / 河心 / 栈桥 / 亭基。
+- 测试：`shigu-town.test.js`（镇页数据 / 外景 / 漫步 / 天气与短话）；可入屋三间由扩展后的 `town-interiors.test.js` 和既有的 `interior-walk.test.js` / `interior-character.test.js` 覆盖（全量 51 间、109 个室内人物）。扩展后的 `townpages.test.js` 锁 34 栋 salt-house、1 石鼓楼、1 石鼓台、1 石鼓盐井、86 座沙丘等；`town-roam.test.js` 加入石鼓出生点、盐仓 / 盐池 / 盐井 / 原河床旱地 / 望沙亭台基。
 
 ### 卷五 · 京城章图十景
 - 新模块 `jingcheng-scenes.js`：导出 `CAPITAL_SCENE_KEYS`、`CAPITAL_SITES`、`buildCapitalScene(key)`。十景仍是独立布景，但全部重新造景，并带回 `update(time, dt)`（水纹闪动、转轮、河灯、天灯、旗幡）。`jingcheng.js` 重构为渲染器 / 镜头 / 灯光 / 行走 / 导览的住持者：按景切换 `look`（背景、雾、日光、半球光的温度）、初始 `zoom`（宫门 0.84、长街 0.95 以免切顶）、行走范围 `WALK`、滚轮 / 加减号缩放。

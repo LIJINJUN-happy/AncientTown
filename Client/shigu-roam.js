@@ -1,12 +1,12 @@
 // 石鼓镇的入镇漫步：与 createTownRoam 返回同一个接口（pass / groundAt / route / move）。
 // 碰撞数据由 shiguLandscape() 写在 scene.userData.shiguRoam 里：
-// 屋基 / 陈设用旋转矩形与圆，河面按矩形扣除栈桥，归帆亭台基是抬高地面。
+// 屋基 / 陈设用旋转矩形与圆，望沙亭台基是抬高地面；河道已移除，盆地里的旱地从盐井到沙丘脚都可行走。
 import { shiguTown } from "./shigu-town.js";
 
 export function createShiguRoam(scene) {
   const data = scene.userData?.shiguRoam;
   if (!data) throw new Error("createShiguRoam: shiguLandscape(scene) 需要先运行");
-  const { bounds, river, decks, raised } = data;
+  const { bounds, raised } = data;
   const rects = data.rects.map((r) => ({
     x: r.x,
     z: r.z,
@@ -31,26 +31,6 @@ export function createShiguRoam(scene) {
   const circles = data.circles;
   const spacing = 0.36;
 
-  function inDeck(x, z, pad = 0) {
-    for (const d of decks) {
-      if (
-        x > d.x0 + pad &&
-        x < d.x1 - pad &&
-        z > d.z0 + pad &&
-        z < d.z1 - pad
-      )
-        return d;
-    }
-    return null;
-  }
-  function inWater(x, z, pad = 0) {
-    return (
-      x > river.x0 + pad &&
-      x < river.x1 - pad &&
-      z > river.z0 + pad &&
-      z < river.z1 - pad
-    );
-  }
   function hitsRect(o, x, z, pad = 0) {
     const dx = x - o.x,
       dz = z - o.z;
@@ -70,12 +50,9 @@ export function createShiguRoam(scene) {
     for (const r of rects) if (hitsRect(r, x, z, pad)) return false;
     for (const c of circles)
       if (Math.hypot(x - c.x, z - c.z) < c.r + pad) return false;
-    if (inWater(x, z, pad) && !inDeck(x, z, pad + 0.02)) return false;
     return true;
   }
   function groundAt(x, z) {
-    const deck = inDeck(x, z, 0);
-    if (deck) return deck.y;
     for (const u of raised || [])
       if (x >= u.x0 && x <= u.x1 && z >= u.z0 && z <= u.z1) return u.y;
     return 0.024;
