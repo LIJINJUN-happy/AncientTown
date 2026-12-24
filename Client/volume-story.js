@@ -2,6 +2,7 @@ import linjiang from "./volume-linjiang.js";
 import qinglan from "./volume-qinglan.js";
 import jingcheng from "./volume-jingcheng.js";
 import shigu from "./volume-shigu.js";
+import { activityForStep, activitySolved } from "./volume-activities.js";
 
 // 卷一《空头郡主》完结后按临江→青岚→石鼓的顺序解锁。
 export const volumes = [linjiang, qinglan, shigu, jingcheng];
@@ -72,7 +73,7 @@ export function nextVolume(id) {
   return index >= 0 ? (volumes[index + 1] ?? null) : null;
 }
 
-export function completeVolumeStep(hero, id, choiceId) {
+export function completeVolumeStep(hero, id, choiceId, activityState = null) {
   const volume = volumeById[id];
   if (!volume) return null;
   if (volume.echoes && !volumeUnlocked(hero, id)) return null;
@@ -80,6 +81,8 @@ export function completeVolumeStep(hero, id, choiceId) {
   const state = hero.volumeStory[id];
   const step = volume.steps[state.step];
   if (!step) return null;
+  const activity = activityForStep(step.id);
+  if (activity && !activitySolved(activity, activityState)) return null;
   let choice = null;
   if (step.choices) {
     choice = step.choices.find((option) => option.id === choiceId);

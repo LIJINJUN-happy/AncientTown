@@ -12,6 +12,12 @@ import {
   nextVolume,
   reputationTier,
 } from "./volume-story.js";
+import {
+  activityForStep,
+  activityInitialState,
+  activitySolved,
+  advanceVolumeActivity,
+} from "./volume-activities.js";
 
 const esc = (value) =>
   String(value)
@@ -63,6 +69,8 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
   let page = 0;
   let chosen = null;
   let lastResult = null;
+  let activityState = null;
+  let activityMessage = "";
 
   const entry = document.createElement("button");
   entry.type = "button";
@@ -128,6 +136,8 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
         page = 0;
         chosen = null;
         lastResult = null;
+        activityState = null;
+        activityMessage = "";
       }
     }
     show();
@@ -141,6 +151,7 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
   }
   function readerHtml(hero, step) {
     const pages = volume.echoes ? courtPages(step, hero) : step.pages;
+    const activity = activityForStep(step.id);
     const state = hero.volumeStory[volume.id];
     const total = volume.steps.length;
     const pct = Math.round((state.step / total) * 100);
@@ -152,6 +163,8 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
         <p class="vs-where">${esc(step.where)}　·　${esc(step.cast)}</p>
         <blockquote class="vs-epigraph">${esc(volume.epigraph)}</blockquote>
         <p class="vs-intro">${esc(volume.intro)}</p>`;
+      if (activity)
+        body += `<p class="vs-activity-note">这一节还要亲手做一件小事：<b>${esc(activity.title)}</b></p>`;
       buttons = `<button type="button" class="vs-primary" data-vs="start">翻开本节</button>`;
     } else if (view === "reader") {
       const isOutcome = chosen !== null;
@@ -175,7 +188,9 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
                 `<button type="button" class="vs-choice" data-vs="choose" data-choice="${esc(option.id)}"><span>${index + 1}</span>${esc(option.label)}</button>`,
             )
             .join("")}</div>`;
-        } else
+        } else if (activity)
+          buttons = `<button type="button" class="vs-primary" data-vs="begin-activity">动手试试 · ${esc(activity.title)}</button>`;
+        else
           buttons = `<button type="button" class="vs-primary" data-vs="finish">完成本节</button>`;
       }
     }
@@ -189,9 +204,114 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
       <div class="vs-body">${body}</div>
       <footer class="vs-foot">${buttons}<button type="button" class="vs-quiet" data-vs="close">暂合卷册</button></footer>`;
   }
+  function activityBody(activity, state) {
+    const done = activitySolved(activity, state);
+    const disabled = done ? " disabled" : "";
+    if (activity.type === "order") {
+      const picked = state.picked || [];
+      const options = activity.options
+        .map((option) => {
+          const index = picked.indexOf(option.id);
+          return `<button type="button" class="vs-act${index >= 0 ? " is-picked" : ""}" data-vs="act" data-kind="order" data-value="${esc(option.id)}"${disabled}><span>${index >= 0 ? index + 1 : "·"}</span>${esc(option.label)}</button>`;
+        })
+        .join("");
+      return `<div class="vs-act-grid">${options}</div>
+        <p class="vs-activity-progress">已排：${esc(picked.map((id) => activity.options.find((option) => option.id === id)?.label || id).join(" → ") || "还没点选")}</p>`;
+    }
+    if (activity.type === "select") {
+      const picked = state.picked || [];
+      const options = activity.options
+        .map(
+          (option) =>
+            `<button type="button" class="vs-act vs-act-check${picked.includes(option.id) ? " is-picked" : ""}" data-vs="act" data-kind="select" data-value="${esc(option.id)}" aria-pressed="${picked.includes(option.id)}"${disabled}><span>${picked.includes(option.id) ? "✓" : "·"}</span>${esc(option.label)}</button>`,
+        )
+        .join("");
+      return `<div class="vs-act-grid">${options}</div>
+        <p class="vs-activity-progress">已选 ${picked.length} 条要点</p>`;
+    }
+    if (activity.type === "sort") {
+      const rows = activity.items
+        .map((item) => {
+          const current = state.placed?.[item.id];
+          const bins = activity.bins
+            .map(
+              (bin) =>
+                `<button type="button" class="vs-sort-bin${current === bin.id ? " is-chosen" : ""}" data-vs="act" data-kind="sort" data-item="${esc(item.id)}" data-bin="${esc(bin.id)}" aria-pressed="${current === bin.id}"${disabled}>${esc(bin.label)}</button>`,
+            )
+            .join("");
+          return `<div class="vs-sort-item"><span class="vs-sort-label">${esc(item.label)}</span><span class="vs-sort-bins">${bins}</span></div>`;
+        })
+        .join("");
+      const placed = activity.items.filter(
+        (item) => state.placed?.[item.id],
+      ).length;
+      return `<div class="vs-sort-list">${rows}</div>
+        <p class="vs-activity-progress">已归位 ${placed} / ${activity.items.length} 件</p>`;
+    }
+    if (activity.type === "turn") {
+      const directions = activity.directions || ["北", "东", "南", "西"];
+      const dials = activity.dials
+        .map((dial, index) => {
+          const turn = state.turns?.[index] ?? dial.start ?? 0;
+          return `<button type="button" class="vs-dial" data-vs="act" data-kind="turn" data-value="${esc(dial.id)}" aria-label="旋转${esc(dial.label)}"${disabled}><span class="vs-dial-arrow" style="transform:rotate(${turn * 90}deg)" aria-hidden="true">↑</span><span class="vs-dial-copy"><b>${esc(dial.label)}</b><small>${esc(dial.goal)}</small><em>灯口朝${esc(directions[turn])}</em></span></button>`;
+        })
+        .join("");
+      return `<div class="vs-dials">${dials}</div>`;
+    }
+    if (activity.type === "balance") {
+      const picked = state.picked || [];
+      const total = activity.weights
+        .filter((weight) => picked.includes(weight.id))
+        .reduce((sum, weight) => sum + weight.value, 0);
+      const weights = activity.weights
+        .map(
+          (weight) =>
+            `<button type="button" class="vs-weight${picked.includes(weight.id) ? " is-picked" : ""}" data-vs="act" data-kind="balance" data-value="${esc(weight.id)}" aria-pressed="${picked.includes(weight.id)}"${disabled}><b>${esc(weight.label)}</b></button>`,
+        )
+        .join("");
+      return `<div class="vs-weigh-note"><span>盐盘：标准盐 <b>十六两</b></span><span>秤砣：已取 <b>${picked.length} / ${activity.pickCount}</b> 枚，合计 <b>${total} 两</b></span></div>
+        <div class="vs-weights">${weights}</div>
+        <p class="vs-activity-progress">目标：${esc(activity.target)} ${esc(activity.unit)}，只能取 ${activity.pickCount} 枚</p>`;
+    }
+    return "";
+  }
+  function activityHtml(hero, step) {
+    const activity = activityForStep(step.id);
+    const state = activityState || activityInitialState(activity);
+    const done = activitySolved(activity, state);
+    const total = volume.steps.length;
+    const stepNo = hero.volumeStory[volume.id].step;
+    const pct = Math.round((stepNo / total) * 100);
+    const kinds = {
+      order: "排次序",
+      select: "选要点",
+      sort: "归位",
+      turn: "转灯位",
+      balance: "校秤",
+    };
+    const message = activityMessage || (done ? activity.success : "");
+    const messageClass = `vs-activity-message${!done && activityMessage ? " is-error" : ""}`;
+    return `<header class="vs-head">
+        <span class="vs-seal">${esc(volume.seal)}</span>
+        <span><small>${esc(volume.volumeLabel)}　${esc(volume.title)}</small><b>${esc(step.title)}</b></span>
+        <button type="button" class="vs-close" data-vs="close" aria-label="合上卷册">×</button>
+      </header>
+      <div class="vs-meter"><span style="width:${pct}%"></span></div>
+      <p class="vs-meter-label">${esc(meter(hero))}　｜　本卷 ${Math.min(stepNo + 1, total)} / ${total} 节</p>
+      <div class="vs-body vs-activity" data-activity="${esc(activity.type)}">
+        <p class="vs-kicker">${esc(volume.volumeLabel)} · ${esc(volume.acts[step.act])} · 动手小记 · ${esc(kinds[activity.type] || "小游戏")}</p>
+        <h2>${esc(activity.title)}</h2>
+        <p class="vs-where">${esc(step.where)}　·　${esc(step.cast)}</p>
+        <p class="vs-activity-prompt">${esc(activity.prompt)}</p>
+        ${activityBody(activity, state)}
+        <p class="${messageClass}" role="status">${esc(message)}</p>
+      </div>
+      <footer class="vs-foot">${done ? `<button type="button" class="vs-primary" data-vs="finish-activity">${esc(step.action || "落笔收束")}</button>` : `<button type="button" class="vs-quiet" data-vs="reset-activity">重新来过</button>`}<button type="button" class="vs-quiet" data-vs="close">暂合卷册</button></footer>`;
+  }
   function doneHtml(hero, result) {
     const step = result.step;
     const nextStep = currentVolumeStep(hero, volume.id);
+    const activity = activityForStep(step.id);
     return `<header class="vs-head">
         <span class="vs-seal">${esc(volume.seal)}</span>
         <span><small>${esc(volume.volumeLabel)}　${esc(volume.title)}</small><b>${result.complete ? "本卷完" : "本节已落笔"}</b></span>
@@ -203,6 +323,7 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
         <div class="vs-outcome">${esc(step.pages[step.pages.length - 1].split("｜").slice(1).join("｜"))}</div>
         <p class="vs-reward">${volume.echoes ? "回响 +" + step.rep + " · " + esc(meter(hero)) : esc(volume.town) + "镇望 +" + step.rep + " → " + result.reputation + " / 100 · " + reputationTier(result.reputation)}</p>
         ${step.choices && result.choice ? `<p class="vs-choice-note">你选了「${esc(result.choice.label)}」：${esc(result.choice.outcome)}</p>` : ""}
+        ${activity ? `<p class="vs-activity-note">动手小记完成：${esc(activity.success)}</p>` : ""}
       </div>
       <footer class="vs-foot">${
         result.complete
@@ -243,6 +364,14 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
       return;
     }
     if (step.scene) onScene?.(step.scene);
+    if (view === "activity") {
+      if (!activityForStep(step.id) || !activityState) {
+        view = "reader";
+        return render();
+      }
+      panel.innerHTML = activityHtml(hero, step);
+      return;
+    }
     panel.innerHTML = readerHtml(hero, step);
   }
   entry.addEventListener("click", open);
@@ -256,6 +385,8 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
       view = "reader";
       page = 0;
       chosen = null;
+      activityState = null;
+      activityMessage = "";
       return render();
     }
     if (action === "next-page") {
@@ -266,9 +397,50 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
       chosen = target.dataset.choice;
       return render();
     }
+    if (action === "begin-activity") {
+      const step = currentVolumeStep(heroState(), volume.id);
+      const activity = activityForStep(step?.id);
+      if (!activity) return;
+      activityState = activityInitialState(activity);
+      activityMessage = "";
+      view = "activity";
+      return render();
+    }
+    if (action === "reset-activity") {
+      const step = currentVolumeStep(heroState(), volume.id);
+      const activity = activityForStep(step?.id);
+      if (!activity) return;
+      activityState = activityInitialState(activity);
+      activityMessage = "";
+      return render();
+    }
+    if (action === "finish-activity") {
+      const hero = heroState();
+      const result = completeVolumeStep(hero, volume.id, chosen, activityState);
+      if (!result) return;
+      save.hero = hero;
+      writeSave(slot, save);
+      lastResult = result;
+      view = "done";
+      return render();
+    }
+    if (action === "act") {
+      const step = currentVolumeStep(heroState(), volume.id);
+      const activity = activityForStep(step?.id);
+      if (!activity || !activityState) return;
+      const kind = target.dataset.kind;
+      const payload =
+        kind === "sort"
+          ? { kind, item: target.dataset.item, bin: target.dataset.bin }
+          : { kind, id: target.dataset.value };
+      const result = advanceVolumeActivity(activity, activityState, payload);
+      activityState = result.state;
+      activityMessage = result.message || "";
+      return render();
+    }
     if (action === "finish") {
       const hero = heroState();
-      const result = completeVolumeStep(hero, volume.id, chosen);
+      const result = completeVolumeStep(hero, volume.id, chosen, activityState);
       if (!result) return;
       save.hero = hero;
       writeSave(slot, save);
@@ -281,6 +453,8 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
       page = 0;
       chosen = null;
       lastResult = null;
+      activityState = null;
+      activityMessage = "";
       return render();
     }
   });
