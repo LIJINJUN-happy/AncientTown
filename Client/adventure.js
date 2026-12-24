@@ -81,7 +81,8 @@ export function adventure(s, ui) {
     page = 0,
     tiles = null,
     error = "",
-    lastStatus = "";
+    lastStatus = "",
+    openingDone = null;
   const canEnter = (id) => !!ui.enterInterior && !!ui.hasInterior?.(id);
   const avatar = (n) =>
     `<img class="avatar" src="${ui.view().faces[n]}" alt="">`;
@@ -212,13 +213,18 @@ export function adventure(s, ui) {
     dialog.hidden = false;
     draw();
   }
+  function beginPrologue(data, done) {
+    openingDone = done ?? null;
+    begin({ ...data, prologue: true, locked: true });
+  }
   function draw() {
     const task = scene.task;
     const [who, line] = scene.pages[page].split("｜");
     const person = faces.indexOf(who);
     const last = page === scene.pages.length - 1;
     const puzzle = task?.puzzle;
-    let body = `<div class="speech">${person >= 0 ? avatar(person) : ""}<div><small>${scene.title}　·　${page + 1} / ${scene.pages.length}</small><b>${who}${person >= 0 ? "<em>" + roles[person] + "</em>" : ""}</b><p>${line}</p></div></div>`;
+    const roleLabel = person >= 0 ? roles[person] : (scene.cast?.[who] ?? "");
+    let body = `<div class="speech">${person >= 0 ? avatar(person) : ""}<div><small>${scene.title}　·　${page + 1} / ${scene.pages.length}</small><b>${who}${roleLabel ? "<em>" + roleLabel + "</em>" : ""}</b><p>${line}</p></div></div>`;
     let actions = "";
     if (tiles) {
       const water = puzzle === "canal",
@@ -249,8 +255,9 @@ export function adventure(s, ui) {
         "confirm",
       );
     }
-    dialog.innerHTML = `<article role="dialog" aria-modal="true" aria-label="${scene.title}" class="paper ${tiles ? "board" : ""}">${command("leave", "×", "leave")}${body}<div class="answers">${actions}</div></article>`;
-    q(".leave").setAttribute("aria-label", "暂时离开");
+    const close = scene.locked ? "" : command("leave", "×", "leave");
+    dialog.innerHTML = `<article role="dialog" aria-modal="true" aria-label="${scene.title}" class="paper ${tiles ? "board" : ""}${scene.prologue ? " prologue-sheet" : ""}">${close}${body}<div class="answers">${actions}</div></article>`;
+    if (close) q(".leave").setAttribute("aria-label", "暂时离开");
   }
   function approach(id, sellId, tab) {
     ui.play();
@@ -365,6 +372,13 @@ export function adventure(s, ui) {
     if (task?.choices && !choice) return;
     if (task?.puzzle && !tiles) return puzzle();
     if (task && !solved(task.puzzle, tiles)) return;
+    if (scene.prologue) {
+      const done = openingDone;
+      openingDone = null;
+      shut();
+      done?.();
+      return;
+    }
     const before = rank(p);
     let msg = task ? complete(s, id, tiles, choice) : scene.effect?.();
     if (msg) {
@@ -455,6 +469,7 @@ export function adventure(s, ui) {
     interact,
     approach,
     approachEntrance,
+    beginPrologue,
     shut,
     proceed,
     benefits,
@@ -463,6 +478,9 @@ export function adventure(s, ui) {
     },
     get finale() {
       return scene?.finale;
+    },
+    get opening() {
+      return !!scene?.prologue && !dialog.hidden;
     },
   };
 }

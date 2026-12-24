@@ -2,6 +2,8 @@ import { backpack } from "./ui/backpack.js";
 import "./ui/backpack.css";
 import { createInteriorPage, hasInterior, INTERIORS } from "./interior.js";
 import "./interior.css";
+import { PROLOGUE, finishPrologue, needsPrologue } from "./prologue.js";
+import "./prologue.css";
 import "./barks.css";
 import { districtAt, output } from "./districts.js";
 import { world } from "./world.js";
@@ -489,7 +491,7 @@ function enterInterior(id, options = {}) {
     show("bag", { key: id, sellId: options.sellId, tab: options.tab });
   return true;
 }
-function leaveInterior() {
+function leaveInterior(quiet = false) {
   if (!insideId) return;
   const room = INTERIORS[insideId];
   interior.exit();
@@ -498,7 +500,38 @@ function leaveInterior() {
   view.walker.stop();
   render();
   save();
-  notify(`走出${room.name}，${room.exitLabel}`);
+  if (!quiet) notify(`走出${room.name}，${room.exitLabel}`);
+}
+function showChapterArrival() {
+  for (const old of document.querySelectorAll("#chapter-arrival"))
+    old.remove();
+  const card = document.createElement("div");
+  card.id = "chapter-arrival";
+  card.setAttribute("role", "status");
+  card.innerHTML =
+    "<small>序章终 · 靖王府</small><b>云溪 · 柳溪渡</b><span>卷一 · 空头郡主　｜　一纸封邑</span>";
+  document.body.append(card);
+  setTimeout(() => card.classList.add("out"), 2500);
+  setTimeout(() => {
+    card.remove();
+    notify("已到柳溪渡 · 去与船夫陆舟交谈");
+  }, 3200);
+}
+function beginPrologue() {
+  if (insideId || book.active) return false;
+  document.body.classList.add("opening");
+  if (!enterInterior(PROLOGUE.entrance)) {
+    document.body.classList.remove("opening");
+    return false;
+  }
+  save();
+  book.beginPrologue(PROLOGUE, () => {
+    finishPrologue(s);
+    document.body.classList.remove("opening");
+    leaveInterior(true);
+    showChapterArrival();
+  });
+  return true;
 }
 function openInteriorShop() {
   if (!insideId) return "";
@@ -537,6 +570,12 @@ document.addEventListener("visibilitychange", () => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+  if (book.opening) {
+    if (e.code === "KeyE" && !e.repeat) book.proceed();
+    if (e.code === "KeyE" || e.key === "Escape" || e.key === "Tab")
+      e.preventDefault();
+    return;
+  }
   if (tab === "bag") {
     if (e.code === "KeyB" && !e.repeat) show("");
     return;
@@ -626,4 +665,6 @@ if (hasInterior(requestedInterior)) {
     dirty = true;
   }
   enterInterior(requestedInterior);
+} else if (!seasonPreview && needsPrologue(s)) {
+  beginPrologue();
 }

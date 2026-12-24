@@ -66,6 +66,9 @@ export const units = {
 export function start() {
   return {
     hero: createJourney(),
+    // 新档先在靖王府序章中开场；旧档没有这个字段，见 restore() 的迁移，
+    // 不会把已经在云溪玩了很久的玩家重新送进序章。
+    prologueSeen: false,
     day: 0,
     hour: 9,
     pop: 28,
@@ -94,6 +97,7 @@ export function restore(data) {
   )
     return start();
   const s = { ...start(), ...data };
+  if (!Object.hasOwn(data, "prologueSeen")) s.prologueSeen = true;
   s.hero = restoreJourney(data.hero);
   s.levels = sites.map((_, i) => data.levels[i] ?? 1);
   return s;
