@@ -634,7 +634,7 @@ function cloudStripe(ctx, x, y, z, w, d = 0.02, color = P.gold, ry = 0) {
 const SITE_INFO = {
   city: {
     name: "京城",
-    note: "四面城垣合围，御街直通宫城。点街上的匾额可入十处旧景，其余铺面只是京城街景。",
+    note: "城墙围出更大的京城，两坊一街又添三十二家只供观看的商铺；点街匾可入十处旧景。",
     look: {
       bg: 0xead7b3,
       sunColor: 0xffe3b2,
@@ -643,16 +643,16 @@ const SITE_INFO = {
       ground: 0x9b8a70,
       hemi: 2.02,
     },
-    zoom: 0.4,
+    zoom: 0.29,
     hero: [0, 0.035, 21.4],
     landmarks: [
       [
-        "九门城垣",
-        "青砖脚、垛口与四角楼合围着整座京城。南门重檐金瓦正对御街，鼓乐从这里一路通到宫城。",
+        "城垣角楼",
+        "青砖脚、垛口、四角楼与东西城楼合抱着扩宽后的京城。南门重檐金瓦正对御街，鼓乐从这里一路通到宫城。",
       ],
       [
         "朱雀长街",
-        "南北御道一条金线，两侧是成排的茶楼、药局、当铺、书肆和布庄；酒旗、招幌和石灯层层点起。",
+        "南北御道一条金线，两侧是十二座茶楼、药局、当铺与书肆；东西两坊和南门内街又铺开三十二家客栈、酒家、茶庄、银楼、绸行和小吃铺，招幌与石灯层层点起。",
       ],
       [
         "宫城金瓦",
@@ -3343,7 +3343,7 @@ function buildBridge(ctx) {
 // 东西长街、成排不进入的铺面，和白虎街旁的靖王府、都水监与北河。
 
 export const CAPITAL_CITY_PLACES = Object.freeze([
-  { key: "street", name: "京城南门", x: 0, y: 7.3, z: 24.4 },
+  { key: "street", name: "京城南门", x: 0, y: 7.3, z: 32.9 },
   { key: "inn", name: "南门客馆", x: 11.4, y: 4.9, z: 18.9 },
   { key: "tea", name: "长街茶楼", x: -11.4, y: 4.9, z: 11.5 },
   { key: "mansion", name: "听雁堂", x: -19.5, y: 5.3, z: -13.9 },
@@ -3353,6 +3353,66 @@ export const CAPITAL_CITY_PLACES = Object.freeze([
   { key: "dock", name: "北河官舫", x: -15.5, y: 3.2, z: -28.2 },
   { key: "sluice", name: "北河旧闸", x: 17.1, y: 2.5, z: -28.2 },
   { key: "bridge", name: "归雁桥", x: 7.2, y: 2.7, z: -28.3 },
+]);
+
+// 东西两坊与南门内街的烟火铺面：只做街景，不加入 CAPITAL_CITY_PLACES，
+// 因而不会生成可点街匾、入口或任务按钮。坐标放在 EAST/WEST 的城墙内。
+export const CAPITAL_CITY_HOUSES = Object.freeze([
+  { x: -28.9, z: 19.0, floors: 3, sign: "悦来客栈" },
+  { x: -28.9, z: 11.6, floors: 1, sign: "回春堂" },
+  { x: -28.9, z: 4.2, floors: 2, sign: "德兴号" },
+  { x: -28.9, z: -3.2, floors: 1, sign: "老周羊汤" },
+  { x: -28.9, z: -10.6, floors: 1, sign: "顺发车行" },
+  { x: -28.9, z: -18.0, floors: 2, sign: "宝华银楼" },
+  { x: -36.3, z: 19.0, floors: 1, sign: "墨香阁" },
+  { x: -36.3, z: 11.6, floors: 2, sign: "万盛米铺" },
+  { x: -36.3, z: 4.2, floors: 2, sign: "聚丰茶庄" },
+  { x: -36.3, z: -3.2, floors: 1, sign: "永和面馆" },
+  { x: -36.3, z: -10.6, floors: 1, sign: "清心香铺" },
+  { x: -36.3, z: -18.0, floors: 1, sign: "锦绣裁缝" },
+  { x: 28.9, z: 19.0, floors: 3, sign: "松鹤楼" },
+  { x: 28.9, z: 11.6, floors: 2, sign: "益寿堂" },
+  { x: 28.9, z: 4.2, floors: 2, sign: "通宝钱号" },
+  { x: 28.9, z: -3.2, floors: 1, sign: "墨缘斋" },
+  { x: 28.9, z: -10.6, floors: 1, sign: "庆丰包子" },
+  { x: 28.9, z: -18.0, floors: 2, sign: "金玉满堂" },
+  { x: 36.3, z: 19.0, floors: 1, sign: "得月茶坊" },
+  { x: 36.3, z: 11.6, floors: 2, sign: "宝盛银号" },
+  { x: 36.3, z: 4.2, floors: 1, sign: "天成当铺" },
+  { x: 36.3, z: -3.2, floors: 1, sign: "三味书屋" },
+  { x: 36.3, z: -10.6, floors: 2, sign: "鸿运酒家" },
+  { x: 36.3, z: -18.0, floors: 1, sign: "瑞福绸行" },
+  { x: -36.3, z: 28.4, floors: 1, sign: "福源酱园" },
+  { x: -28.9, z: 28.4, floors: 2, sign: "锦泰绸庄" },
+  { x: -19.85, z: 28.4, floors: 2, sign: "长乐戏园" },
+  { x: -11.4, z: 28.4, floors: 2, sign: "春风茶社" },
+  { x: 11.4, z: 28.4, floors: 2, sign: "瑞和轩" },
+  { x: 19.85, z: 28.4, floors: 2, sign: "大德通号" },
+  { x: 28.9, z: 28.4, floors: 2, sign: "聚宝楼" },
+  { x: 36.3, z: 28.4, floors: 1, sign: "东来顺号" },
+]);
+
+// 只供观看的街头行人：[横坐标 x, 一条纵向街巷的两端 z, 人物样式, 往返速度]。
+// 他们由更新的 sin 相位沿巷往返，不加入任何可点街匾或对话框。
+export const CAPITAL_CITY_WALKERS = Object.freeze([
+  [-2.25, 18.2, 3.6, 0, 0.095],
+  [2.05, 14.8, -0.5, 1, 0.085],
+  [-1.65, 8.6, 1.2, 2, 0.073],
+  [2.45, 4.1, -1.9, 3, 0.09],
+  [-2.4, 23.6, 31.1, 4, 0.084],
+  [2.45, 24.6, 31.4, 5, 0.091],
+  [0.45, 1.4, 20.4, 6, 0.074],
+  [-3.0, 5.6, 19.5, 7, 0.081],
+  [-24.8, -2.0, 19.8, 0, 0.1],
+  [-24.8, 22.1, 31.2, 1, 0.088],
+  [24.8, -1.0, 19.8, 2, 0.094],
+  [24.8, 22.2, 31.2, 3, 0.085],
+  [-25.2, -20.0, -7.8, 4, 0.07],
+  [24.9, -20.0, -7.4, 5, 0.078],
+  [-2.45, 0.2, 17.4, 6, 0.079],
+  [1.7, 1.5, 21.0, 7, 0.087],
+  [-24.8, -0.5, 18.9, 2, 0.073],
+  [24.8, 0.1, 18.4, 0, 0.077],
 ]);
 
 function cityWallX(ctx, x0, x1, z) {
@@ -3596,22 +3656,175 @@ function cityMoonBridge(ctx, x) {
   }
 }
 
+function cityWardWindow(x, y, z, w, h, lit = true) {
+  bx(P.woodDark, x, y, z, w + 0.1, h + 0.1, 0.055);
+  bx(lit ? "#f4ce7e" : "#66513d", x, y, z + 0.036, w, h, 0.036);
+  for (const sx of [-1, 1])
+    bx(P.woodDark, x + (sx * w) / 4, y, z + 0.07, 0.035, h, 0.024);
+  for (const sy of [-1, 1])
+    bx(P.woodDark, x, y + (sy * h) / 4, z + 0.07, w, 0.03, 0.024);
+}
+
+function cityWardHouse(ctx, x, z, o = {}) {
+  const g = ctx.stage;
+  const w = o.w ?? 5.8;
+  const d = o.d ?? 3.1;
+  const floors = o.floors ?? 1;
+  const roof = o.roof ?? ROOF_GREEN;
+  const wall = o.wall ?? "#e0d0ae";
+  const timber = P.woodDark;
+  bx(P.stoneDark, x, FY + 0.13, z, w + 0.28, 0.26, d + 0.28);
+  bx(P.stoneLight, x, FY + 0.25, z, w + 0.1, 0.08, d + 0.1);
+  let y = FY + 0.29;
+  const fh = 1.43;
+  for (let f = 0; f < floors; f++) {
+    bx(wall, x, y + fh / 2, z, w, fh, d);
+    bx(timber, x, y + 0.07, z, w + 0.03, 0.12, d + 0.03);
+    bx(timber, x, y + fh - 0.06, z, w + 0.05, 0.12, d + 0.05);
+    for (const side of [-1, 1]) {
+      bx(
+        timber,
+        x + side * (w / 2 - 0.06),
+        y + fh / 2,
+        z + d / 2 + 0.01,
+        0.16,
+        fh,
+        0.09,
+      );
+      bx(
+        timber,
+        x + side * (w / 2 - 0.06),
+        y + fh / 2,
+        z - d / 2 - 0.01,
+        0.16,
+        fh,
+        0.09,
+      );
+    }
+    if (f === 0) {
+      bx(timber, x, y + 0.7, z + d / 2 + 0.045, w * 0.25, 1.1, 0.06);
+      bx(P.woodLight, x, y + 0.69, z + d / 2 + 0.08, w * 0.19, 0.96, 0.035);
+      bx("#4e3022", x, y + 0.69, z + d / 2 + 0.103, 0.035, 0.94, 0.022);
+      for (const dx of [-0.15, 0.15])
+        for (const dy of [-0.17, 0.17])
+          bx(
+            P.gold,
+            x + dx * w,
+            y + 0.69 + dy,
+            z + d / 2 + 0.107,
+            0.05,
+            0.05,
+            0.02,
+          );
+      for (const side of [-1, 1])
+        cityWardWindow(
+          x + side * w * 0.31,
+          y + 0.91,
+          z + d / 2 + 0.045,
+          w * 0.2,
+          0.66,
+        );
+      bx(P.stoneLight, x, FY + 0.085, z + d / 2 + 0.3, w * 0.33, 0.15, 0.4);
+    } else {
+      bx(timber, x, y + 0.17, z + d / 2 + 0.35, w * 0.9, 0.08, 0.48);
+      for (let k = 0; k <= 8; k++)
+        bx(
+          timber,
+          x - w * 0.42 + (k * w * 0.84) / 8,
+          y + 0.38,
+          z + d / 2 + 0.56,
+          0.06,
+          0.42,
+          0.06,
+        );
+      bx(timber, x, y + 0.58, z + d / 2 + 0.57, w * 0.9, 0.055, 0.06);
+      for (const side of [-1, 1])
+        cityWardWindow(
+          x + side * w * 0.26,
+          y + 0.95,
+          z + d / 2 + 0.045,
+          w * 0.25,
+          0.62,
+        );
+    }
+    y += fh;
+    if (f < floors - 1) mroof(x, z, y - 0.07, w + 0.76, d + 0.68, 0.26, roof);
+  }
+  if (o.awning) {
+    const awningY = FY + 0.29 + 1.34;
+    sbox(g, x, awningY, z + d / 2 + 0.42, w * 0.73, 0.075, 0.62, o.awning, {
+      rx: 0.15,
+    });
+    sbox(
+      g,
+      x,
+      awningY - 0.05,
+      z + d / 2 + 0.715,
+      w * 0.73,
+      0.05,
+      0.07,
+      P.gold,
+      {
+        shadow: false,
+      },
+    );
+  }
+  const rise = o.rise ?? 0.84;
+  mroof(x, z, y - 0.06, w + 1.03, d + 0.99, rise, roof);
+  bx(P.goldDark, x, y + rise + 0.06, z, 0.14, 0.16, 0.48);
+  if (o.sign)
+    plaque(
+      ctx,
+      o.sign,
+      x,
+      y - 0.46,
+      z + d / 2 + 0.17,
+      Math.min(w * 0.6, 2.03),
+      0.43,
+      {
+        bg: o.signBg || "#4a3024",
+        w: 512,
+        h: 160,
+      },
+    );
+  if (o.lampCount) {
+    lamp(ctx, x - w * 0.32, y - 1.02, z + d / 2 + 0.44, { scale: 0.76 });
+    if (o.lampCount > 1)
+      lamp(ctx, x + w * 0.32, y - 1.02, z + d / 2 + 0.44, { scale: 0.76 });
+  }
+  if (o.banner) {
+    bx(P.woodDark, x + w * 0.43, y - 0.14, z + d / 2 + 0.3, 0.06, 1.16, 0.06);
+    bannerStrip(
+      ctx,
+      x + w * 0.43,
+      y - 0.22,
+      z + d / 2 + 0.32,
+      0.27,
+      0.57,
+      o.banner,
+      {
+        motif: true,
+      },
+    );
+  }
+}
+
 function buildCity(ctx) {
   const g = ctx.stage;
-  const SOUTH = 24.7,
+  const SOUTH = 33.2,
     NORTH = -24.7,
-    WEST = -26.4,
-    EAST = 26.4;
+    WEST = -42.6,
+    EAST = 42.6;
   const PAL_X = 12.7,
     PAL_S = -4.85,
     PAL_N = -22.7;
 
   // 城外薄土与城内青石，整块地台稍微抬起，让城像一方摊开的京城总图。
-  bx("#978f79", 0, -0.24, -1.2, 66, 0.4, 64);
-  bx("#7d7766", 0, -0.035, -1.2, 57, 0.08, 55);
-  tileFloor(-25.8, 25.8, -23.7, 23.7, "#b3a78f", "#a89c85", 2.1, 0.006, 0.04);
-  tileFloor(-3.55, 3.55, -3.1, 23.2, "#dfcfac", "#d4c3a0", 1.42, 0.012, 0.04);
-  tileFloor(-24.7, 24.7, -3.15, 2.28, "#cabc9e", "#c0b192", 1.75, 0.012, 0.04);
+  bx("#978f79", 0, -0.24, 3.5, 104, 0.4, 80);
+  bx("#7d7766", 0, -0.035, 3.5, 92, 0.08, 68);
+  tileFloor(-41.7, 41.7, -23.8, 32.6, "#b3a78f", "#a89c85", 2.1, 0.006, 0.04);
+  tileFloor(-3.55, 3.55, -3.1, 31.8, "#dfcfac", "#d4c3a0", 1.42, 0.012, 0.04);
+  tileFloor(-25.5, 25.5, -3.15, 2.28, "#cabc9e", "#c0b192", 1.75, 0.012, 0.04);
   tileFloor(-10.4, 10.4, -21.7, -4.1, "#d2c2a1", "#c8b795", 1.8, 0.012, 0.04);
 
   // 四边城墙。南墙留正南门，北墙留北安门；东、西以角楼与水关式小楼收头。
@@ -3622,25 +3835,30 @@ function buildCity(ctx) {
   cityWallZ(ctx, NORTH + 0.1, SOUTH - 0.1, WEST);
   cityWallZ(ctx, NORTH + 0.1, SOUTH - 0.1, EAST);
   for (const sx of [-1, 1])
-    for (const sz of [-1, 1])
-      cityWatchTower(ctx, sx * 25.3, sz * 23.3, ROOF_BLUE);
-  for (const sx of [-1, 1]) cityWatchTower(ctx, sx * 25.3, 1.7, ROOF_GREEN);
+    for (const z of [NORTH + 1.4, SOUTH - 1.4])
+      cityWatchTower(ctx, sx * (EAST - 1.3), z, ROOF_BLUE);
+  for (const sx of [-1, 1])
+    cityWatchTower(ctx, sx * (EAST - 1.3), (NORTH + SOUTH) / 2, ROOF_GREEN);
   cityGateTower(ctx, 0, SOUTH, 7.5, "京城南门", ROOF_GOLD);
   cityGateTower(ctx, 0, NORTH, 4.25, "北安门", ROOF_GREEN);
 
   // 城墙外围的绿坡与零星老树：让城垣在暖纸上有一条清楚的边界。
-  bx("#8e997c", 0, -0.1, SOUTH + 3.1, 60, 0.09, 5.4);
-  bx("#8b967a", -34.1, -0.1, -1.3, 5.4, 0.09, 54);
-  bx("#8b967a", 34.1, -0.1, -1.3, 5.4, 0.09, 54);
+  bx("#8e997c", 0, -0.055, SOUTH + 3.1, 100, 0.09, 5.4);
+  bx("#8b967a", -47.4, -0.055, 4.1, 5.4, 0.09, 64);
+  bx("#8b967a", 47.4, -0.055, 4.1, 5.4, 0.09, 64);
   for (const [tx, tz, th, kind] of [
-    [-30.9, -19.4, 4.2, "green"],
-    [-31.3, 14.2, 4.7, "gold"],
-    [-24.3, 28.5, 4.4, "green"],
-    [-9.3, 29.1, 3.8, "gold"],
-    [12.1, 29.4, 4.5, "green"],
-    [28.2, 28.2, 4.2, "gold"],
-    [31.2, 10.6, 4.4, "green"],
-    [31.8, -15.2, 4.6, "green"],
+    [-46.9, -20.0, 4.2, "green"],
+    [-47.2, 1.5, 4.6, "gold"],
+    [-47.0, 20.8, 4.4, "green"],
+    [-46.8, 31.2, 4.0, "gold"],
+    [-32.4, 36.5, 4.3, "green"],
+    [-15.6, 36.8, 4.0, "gold"],
+    [15.8, 36.8, 4.4, "green"],
+    [32.6, 36.5, 4.2, "gold"],
+    [46.8, 30.3, 4.4, "green"],
+    [47.0, 16.0, 4.1, "gold"],
+    [46.9, -4.0, 4.4, "green"],
+    [47.1, -21.0, 4.5, "green"],
   ])
     cityTree(ctx, tx, tz, th, kind);
 
@@ -3845,6 +4063,53 @@ function buildCity(ctx) {
       roof,
     });
 
+  // 把京城从一条御街向东西两坊和南门内街铺开：三十二家只供观看的铺面，
+  // 不写进 CAPITAL_CITY_PLACES，不生成街匾与入口，也不带任何任务交互。
+  const wardRoofs = [
+    ROOF_GREEN,
+    ROOF_BLUE,
+    ROOF_WARM,
+    ROOF_GREEN,
+    ROOF_BLUE,
+    ROOF_DARK,
+    ROOF_GREEN,
+  ];
+  const wardWalls = [
+    "#e2d2b1",
+    "#dccba9",
+    "#e6d7b8",
+    "#d9c6a5",
+    "#e4d2ad",
+    "#dccaa8",
+  ];
+  const wardAwnings = [
+    "#8b5139",
+    "#486761",
+    "#9a6d3a",
+    "#6c4f52",
+    "#3f6874",
+    "#8e7d3b",
+    "#70433b",
+  ];
+  for (const [i, house] of CAPITAL_CITY_HOUSES.entries()) {
+    const roof = wardRoofs[i % wardRoofs.length];
+    cityWardHouse(ctx, house.x, house.z, {
+      floors: house.floors,
+      roof,
+      wall: wardWalls[i % wardWalls.length],
+      sign: house.sign,
+      signBg:
+        roof === ROOF_GREEN
+          ? "#483329"
+          : roof === ROOF_BLUE
+            ? "#443125"
+            : "#4c3328",
+      awning: wardAwnings[i % wardAwnings.length],
+      lampCount: i % 3 === 0 ? 2 : 1,
+      banner: i % 7 === 1 ? P.redBright : i % 7 === 4 ? "#3f6576" : undefined,
+    });
+  }
+
   // 沿御街的招棚、货箱与石灯。
   for (const [x, z, color] of [
     [-5.25, 18.4, "#8b5139"],
@@ -3853,6 +4118,10 @@ function buildCity(ctx) {
     [5.2, 9.5, "#8b5139"],
     [-5.3, 5.3, "#486761"],
     [5.25, 2.0, "#9a6d3a"],
+    [-5.3, 25.3, "#8b5139"],
+    [5.2, 26.6, "#486761"],
+    [-5.25, 29.3, "#9a6d3a"],
+    [5.2, 30.4, "#8b5139"],
   ])
     cityStall(ctx, x, z, color);
   for (const [x, z] of [
@@ -3864,6 +4133,10 @@ function buildCity(ctx) {
     [4.95, 9.4],
     [-4.95, 2.7],
     [4.95, 2.7],
+    [-4.95, 25.5],
+    [4.95, 25.5],
+    [-4.95, 29.7],
+    [4.95, 29.7],
   ])
     cityLamp(ctx, x, z);
   for (const [tx, tz, kind, h] of [
@@ -3871,6 +4144,13 @@ function buildCity(ctx) {
     [7.0, 20.7, "green", 2.45],
     [-6.9, 7.4, "green", 2.15],
     [7.05, 6.6, "gold", 2.4],
+    [-7.1, 24.7, "gold", 2.35],
+    [7.05, 25.2, "green", 2.45],
+    [-7.05, 30.1, "green", 2.15],
+    [-24.8, 24.1, "gold", 2.3],
+    [24.8, 24.2, "green", 2.35],
+    [-32.6, 1.1, "green", 1.85],
+    [32.6, 1.1, "green", 1.85],
   ])
     cityTree(ctx, tx, tz, h, kind);
   for (const [tx, tz, c] of [
@@ -3878,6 +4158,10 @@ function buildCity(ctx) {
     [7.4, 13.8, P.woodPale],
     [-7.3, 3.4, P.woodLight],
     [7.3, 0.62, P.woodPale],
+    [-7.35, 26.3, P.woodLight],
+    [7.4, 24.2, P.woodPale],
+    [-7.3, 30.5, P.woodLight],
+    [7.25, 30.6, P.woodPale],
   ]) {
     smallCrate(ctx, tx, FY, tz, 0.54, c);
     smallCrate(ctx, tx + 0.58, FY, tz + 0.07, 0.42, c);
@@ -3886,15 +4170,9 @@ function buildCity(ctx) {
   // 旗与行人。行人会沿街往返，城才不是一座只有屋顶的沙盘。
   bannerStrip(ctx, 4.72, 1.7, 22.5, 0.38, 0.8, P.redBright, { motif: true });
   const walkers = [];
-  const corridors = [
-    [-2.25, 18.2, 3.6, 0, 0.095],
-    [2.05, 14.8, -0.5, 1, 0.085],
-    [-1.65, 8.6, 1.2, 2, 0.073],
-    [2.45, 4.1, -1.9, 3, 0.09],
-  ];
-  for (const [i, [x, za, zb, kind, speed]] of corridors.entries()) {
+  for (const [i, [x, za, zb, kind, speed]] of CAPITAL_CITY_WALKERS.entries()) {
     const model = resident(kind);
-    model.scale.setScalar(0.66);
+    model.scale.setScalar(0.72);
     g.add(model);
     walkers.push({ model, x, za, zb, kind, speed, phase: i * 0.73 + 0.2 });
   }

@@ -71,7 +71,7 @@ const STORY_KEYS = new Set(["gate", "hall", "bridge"]);
 const LOOK_DEFAULT = CAPITAL_SITES.city.look;
 // 走路的范围。每景的可走区域按它的布景来收，免得人一脚踩进河里或穿到供桌后面。
 const WALK = {
-  city: { x: [-3.3, 3.3], z: [-2.4, 22.5] },
+  city: { x: [-3.3, 3.3], z: [-2.4, 31.0] },
   street: { x: [-4.5, 4.5], z: [-2.0, 12.1] },
   dock: { x: [-4.2, 4.2], z: [7.1, 12.2] },
   inn: { x: [-3.6, 3.6], z: [-0.7, 5.75] },
@@ -109,7 +109,7 @@ function storyAccessible(key) {
   if (key === "bridge") return p >= 18;
   return true;
 }
-const zoomRange = () => (active === "city" ? [0.34, 1.45] : [0.7, 2.05]);
+const zoomRange = () => (active === "city" ? [0.24, 1.45] : [0.7, 2.05]);
 function setZoom(value) {
   const [lo, hi] = zoomRange();
   zoom = T.MathUtils.clamp(value, lo, hi);
@@ -128,6 +128,18 @@ function applyLook(look = LOOK_DEFAULT) {
   hemi.color.setHex(l.sky);
   hemi.groundColor.setHex(l.ground);
   hemi.intensity = l.hemi;
+}
+function fitSunShadow(key) {
+  // 京城总图扩成两坊一街后需要更宽的阴影正交盒；回到旧景时恢复原有精度。
+  const wide = key === "city";
+  Object.assign(sun.shadow.camera, {
+    left: wide ? -52 : -24,
+    right: wide ? 52 : 24,
+    top: wide ? 46 : 26,
+    bottom: wide ? -46 : -26,
+    far: wide ? 105 : 65,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
 }
 function showNotes(site) {
   if (!noteList) return;
@@ -190,6 +202,7 @@ function show(key) {
   stage = current.group;
   scene.add(stage);
   applyLook(site.look);
+  fitSunShadow(key);
   const [hx, hy, hz] = site.hero || [0, 0.035, 4.7];
   hero.position.set(hx, hy, hz);
   hero.rotation.set(0, 0, 0);

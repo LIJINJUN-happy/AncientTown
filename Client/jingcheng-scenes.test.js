@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {
   buildCapitalScene,
+  CAPITAL_CITY_HOUSES,
   CAPITAL_CITY_PLACES,
+  CAPITAL_CITY_WALKERS,
   CAPITAL_SCENE_KEYS,
   CAPITAL_SITES,
 } from "./jingcheng-scenes.js";
@@ -50,11 +52,36 @@ test("京城总图把卷五十处旧景都摆进可入街巷，总图本身是�
   city.group.updateMatrixWorld(true);
   const bounds = new T.Box3().setFromObject(city.group);
   assert.ok(
-    bounds.min.x < -30 && bounds.max.x > 30,
-    "城墙和城外田坡应有足够展开",
+    bounds.min.x < -43 && bounds.max.x > 43,
+    "扩宽后的东西城墙和城外田坡应有足够展开",
   );
-  assert.ok(bounds.min.z < -30 && bounds.max.z > 28, "北河与南门应完整入画");
+  assert.ok(bounds.min.z < -30 && bounds.max.z > 33, "北河与南门应完整入画");
   assert.ok(bounds.max.y > 6.5, "宫城重檐应高于普通街屋");
+  assert.ok(CAPITAL_CITY_HOUSES.length >= 30, "京城至少新添三十家街景房屋");
+  assert.equal(
+    new Set(CAPITAL_CITY_HOUSES.map((house) => house.sign)).size,
+    CAPITAL_CITY_HOUSES.length,
+    "新铺面的匾额名不应重复",
+  );
+  assert.equal(CAPITAL_CITY_PLACES.length, 10, "新增街景不能变成可入景点");
+  assert.ok(CAPITAL_CITY_WALKERS.length >= 16, "扩城后应有更多只供观看的行人");
+  for (const walker of CAPITAL_CITY_WALKERS) {
+    assert.equal(walker.length, 5);
+    assert.ok(walker.every((value) => Number.isFinite(value)));
+    assert.ok(walker[4] > 0, "行人要沿街往返");
+  }
+  for (const house of CAPITAL_CITY_HOUSES) {
+    assert.ok(house.sign && house.sign.length >= 2, "house sign");
+    assert.ok(house.floors >= 1 && house.floors <= 3, house.sign);
+    assert.ok(
+      house.x > -41.4 && house.x < 41.4 && house.z > -23 && house.z < 32,
+      house.sign,
+    );
+    assert.ok(
+      !CAPITAL_CITY_PLACES.some((place) => place.name === house.sign),
+      `${house.sign} 只作街景`,
+    );
+  }
   assert.deepEqual(
     CAPITAL_CITY_PLACES.map((place) => place.key).sort(),
     CAPITAL_SCENE_KEYS.filter((key) => key !== "city").sort(),
