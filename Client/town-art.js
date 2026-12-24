@@ -10,6 +10,7 @@ import {
 } from "./townpages.js";
 import { paintTownSurfaces, townRoad } from "./town-surfaces.js";
 import { pose, resident, detailLevel } from "./villagers.js";
+import { addQinglanGreenery } from "./qinglan-greenery.js";
 
 const summer = { canopy: 1, tint: [1, 1, 1], blossomTint: [1, 1, 1] };
 
@@ -296,6 +297,7 @@ export function townArt(scene, mountain, map) {
     shopSigns(scene, mountain);
     const walk = streetLife(scene, mountain, map);
     flowerBorders(scene, mountain);
+    if (mountain) addQinglanGreenery(scene, map);
     const weather = mountain ? mountainBreeze(scene) : lanternLight(scene);
     const cutaway = heroCutaway(scene);
     return (sec, camera, night, hero) => {

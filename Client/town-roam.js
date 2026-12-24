@@ -19,6 +19,7 @@ import {
   qinglanBoundaryPeaks,
 } from "./town-boundary.js";
 import { QINGLAN_SOUTH_BRIDGES } from "./qinglan-expansion.js";
+import { QINGLAN_DEADWOOD } from "./qinglan-greenery.js";
 
 // 青岚、临江两页的「入镇漫步」路网。
 // 镇页的静态景物是多块合并网格，不能像云溪一样从场景几何自动取碰撞；
@@ -168,6 +169,17 @@ export function createTownRoam(townId, scene) {
 
   if (qinglan) {
     for (const [x, z] of qlAutumnTrees) circles.push({ x, z, r: 0.34 });
+    // 新添的枯木是实体：倒木按长度给一个旋转矩形，枯桩和枯立木按树干留圆。
+    for (const d of QINGLAN_DEADWOOD) {
+      if (d.kind === "fallen" || d.kind === "hollow")
+        addRect(rects, d.x, d.z, 2.25 * d.scale, 0.62 * d.scale, d.yaw);
+      else
+        circles.push({
+          x: d.x,
+          z: d.z,
+          r: (d.kind === "stump" ? 0.42 : 0.3) * d.scale,
+        });
+    }
     // 干砌石墙、石碑座、晒秋台、摊棚和梯田。
     addRect(rects, -61.15, -18.3, 7.05, 0.46);
     addRect(rects, -51.95, -18.3, 5.5, 0.46);
