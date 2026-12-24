@@ -3,13 +3,16 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {
   buildCapitalScene,
+  CAPITAL_CITY_PLACES,
   CAPITAL_SCENE_KEYS,
   CAPITAL_SITES,
 } from "./jingcheng-scenes.js";
+import volumeJingcheng from "./volume-jingcheng.js";
 import { box, roofAt, flush, paint } from "./models.js";
 
-test("卷五章图十景齐全：每景有镜头气氛、三个看点与可切换的入口数据", () => {
+test("卷五章图十处旧景与京城总图齐全：每处有镜头气氛、三个看点与可切换的入口数据", () => {
   assert.deepEqual(CAPITAL_SCENE_KEYS, [
+    "city",
     "street",
     "dock",
     "inn",
@@ -27,7 +30,10 @@ test("卷五章图十景齐全：每景有镜头气氛、三个看点与可切�
     assert.ok(site.name && site.name.length >= 2, key);
     assert.ok(site.note && site.note.length >= 8, key);
     assert.equal(site.landmarks.length, 3, key);
-    assert.ok(site.landmarks.every(([name, text]) => name && text && text.length > 16), key);
+    assert.ok(
+      site.landmarks.every(([name, text]) => name && text && text.length > 16),
+      key,
+    );
     assert.equal(typeof site.look.bg, "number", key);
     assert.ok(site.look.sunIntensity > 0, key);
     assert.ok(Array.isArray(site.hero) && site.hero.length === 3, key);
@@ -36,16 +42,53 @@ test("卷五章图十景齐全：每景有镜头气氛、三个看点与可切�
   assert.notEqual(CAPITAL_SITES.street.look.bg, CAPITAL_SITES.bridge.look.bg);
   assert.ok(CAPITAL_SITES.bridge.look.fog !== undefined);
   assert.equal(CAPITAL_SITES.gate.zoom < 1, true);
+  assert.equal(CAPITAL_SITES.city.zoom < 0.7, true);
 });
 
-test("卷五章图十景都能在 Node 下构图、合批并跑动动画（不会在无 canvas 环境里报错）", () => {
+test("京城总图把卷五十处旧景都摆进可入街巷，总图本身是完整城郭", () => {
+  const city = buildCapitalScene("city");
+  city.group.updateMatrixWorld(true);
+  const bounds = new T.Box3().setFromObject(city.group);
+  assert.ok(
+    bounds.min.x < -30 && bounds.max.x > 30,
+    "城墙和城外田坡应有足够展开",
+  );
+  assert.ok(bounds.min.z < -30 && bounds.max.z > 28, "北河与南门应完整入画");
+  assert.ok(bounds.max.y > 6.5, "宫城重檐应高于普通街屋");
+  assert.deepEqual(
+    CAPITAL_CITY_PLACES.map((place) => place.key).sort(),
+    CAPITAL_SCENE_KEYS.filter((key) => key !== "city").sort(),
+  );
+  for (const place of CAPITAL_CITY_PLACES) {
+    assert.ok(CAPITAL_SITES[place.key], place.key);
+    assert.ok(
+      place.name && Number.isFinite(place.x + place.y + place.z),
+      place.key,
+    );
+  }
+  assert.equal(volumeJingcheng.steps.length, 18);
+  for (const step of volumeJingcheng.steps)
+    assert.ok(CAPITAL_SITES[step.scene], step.id);
+  assert.equal(
+    volumeJingcheng.steps.filter((step) => step.scene === "gate").length,
+    1,
+  );
+  assert.equal(
+    volumeJingcheng.steps.filter((step) => step.scene === "hall").length,
+    6,
+  );
+  assert.equal(volumeJingcheng.steps.at(-1).scene, "street");
+});
+
+test("卷五章图十处旧景与京城总图都能在 Node 下构图、合批并跑动动画（不会在无 canvas 环境里报错）", () => {
   for (const key of CAPITAL_SCENE_KEYS) {
     const entry = buildCapitalScene(key);
     assert.ok(entry.group.isObject3D, key);
     const box3 = new T.Box3().setFromObject(entry.group);
     assert.ok(Number.isFinite(box3.min.x + box3.max.y), key);
     assert.ok(box3.max.y - box3.min.y > 2.5, key);
-    let meshes = 0, tris = 0;
+    let meshes = 0,
+      tris = 0;
     entry.group.traverse((obj) => {
       if (!obj.isMesh) return;
       meshes++;
@@ -54,10 +97,19 @@ test("卷五章图十景都能在 Node 下构图、合批并跑动动画（不�
       if (!geo?.attributes?.position) return;
       const pos = geo.attributes.position;
       for (let i = 0; i < Math.min(pos.count, 80); i++)
-        assert.ok(Number.isFinite(pos.getX(i) + pos.getY(i) + pos.getZ(i)), `${key} geometry`);
+        assert.ok(
+          Number.isFinite(pos.getX(i) + pos.getY(i) + pos.getZ(i)),
+          `${key} geometry`,
+        );
     });
-    assert.ok(meshes > 50, `${key} should be deep, not a box diorama (${meshes})`);
-    assert.ok(tris > 2000, `${key} should have real roof/furniture geometry (${tris})`);
+    assert.ok(
+      meshes > 50,
+      `${key} should be deep, not a box diorama (${meshes})`,
+    );
+    assert.ok(
+      tris > 2000,
+      `${key} should have real roof/furniture geometry (${tris})`,
+    );
     // 动画更新可以重复执行。
     entry.update(1.2, 0.016);
     entry.update(2.8, 0.016);
@@ -75,21 +127,38 @@ test("卷五章图十景都能在 Node 下构图、合批并跑动动画（不�
 
 test("章图保色瓦面：palette.preserve 时瓦片保留 ink 色而不是被瓦面贴图染白；旧镇瓦面行为不变", () => {
   const s = new T.Scene();
-  roofAt(0, 0, 2, 3, 2, 0.6, { ink: "#b7873f", edge: "#f0d38c", drip: "#805c2c", preserve: true });
+  roofAt(0, 0, 2, 3, 2, 0.6, {
+    ink: "#b7873f",
+    edge: "#f0d38c",
+    drip: "#805c2c",
+    preserve: true,
+  });
   box("#886644", 0, 0.2, 0, 1, 0.4, 1);
   const m = flush(s);
   const col = m.geometry.getAttribute("color");
-  let gold = 0, white = 0;
+  let gold = 0,
+    white = 0;
   for (let i = 0; i < col.count; i++) {
-    const r = col.getX(i), g = col.getY(i), b = col.getZ(i);
-    if (Math.abs(r - 0.47) < 0.06 && Math.abs(g - 0.24) < 0.06 && Math.abs(b - 0.05) < 0.05) gold++;
+    const r = col.getX(i),
+      g = col.getY(i),
+      b = col.getZ(i);
+    if (
+      Math.abs(r - 0.47) < 0.06 &&
+      Math.abs(g - 0.24) < 0.06 &&
+      Math.abs(b - 0.05) < 0.05
+    )
+      gold++;
     if (r > 0.85 && g > 0.88 && b > 0.92) white++;
   }
   assert.ok(gold > 0, "preserve roofs keep golden ink color");
   assert.equal(white, 0, "preserve roofs are not forced to near-white");
 
   const s2 = new T.Scene();
-  roofAt(0, 0, 2, 3, 2, 0.6, { ink: "#b7873f", edge: "#f0d38c", drip: "#805c2c" });
+  roofAt(0, 0, 2, 3, 2, 0.6, {
+    ink: "#b7873f",
+    edge: "#f0d38c",
+    drip: "#805c2c",
+  });
   box("#886644", 0, 0.2, 0, 1, 0.4, 1);
   const m2 = flush(s2);
   const c2 = m2.geometry.getAttribute("color");

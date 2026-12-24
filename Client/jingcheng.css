@@ -75,8 +75,7 @@ body {
   letter-spacing: 0.08em;
 }
 .capital-head h1 {
-  font:
-    bold 27px var(--script);
+  font: bold 27px var(--script);
   letter-spacing: 2px;
   margin: 5px 0 4px;
   color: #42291d;
@@ -136,8 +135,7 @@ body {
   border: 1px solid #c3a477;
   border-radius: 999px;
   padding: 4px 10px;
-  font:
-    13px var(--script);
+  font: 13px var(--script);
   color: #674b34;
   cursor: pointer;
   background: #fff5df;
@@ -205,8 +203,7 @@ body {
   color: #5e4632;
   cursor: pointer;
   border-radius: 8px;
-  font:
-    15px var(--script);
+  font: 15px var(--script);
   letter-spacing: 0.02em;
   transition:
     background 0.15s,
@@ -319,5 +316,86 @@ body[data-volume-story="jingcheng"] .volume-story-entry:hover {
   }
   .capital-hint {
     display: none;
+  }
+}
+
+/* 京城总图上的可入街匾：不用打开底部名录，也能认出哪几处能进。 */
+.capital-spots {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  pointer-events: none;
+}
+.capital-spots[hidden] {
+  display: none;
+}
+.capital-city-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 4px 10px 4px 5px;
+  border: 1px solid #b5905b;
+  border-radius: 999px;
+  background: linear-gradient(148deg, #fff7e4, #efdbb8);
+  color: #533625;
+  box-shadow:
+    inset 0 0 0 1px #fff9e8,
+    0 3px 10px #37251740;
+  font: 700 14px var(--script);
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+  transition:
+    background 0.16s,
+    box-shadow 0.16s,
+    opacity 0.16s;
+}
+.capital-city-spot[hidden] {
+  display: none;
+}
+.capital-city-spot::before {
+  content: "入";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #8c3f2f;
+  color: #fff1cc;
+  font:
+    700 11px "Microsoft YaHei",
+    sans-serif;
+}
+.capital-city-spot:hover:not(:disabled) {
+  background: #fff4d6;
+  box-shadow:
+    inset 0 0 0 1px #fff9e8,
+    0 4px 15px #4f2c1b55;
+  z-index: 2;
+}
+.capital-city-spot:disabled {
+  opacity: 0.48;
+  filter: saturate(0.35);
+  cursor: default;
+}
+body[data-scene="city"] .capital-notes {
+  display: none;
+}
+@media (max-width: 700px) {
+  .capital-city-spot {
+    padding: 3px 8px 3px 4px;
+    font-size: 12px;
+  }
+  .capital-city-spot::before {
+    width: 15px;
+    height: 15px;
+    font-size: 9px;
   }
 }

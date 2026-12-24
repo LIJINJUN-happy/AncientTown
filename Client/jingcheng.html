@@ -4,14 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#d9bf92" />
-    <title>卷五 · 金殿灯书 | 京城章图</title>
+    <title>卷五 · 金殿灯书 | 京城</title>
   </head>
-  <body data-volume-story="jingcheng">
+  <body data-volume-story="jingcheng" data-scene="city">
     <main id="capital" aria-label="京城章图三维场景"></main>
+    <div
+      id="capital-spots"
+      class="capital-spots"
+      aria-label="京城可入之处"
+      hidden
+    ></div>
     <header class="capital-head paper">
-      <small>卷五 · 金殿灯书 <span id="scene-index">01 / 10</span></small>
-      <h1 id="place">京城南门</h1>
-      <p id="scene-note"></p>
+      <small>卷五 · 金殿灯书 <span id="scene-index">01 / 11</span></small>
+      <h1 id="place">京城</h1>
+      <p id="scene-note">四面城垣合围，御街直通宫城。点街上的匾额入内。</p>
     </header>
     <nav class="capital-return paper" aria-label="返回">
       <a href="./shigu.html?story=1">回石鼓</a><a href="./index.html">回云溪</a>
@@ -21,7 +27,9 @@
       <div id="capital-note-list"></div>
       <p id="capital-note-text"></p>
     </aside>
-    <p class="capital-hint">点地面 / 方向键行走　·　滚轮缩放　·　<kbd>E</kbd> 打开卷册</p>
+    <p class="capital-hint">
+      点街匾入内　·　滚轮缩放　·　<kbd>E</kbd> 打开卷册
+    </p>
     <nav id="destinations" class="paper" aria-label="京城去处"></nav>
     <script type="module" src="/jingcheng.js"></script>
   </body>

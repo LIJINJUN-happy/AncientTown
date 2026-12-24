@@ -1,15 +1,13 @@
-// 卷五《金殿灯书》的京城章图：十处可切换的小场景（前端布景，不是经营镇）。
-// 视口正交镜头、墨线渲染与行走沿用首版骨架；每景的建筑、灯火、水与 UI 另行深度绘制。
+// 卷五《金殿灯书》的京城章图：一张城墙围合的京城总图，连着十处可入的旧景建筑。
+// 视口正交镜头、墨线渲染与行走沿用首版骨架；总图与各景的建筑、灯火、水另行深度绘制。
 import * as T from "three";
 import { inkPass } from "./ink.js";
 import { traveller, pose } from "./villagers.js";
-import {
-  mountVolumeStory,
-  volumeSaveKey,
-} from "./volume-story-ui.js";
+import { mountVolumeStory, volumeSaveKey } from "./volume-story-ui.js";
 import { volumeUnlocked } from "./volume-story.js";
 import {
   buildCapitalScene,
+  CAPITAL_CITY_PLACES,
   CAPITAL_SCENE_KEYS,
   CAPITAL_SITES,
 } from "./jingcheng-scenes.js";
@@ -67,10 +65,13 @@ const destinations = document.querySelector("#destinations");
 const noteList = document.querySelector("#capital-note-list");
 const noteText = document.querySelector("#capital-note-text");
 const sceneIndex = document.querySelector("#scene-index");
+const citySpotHost = document.querySelector("#capital-spots");
+const hint = document.querySelector(".capital-hint");
 const STORY_KEYS = new Set(["gate", "hall", "bridge"]);
-const LOOK_DEFAULT = CAPITAL_SITES.street.look;
+const LOOK_DEFAULT = CAPITAL_SITES.city.look;
 // 走路的范围。每景的可走区域按它的布景来收，免得人一脚踩进河里或穿到供桌后面。
 const WALK = {
+  city: { x: [-3.3, 3.3], z: [-2.4, 22.5] },
   street: { x: [-4.5, 4.5], z: [-2.0, 12.1] },
   dock: { x: [-4.2, 4.2], z: [7.1, 12.2] },
   inn: { x: [-3.6, 3.6], z: [-0.7, 5.75] },
@@ -85,7 +86,8 @@ const WALK = {
 
 const heroFromSave = () => {
   try {
-    return JSON.parse(localStorage.getItem(volumeSaveKey(slot)) || "null")?.hero;
+    return JSON.parse(localStorage.getItem(volumeSaveKey(slot)) || "null")
+      ?.hero;
   } catch {
     return null;
   }
@@ -99,12 +101,20 @@ const progress = () => {
   }
 };
 function storyAccessible(key) {
+  if (key === "city") return true;
   if (!access) return false;
   const p = progress();
   if (key === "gate") return p >= 9;
   if (key === "hall") return p >= 10;
   if (key === "bridge") return p >= 18;
   return true;
+}
+const zoomRange = () => (active === "city" ? [0.34, 1.45] : [0.7, 2.05]);
+function setZoom(value) {
+  const [lo, hi] = zoomRange();
+  zoom = T.MathUtils.clamp(value, lo, hi);
+  camera.zoom = zoom;
+  camera.updateProjectionMatrix();
 }
 function applyLook(look = LOOK_DEFAULT) {
   const l = look || LOOK_DEFAULT;
@@ -147,12 +157,14 @@ function refreshDestinations() {
   for (const button of destinations.children) {
     button.disabled = !storyAccessible(button.dataset.place);
   }
-  if (noteList)
-    for (const b of noteList.children) b.disabled = false;
+  if (noteList) for (const b of noteList.children) b.disabled = false;
 }
 function setPressed() {
   for (const button of destinations.children)
-    button.setAttribute("aria-pressed", String(button.dataset.place === active));
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.place === active),
+    );
 }
 function friendlyName(key) {
   return CAPITAL_SITES[key]?.name || key;
@@ -166,8 +178,11 @@ function show(key) {
     return;
   }
   // 卷中三景只有随着卷册进度才放进导航；onScene 触发的瞬间进度已到当前节。
-  // 未解锁时仍画出长街作卷册的背景（与旧版一致），只是所有去处按钮都锁着。
-  if ((!access && key !== "street") || (STORY_KEYS.has(key) && !storyAccessible(key)))
+  // 未解锁时只许看总图和旧长街，其余去处按钮都锁着。
+  if (
+    (!access && key !== "city" && key !== "street") ||
+    (STORY_KEYS.has(key) && !storyAccessible(key))
+  )
     return;
   if (stage) scene.remove(stage);
   active = key;
@@ -185,11 +200,17 @@ function show(key) {
   document.body.dataset.scene = key;
   document.querySelector("#place").textContent = site.name;
   document.querySelector("#scene-note").textContent = site.note;
+  if (hint)
+    hint.innerHTML =
+      key === "city"
+        ? "点街匾入内　·　滚轮缩放　·　<kbd>E</kbd> 打开卷册"
+        : "点地面 / 方向键行走　·　滚轮缩放　·　<kbd>E</kbd> 打开卷册";
   if (sceneIndex)
     sceneIndex.textContent = `${String(CAPITAL_SCENE_KEYS.indexOf(key) + 1).padStart(2, "0")} / ${String(CAPITAL_SCENE_KEYS.length).padStart(2, "0")}`;
   refreshDestinations();
   setPressed();
   showNotes(site);
+  updateCityLabels();
   // 轻轻换景：画布淡入并上提一点，旧场景直接替换、不闪白。
   try {
     render.domElement.animate(
@@ -200,7 +221,49 @@ function show(key) {
       { duration: 380, easing: "cubic-bezier(.2,.75,.3,1)" },
     );
   } catch {}
-  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  if (document.activeElement instanceof HTMLElement)
+    document.activeElement.blur();
+}
+
+const cityLabels = new Map();
+if (citySpotHost) {
+  for (const place of CAPITAL_CITY_PLACES) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "capital-city-spot";
+    button.dataset.place = place.key;
+    button.textContent = place.name;
+    button.title = `进入 · ${CAPITAL_SITES[place.key].name}`;
+    button.addEventListener("click", (e) => {
+      e.stopPropagation();
+      show(place.key);
+    });
+    citySpotHost.append(button);
+    cityLabels.set(place.key, { button, place });
+  }
+}
+const projectedCityPoint = new T.Vector3();
+function updateCityLabels() {
+  if (!citySpotHost) return;
+  const visible = active === "city" && access && !(reader && reader.isOpen());
+  citySpotHost.hidden = !visible;
+  if (!visible) return;
+  for (const { button, place } of cityLabels.values()) {
+    projectedCityPoint.set(place.x, place.y, place.z).project(camera);
+    const x = Math.round(((projectedCityPoint.x + 1) * innerWidth) / 2);
+    const y = Math.round(((1 - projectedCityPoint.y) * innerHeight) / 2);
+    const inView =
+      projectedCityPoint.z > -1 &&
+      projectedCityPoint.z < 1 &&
+      x > 42 &&
+      x < innerWidth - 42 &&
+      y > 58 &&
+      y < innerHeight - 62;
+    button.hidden = !inView || !storyAccessible(place.key);
+    button.disabled = !storyAccessible(place.key);
+    if (inView)
+      button.style.transform = `translate(-50%,-100%) translate(${x}px,${y}px)`;
+  }
 }
 
 // 卷册入口保持在 chapters 的同一份卷内进度上；打开卷册时 onScene 直接切景。
@@ -226,12 +289,13 @@ for (const [key, site] of Object.entries(CAPITAL_SITES)) {
   button.addEventListener("click", () => show(key));
   destinations.append(button);
 }
-show("street");
+show("city");
 // 放在首景之后挂载：`?story=1` 会自动打开卷册，它的 onScene 能立刻把场景切到当前节点。
 reader = mountVolumeStory({ townId: "jingcheng", slot, onScene: show });
 if (!access) reader.open();
 const requestedScene = params.get("scene");
-if (access && requestedScene && CAPITAL_SITES[requestedScene]) show(requestedScene);
+if (access && requestedScene && CAPITAL_SITES[requestedScene])
+  show(requestedScene);
 refreshDestinations();
 
 const ray = new T.Raycaster();
@@ -258,16 +322,12 @@ render.domElement.addEventListener(
   (e) => {
     if (!access || reader.isOpen()) return;
     e.preventDefault();
-    zoom = T.MathUtils.clamp(zoom * (e.deltaY < 0 ? 1.09 : 1 / 1.09), 0.7, 2.05);
-    camera.zoom = zoom;
-    camera.updateProjectionMatrix();
+    setZoom(zoom * (e.deltaY < 0 ? 1.09 : 1 / 1.09));
   },
   { passive: false },
 );
 render.domElement.addEventListener("dblclick", () => {
-  zoom = CAPITAL_SITES[active]?.zoom ?? 1;
-  camera.zoom = zoom;
-  camera.updateProjectionMatrix();
+  setZoom(CAPITAL_SITES[active]?.zoom ?? 1);
 });
 const keys = new Set();
 const movement = new Set([
@@ -289,14 +349,10 @@ window.addEventListener("keydown", (e) => {
   }
   if (key === "e") reader.open();
   if (e.key === "=" || e.key === "+") {
-    zoom = Math.min(2.05, zoom * 1.1);
-    camera.zoom = zoom;
-    camera.updateProjectionMatrix();
+    setZoom(zoom * 1.1);
   }
   if (e.key === "-") {
-    zoom = Math.max(0.7, zoom / 1.1);
-    camera.zoom = zoom;
-    camera.updateProjectionMatrix();
+    setZoom(zoom / 1.1);
   }
 });
 window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
@@ -325,7 +381,8 @@ render.setAnimationLoop((ms) => {
     const dz =
       Number(keys.has("s") || keys.has("arrowdown")) -
       Number(keys.has("w") || keys.has("arrowup"));
-    if (dx || dz) walk(hero.position.x + dx * 0.25, hero.position.z + dz * 0.25);
+    if (dx || dz)
+      walk(hero.position.x + dx * 0.25, hero.position.z + dz * 0.25);
     const distance = hero.position.distanceTo(goal);
     if (distance > 0.015) {
       hero.rotation.y = Math.atan2(
@@ -338,5 +395,6 @@ render.setAnimationLoop((ms) => {
       pose(hero, 6, t, stride, 1);
     } else pose(hero, 6, t, stride, 0);
   }
+  updateCityLabels();
   paint(scene, camera);
 });
