@@ -23,6 +23,7 @@ import { QINGLAN_SOUTH_BRIDGES } from "./qinglan-expansion.js";
 import { QINGLAN_DEADWOOD } from "./qinglan-greenery.js";
 import { LINJIANG_VEGETABLE_PLOTS } from "./linjiang-farmland.js";
 import { createShiguRoam } from "./shigu-roam.js";
+import { qinglanCreekInWater } from "./qinglan-creek.js";
 
 // 青岚、临江两页的「入镇漫步」路网。
 // 镇页的静态景物是多块合并网格，不能像云溪一样从场景几何自动取碰撞；
@@ -299,9 +300,10 @@ export function createTownRoam(townId, scene) {
     );
   }
   function inQinglanWater(x, z, pad) {
-    const southRiver =
-      z > 0.75 - pad && z < 7.25 + pad && x > -161 - pad && x < -11 + pad;
-    return (inStream(x, z, pad) || southRiver) && !onQinglanBridge(x, z, pad);
+    return (
+      (inStream(x, z, pad) || qinglanCreekInWater(x, z, pad)) &&
+      !onQinglanBridge(x, z, pad)
+    );
   }
   function inLinjiangWater(x, z, pad) {
     // 先看外圈护城江；跨江石桥是江面上唯一的通行口。

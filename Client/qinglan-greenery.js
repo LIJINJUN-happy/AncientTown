@@ -25,6 +25,12 @@ const SHRUB_TONES = [
 const GRASS_COLORS = [0x9c9665, 0x808756, 0xafa067, 0x6d7a4b, 0xbcab70];
 const BLADE_DIR = new T.Vector3();
 
+// 中溪改弯并收窄后，旧直河道的河床会露出可走的草岸；这片新岸交给溪石与芦苇，
+// 不参加先前已经布置好的随机灌木/草丛采样，保持原有补植位置与草叶数量不变。
+function wasStraightRiver(x, z, pad) {
+  return x > -161 - pad && x < -11 + pad && z > 0.75 - pad && z < 7.25 + pad;
+}
+
 function randomGenerator(seed) {
   let state = seed >>> 0;
   return () => {
@@ -104,6 +110,7 @@ function pickShrubSpots(map, isGrass, roofDistance) {
     const x = -108 + random() * 67.5;
     const z = random() < 0.82 ? 5.7 + random() * 29.2 : -36 + random() * 41;
     const r = 0.62 + random() * 0.36;
+    if (wasStraightRiver(x, z, r * 1.15 + 0.05)) continue;
     // 按整丛灌木的外沿避让，而不是只看丛心；别让叶子拱进墙脚或石路。
     if (!map.pass(x, z, r * 1.15 + 0.05) || !isGrass(x, z, r * 1.15 + 0.05))
       continue;
@@ -130,6 +137,7 @@ function pickGrassSpots(map, isGrass, roofDistance, shrubs) {
   for (let tries = 0; tries < 60000 && spots.length < GRASS_COUNT; tries++) {
     const x = -108 + random() * 67.5;
     const z = random() < 0.76 ? 5.7 + random() * 29.2 : -36 + random() * 41;
+    if (wasStraightRiver(x, z, 0.46)) continue;
     if (!map.pass(x, z, 0.46) || !isGrass(x, z, 0.4)) continue;
     if (roofDistance(x, z) < 0.26) continue;
     if (spots.some((s) => Math.hypot(s.x - x, s.z - z) < 0.8)) continue;

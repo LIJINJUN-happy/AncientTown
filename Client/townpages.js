@@ -17,6 +17,11 @@ import {
 import { buildQinglanSouthBank } from "./qinglan-expansion.js";
 import { buildLinjiangWestBank } from "./linjiang-expansion.js";
 import { buildLinjiangFarmland } from "./linjiang-farmland.js";
+import {
+  buildQinglanCreek,
+  QINGLAN_CREEK,
+  qinglanCreekZ,
+} from "./qinglan-creek.js";
 
 // 邻镇是独立页面：这里只搭各自的场景，不再与云溪共用一张可走地图。
 // 两页的坐标各自在自己的世界里（青岚以西、临江以东），只被 town-page.js 的镜头使用。
@@ -995,15 +1000,22 @@ function marketStall(x, z, color, mountain) {
 
 export function qinglanLandscape(scene) {
   townGround(scene, -86, -22);
-  waterBand(scene, -161, -11);
-  flush(scene);
+  buildQinglanCreek(scene);
 
   road(scene, -107, -16, -48.0, -16, 2.2);
   road(scene, -86, -34.6, -86, -4.6, 2.2);
   road(scene, -86, -34.8, -86, -37.2, 1.8);
   road(scene, -86, -37.2, -99.4, -37.2, 1.6);
   road(scene, -86, -8.2, -82.1, -8.2, 1.2);
-  road(scene, -82.1, -8.2, -82.1, -0.15, 1.3);
+  // 河岸收窄后，这条旧水岸巷跟着新岸线延伸，不在半途忽然断掉。
+  road(
+    scene,
+    -82.1,
+    -8.2,
+    -82.1,
+    qinglanCreekZ(-82.1) - QINGLAN_CREEK.halfWidth - QINGLAN_CREEK.bank,
+    1.3,
+  );
   road(scene, -86, -4.6, -86, -0.15, 1.2);
   road(scene, -56, -16, -56, -7.3, 1.7);
   road(scene, -56, -7.3, -49.4, -7.3, 1.5);
