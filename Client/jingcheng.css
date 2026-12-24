@@ -4,55 +4,187 @@
 body {
   margin: 0;
   overflow: hidden;
-  background: #e8ddc2;
-  color: #372a20;
-  font-family: "Microsoft YaHei", sans-serif;
+  --paper: linear-gradient(118deg, #fffaf0, #f7e8ca);
+  --ink: #372a20;
+  --accent: #8e4130;
+  --gold: #b48a4e;
+  --rule: #b99364;
+  --script: STKaiti, KaiTi, "Noto Serif SC", SimSun, serif;
+  background: #e6d4ae;
+  color: var(--ink);
+  font:
+    15px "Microsoft YaHei",
+    sans-serif;
 }
 #capital {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 #capital canvas {
   display: block;
+  cursor: grab;
   touch-action: none;
+  background: #e6d4ae;
+}
+#capital canvas:active {
+  cursor: grabbing;
+}
+#capital .paper,
+.capital-head,
+.capital-return,
+.capital-notes,
+.capital-hint,
+#destinations {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 3px #fff3da,
+    inset 0 0 0 4px #c2a16c70,
+    0 6px 20px #3a2c2530;
 }
 .capital-head,
 .capital-return,
+.capital-notes,
+.capital-hint,
 #destinations {
   position: absolute;
-  background: #fff4dd;
-  border: 1px solid #aa8156;
-  border-radius: 10px;
-  box-shadow: 0 8px 24px #3a2c2530;
-  padding: 12px 16px;
+  z-index: 10;
 }
 .capital-head {
   top: 18px;
   left: 18px;
-  max-width: 270px;
+  width: min(300px, calc(100vw - 36px));
+  padding: 11px 17px 12px;
+  border-left: 4px solid var(--accent);
   pointer-events: none;
 }
 .capital-head small {
-  color: #894834;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #985136;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+#scene-index {
+  color: #a38a67;
+  font-weight: 400;
+  letter-spacing: 0.08em;
 }
 .capital-head h1 {
   font:
-    bold 26px KaiTi,
-    serif;
-  margin: 4px 0;
+    bold 27px var(--script);
+  letter-spacing: 2px;
+  margin: 5px 0 4px;
+  color: #42291d;
 }
 .capital-head p {
   font-size: 13px;
-  margin: 6px 0;
+  line-height: 1.65;
+  margin: 0;
+  color: #6e5a45;
 }
 .capital-return {
   top: 18px;
   right: 18px;
   display: flex;
-  gap: 14px;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  font-size: 14px;
 }
 .capital-return a {
-  color: #763b29;
+  padding: 7px 14px;
+  color: #6f4a33;
+  text-decoration: none;
+  border-radius: 999px;
+}
+.capital-return a + a {
+  border-left: 1px solid #cdb38e;
+  border-radius: 0 999px 999px 0;
+}
+.capital-return a:hover {
+  background: #e9d5b6;
+  color: #8e3d28;
+}
+.capital-notes {
+  top: 153px;
+  left: 18px;
+  width: min(300px, calc(100vw - 36px));
+  padding: 10px 14px 12px;
+  border-radius: 4px 14px 14px 4px;
+  border-left: 3px solid #b59158;
+}
+.capital-notes > small {
+  display: block;
+  color: #9a5a3a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  margin-bottom: 4px;
+}
+#capital-note-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 5px 0 8px;
+}
+.capital-note-button {
+  border: 1px solid #c3a477;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font:
+    13px var(--script);
+  color: #674b34;
+  cursor: pointer;
+  background: #fff5df;
+  line-height: 1.25;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.capital-note-button:hover {
+  background: #f2ddba;
+}
+.capital-note-button[aria-pressed="true"] {
+  background: #8d4534;
+  color: #fff3d6;
+  border-color: #7e3b2b;
+  box-shadow: 0 0 0 1px #f0d39a inset;
+}
+#capital-note-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.72;
+  color: #604b39;
+  border-top: 1px dashed #c7ae87;
+  padding-top: 8px;
+  min-height: 44px;
+}
+.capital-hint {
+  right: 18px;
+  bottom: 90px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #604a35;
+  background: #fff4dde8;
+  pointer-events: none;
+  box-shadow: 0 3px 12px #33251722;
+  white-space: nowrap;
+}
+.capital-hint kbd {
+  display: inline-block;
+  border: 1px solid #c4a777;
+  border-radius: 4px;
+  padding: 0 4px;
+  font:
+    600 11px "Microsoft YaHei",
+    sans-serif;
+  background: #fff9eb;
 }
 #destinations {
   bottom: 18px;
@@ -62,42 +194,130 @@ body {
   max-width: calc(100vw - 24px);
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px;
   justify-content: center;
+  padding: 7px 11px;
 }
 #destinations button {
   background: none;
   border: 0;
   padding: 8px 10px;
-  color: inherit;
+  color: #5e4632;
   cursor: pointer;
-  border-radius: 5px;
-  font: inherit;
+  border-radius: 8px;
+  font:
+    15px var(--script);
+  letter-spacing: 0.02em;
+  transition:
+    background 0.15s,
+    color 0.15s;
+  white-space: nowrap;
+}
+#destinations button:hover:not(:disabled) {
+  background: #ecd8b7;
+  color: #813a29;
 }
 #destinations button[aria-pressed="true"] {
-  background: #773e31;
-  color: #fff5df;
+  background: linear-gradient(140deg, #9d4f38, #763829);
+  color: #fff5dc;
+  box-shadow:
+    inset 0 0 0 1px #d5a86b,
+    0 2px 5px #3f211a33;
 }
-body[data-volume-story="jingcheng"] {
-  --vs-accent: #7e4130;
+#destinations button:disabled {
+  opacity: 0.38;
+  cursor: default;
+  font-size: 13px;
 }
-@media (max-width: 640px) {
+#destinations button.is-story::before {
+  content: "◇";
+  margin-right: 3px;
+  font-size: 0.72em;
+  opacity: 0.8;
+}
+#destinations button.is-story[aria-pressed="true"]::before {
+  content: "◆";
+}
+#destinations button.is-story:not(:disabled) {
+  font-size: 14px;
+}
+/* 卷册入口与主标牌都在左上会互相压住：章图里把它移到左下，避开两边的角。 */
+body[data-volume-story="jingcheng"] .volume-story-entry {
+  top: auto;
+  bottom: 88px;
+  left: 18px;
+  transform: none;
+  box-shadow: 0 4px 16px rgba(60, 35, 20, 0.22);
+  border-color: #c09a68;
+}
+body[data-volume-story="jingcheng"] .volume-story-entry:hover {
+  transform: translateY(-1px);
+}
+@media (max-width: 920px) {
+  .capital-notes {
+    width: 260px;
+  }
+  #destinations button {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .capital-hint {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
   .capital-head {
     top: 10px;
     left: 10px;
-    max-width: 56%;
+    max-width: 56vw;
+    width: auto;
     padding: 8px 10px;
+  }
+  .capital-head h1 {
+    font-size: 21px;
+  }
+  .capital-head p {
+    font-size: 12px;
+  }
+  .capital-notes {
+    display: none;
   }
   .capital-return {
     top: 10px;
     right: 10px;
-    padding: 8px;
-    gap: 8px;
-    font-size: 13px;
+    padding: 4px;
+    gap: 0;
+    font-size: 12px;
+  }
+  .capital-return a {
+    padding: 6px 8px;
   }
   #destinations {
     bottom: 9px;
     padding: 5px;
     font-size: 12px;
+    gap: 0;
+  }
+  #destinations button {
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+  #destinations button.is-story:not(:disabled) {
+    font-size: 12px;
+  }
+  body[data-volume-story="jingcheng"] .volume-story-entry {
+    top: auto;
+    bottom: 78px;
+    left: 10px;
+    max-width: min(285px, calc(100vw - 20px));
+    padding: 7px 12px 7px 8px;
+  }
+}
+@media (max-height: 580px) {
+  .capital-notes {
+    display: none;
+  }
+  .capital-hint {
+    display: none;
   }
 }

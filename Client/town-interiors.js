@@ -16,6 +16,8 @@ import {
   QINGLAN_CIVIC_INTERIORS,
 } from "./civic-interiors.js";
 import { CIVIC_INTERIOR_BUILDERS } from "./civic-builders.js";
+import { SHIGU_INTERIORS } from "./shigu-interiors.js";
+import { SHIGU_INTERIOR_BUILDERS } from "./shigu-interior-builders.js";
 
 // 青岚、临江两镇各三间可进入的特色屋子。
 // 这里的 id 与云溪的 INTERIORS 分开，只挂到各自 town-page.js 的室内页上；
@@ -203,6 +205,7 @@ export const LINJIANG_INTERIORS = Object.freeze({
 export const TOWN_INTERIORS = Object.freeze({
   ...QINGLAN_INTERIORS,
   ...LINJIANG_INTERIORS,
+  ...SHIGU_INTERIORS,
 });
 
 export const TOWN_INTERIOR_BUILDERS = Object.freeze({
@@ -216,6 +219,7 @@ export const TOWN_INTERIOR_BUILDERS = Object.freeze({
   qinglanDaoist: CIVIC_INTERIOR_BUILDERS.qinglanDaoist,
   linjiangRiceWineShop: CIVIC_INTERIOR_BUILDERS.linjiangRiceWineShop,
   linjiangBuddhistTemple: CIVIC_INTERIOR_BUILDERS.linjiangBuddhistTemple,
+  ...SHIGU_INTERIOR_BUILDERS,
 });
 
 export function interiorsForTown(townId) {
@@ -223,5 +227,7 @@ export function interiorsForTown(townId) {
     ? QINGLAN_INTERIORS
     : townId === "linjiang"
       ? LINJIANG_INTERIORS
+      : townId === "shigu"
+        ? SHIGU_INTERIORS
       : {};
 }

@@ -7,6 +7,8 @@ import { otherTownById } from "./othertowns.js";
 import { qinglanLandscape, linjiangLandscape } from "./townpages.js";
 import { linjiangActivities } from "./linjiang-life.js";
 import { qinglanActivities } from "./qinglan-life.js";
+import { shiguLandscape, shiguScenery } from "./shigu-scene.js";
+import { shiguActivities } from "./shigu-life.js";
 import { traveller, resident, pose } from "./villagers.js";
 import { applyRoofTiles } from "./surfaces.js";
 import { createInteriorPage } from "./interior.js";
@@ -50,9 +52,14 @@ let life = null;
 if (townId === "qinglan") {
   qinglanLandscape(scene);
   life = qinglanActivities(scene, town.npcs || []);
-} else {
+} else if (townId === "linjiang") {
   linjiangLandscape(scene);
   life = linjiangActivities(scene, town.npcs || []);
+} else if (townId === "shigu") {
+  shiguLandscape(scene);
+  life = shiguActivities(scene, town.npcs || []);
+} else {
+  throw new Error("unknown town scene: " + townId);
 }
 
 const hemi = new T.HemisphereLight(0xffffff, 0xb5b0a0, 1.2);
@@ -154,6 +161,48 @@ const looks = {
       sky: 0x5f7891,
       ground: 0x19242d,
       hemiIntensity: 0.95,
+    },
+  },
+  shigu: {
+    day: {
+      bg: 0xe8d5ae,
+      near: 58,
+      far: 122,
+      sunColor: 0xffdfa6,
+      sunIntensity: 2.12,
+      sky: 0xfff2d6,
+      ground: 0x9e8666,
+      hemiIntensity: 1.8,
+    },
+    mist: {
+      bg: 0xeee3ca,
+      near: 36,
+      far: 78,
+      sunColor: 0xffe7bc,
+      sunIntensity: 1.7,
+      sky: 0xfaf2e1,
+      ground: 0xa89279,
+      hemiIntensity: 1.72,
+    },
+    night: {
+      bg: 0x1b2231,
+      near: 45,
+      far: 93,
+      sunColor: 0x9cb5e8,
+      sunIntensity: 0.62,
+      sky: 0x7387a1,
+      ground: 0x1c2229,
+      hemiIntensity: 0.92,
+    },
+    nightMist: {
+      bg: 0x222836,
+      near: 32,
+      far: 68,
+      sunColor: 0x8fa5cf,
+      sunIntensity: 0.5,
+      sky: 0x63758b,
+      ground: 0x1a2129,
+      hemiIntensity: 0.86,
     },
   },
 };
@@ -327,7 +376,10 @@ const markers = entries.map(({ spot, kind, i }) => {
 const roamMap = createTownRoam(townId, scene);
 hero.position.y = roamMap.groundAt(hero.position.x, hero.position.z);
 const roamToggle = $("#roam-toggle");
-const scenery = townArt(scene, townId === "qinglan", roamMap);
+const scenery =
+  townId === "shigu"
+    ? shiguScenery(scene, roamMap)
+    : townArt(scene, townId === "qinglan", roamMap);
 const overviewHint = "拖动旋转　右键平移　<kbd>Tab</kbd> 漫步";
 const roamHint =
   "<kbd>WASD</kbd> 移动　<kbd>Shift</kbd> 跑　<kbd>Tab</kbd> 全景";
@@ -616,7 +668,9 @@ const interiorBySpot = Object.fromEntries(
     .map((room) => [room.spotId, room.id]),
 );
 const outfitCounterRoom = regionalOutfitChannels[townId]?.interior;
-const outfitCounter = createRegionalOutfitShop({ region: townId, slot });
+const outfitCounter = outfitCounterRoom
+  ? createRegionalOutfitShop({ region: townId, slot })
+  : { open() {} };
 const interiorPage = createInteriorPage(
   {
     onExit: () => interiorPage.exit(),

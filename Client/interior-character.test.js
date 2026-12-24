@@ -35,7 +35,7 @@ test("室内主角与 NPC 同一量级：0.9 缩放后不再比掌柜矮三分�
   assert.equal(cloned.scale.x, INTERIOR_HERO_SCALE);
 });
 
-test("三镇 48 间内景：动画十秒内所有 NPC 的头部都固定在颈根，不再累加漂移", () => {
+test("三镇 51 间内景：动画十秒内所有 NPC 的头部都固定在颈根，不再累加漂移", () => {
   let actors = 0;
   for (const [id, build] of Object.entries(builders)) {
     const entry = build();
@@ -59,7 +59,7 @@ test("三镇 48 间内景：动画十秒内所有 NPC 的头部都固定在颈�
     actors += entry.actors.length;
     assert.ok(maxDrift < 0.013, id);
   }
-  assert.equal(actors, 103);
+  assert.equal(actors, 109);
 });
 
 test("室内站定的手头事手臂近乎垂直放下：十五种动作只保留一点手头弯曲，不再僵尸式平举", () => {

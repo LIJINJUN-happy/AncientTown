@@ -2,6 +2,7 @@
 // worldmap.js 只管云溪；本文件给 qinglan.html / linjiang.html 与云溪舆图上的换页入口共用。
 // 这里只说镇子自己的风物：位置、相机、热点与页签；不并入云溪的 places / 存档坐标。
 import { extraTownSpots } from "./town-expansion-spots.js";
+import { shiguTown } from "./shigu-town.js";
 
 export const otherTowns = [
   {
@@ -635,6 +636,10 @@ export const otherTowns = [
     ],
   },
 ];
+
+// 卷四的石鼓镇与青岚、临江同用自己的独立镇页与镇页接口；它是逆水盐埠，
+// 不是第四座经营镇，也不拥有额外的扩建门面。排在最后，让「去下一镇」顺路。
+otherTowns.push(shiguTown);
 
 // 南岸新街与西津坊的门面都有实体风物牌：既能在镇里走近按 E，
 // 也可从风物/入屋名录点进来。九处仍可继续进入室内，田舍类只看外景。

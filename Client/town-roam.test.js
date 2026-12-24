@@ -8,16 +8,18 @@ import {
   qinglanLandscape,
 } from "./townpages.js";
 import { createTownRoam } from "./town-roam.js";
+import { shiguLandscape } from "./shigu-scene.js";
 
 function setup(id) {
   const scene = new Scene();
   if (id === "qinglan") qinglanLandscape(scene);
-  else linjiangLandscape(scene);
+  else if (id === "linjiang") linjiangLandscape(scene);
+  else shiguLandscape(scene);
   return createTownRoam(id, scene);
 }
 
 test("入镇漫步地图：两镇出生点可行走，屋基/水面/山石挡住人，普通与桥面高度合理", () => {
-  for (const id of ["qinglan", "linjiang"]) {
+  for (const id of ["qinglan", "linjiang", "shigu"]) {
     const town = otherTownById[id];
     const map = setup(id);
     const [vx, vz] = town.visitor;
@@ -44,10 +46,20 @@ test("入镇漫步地图：两镇出生点可行走，屋基/水面/山石挡住
   assert.ok(l.groundAt(86, 23.25) > 0.3);
   assert.ok(l.groundAt(100.25, 33.5) > 0.1);
   assert.equal(l.pass(125, 33, 0), false); // 湖东石峰
+
+  // 石鼓镇：镇心主街可走，盐仓、盐池与河面挡人，栈桥与归帆亭台基可上人。
+  const s = setup("shigu");
+  assert.equal(s.pass(-20, 0, 0), true); // 主街
+  assert.equal(s.pass(-20, -7, 0), false); // 盐仓屋基
+  assert.equal(s.pass(-52, -9, 0), false); // 晒盐坡盐池
+  assert.equal(s.pass(-30, 28, 0), false); // 河心
+  assert.equal(s.pass(2, 25.5, 0), true); // 石鼓渡栈桥
+  assert.ok(s.groundAt(2, 25.5) > 0.07);
+  assert.ok(s.groundAt(41, 16.5) > 0.2); // 归帆亭台基
 });
 
 test("入镇漫步寻路：出生点到所有风物点与岸上 NPC 都有折线路线", () => {
-  for (const id of ["qinglan", "linjiang"]) {
+  for (const id of ["qinglan", "linjiang", "shigu"]) {
     const town = otherTownById[id];
     const map = setup(id);
     const [vx, vz] = town.visitor;

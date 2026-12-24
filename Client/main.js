@@ -237,6 +237,8 @@ function renderPanel() {
         .join("") +
       "<h3>翻页远行 · 邻镇</h3><p>青岚、临江与石鼓各自是一张独立的页面与场景，不和云溪拼在同一张地图里。点开下面的镇名即加载新页面；也可用页面左上角直接回云溪或换去另一镇。</p><div class='town-gateways'>" +
       otherTowns
+        // 石鼓有自己的卷四解锁入口（带 lock 文案），下面单独渲染。
+        .filter((t) => t.id !== "shigu")
         .map(
           (t) =>
             `<a class="town-link" href="${withSlot("./" + t.file, second ? 2 : 1)}"><span class="town-seal">${t.seal}</span><span><b>${t.name}</b><small>${t.subtitle}</small></span><i>${t.highlights[0]} · 换页前往 →</i></a>`,

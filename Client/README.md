@@ -263,3 +263,22 @@
 按房屋用途组合九类地面与六种墙纹，纹理在各内景间复用。
 
 三镇共 48 个内景（含倚翠楼分层），由 `interior-layout.js` 按用途选择 11 类布局。进店后镜头跟随诗落凝，可在房间里自由行走并走近互动（见上节）；拖动可旋转、滚轮缩放，竖屏手机会自动取更近的景。旧固定机位「全屋 / 侧厢 / 近看」按钮由行走与近身 E 提示替代，其余动态人物、店内陈设和交谈文案保持原样。
+
+## 石鼓镇 3D 镇页与卷五章图重制（2026-12-24）
+
+### 石鼓镇 · 逆水盐埠（卷四）
+- `shigu.html` 现在与青岚 / 临江共用 `town-page.js`、`town.css` 的镇页规范（`data-town="shigu"`），旧的静态 SVG 插画已撤下。纸色 / 印章 / 提示条在 `shigu.css` 改成石砖灰、盐霜白、灯笼金的暖色主题。
+- 外景：`shigu-town.js`（镇志、13 处风物 × 3 页、12 位镇民、相机、镇口）与 `shigu-scene.js`（34 栋石砖民居：四向错缝石块 + 灰缝墙芯 + 石门楣/石窗台，盐仓 / 旧盐仓 / 账房 / 议事棚也同样改砌石砖；九格晒盐坡、半盏茶摊、石鼓台、石鼓楼、石鼓渡栈桥与 6 条船、风灯堤、上游盐道、归帆亭、34 座暖灰石山）。石鼓台的重檐被抬高、进深收窄，红漆鼓面、咸霜潮痕、裂纹与十八铜钉在檐下完整可见。
+- 漫步：`shigu-roam.js` 给 `createTownRoam("shigu", scene)` 提供 13 处风物与 12 位镇民都走得到的格点路网；屋基 / 盐池 / 河面挡住，只留三座栈桥可下水；归帆亭台基是抬高地面。
+- 天色：`town-atmosphere.js` 给石鼓加了盐雾日与夜雾；`town-page.js` 新增 `looks.shigu` 四套色温，`shiguScenery` 统一铺水 / 地纹理，夜里点亮 117 盏风灯（sprite 灯晕 + 地面光池），并让泊船轻摇、盐船夜航。
+- 可入屋三间：`shigu-interiors.js` / `shigu-interior-builders.js` 的 `shiguSaltStore`（石鼓盐仓 · 桑青 + 阿秤）、`shiguTea`（半盏茶摊 · 许半盏 + 阿沫）、`shiguDrumTower`（石鼓楼 · 祝九 + 豆子），接入 `TOWN_INTERIORS` 与 `interior-layout.js` 的「货栈 / 铺面 / 楼座」布局。镇页可直接用 `shigu.html?interior=shiguSaltStore`、`shiguTea`、`shiguDrumTower` 验收。
+- 短话：`shigu-barks.js` 给 12 人各写 5 句环境短话（`TOWN_BARKS.shigu`，`bark-lines.test.js` 自动覆盖）。`shigu-life.js` 另添两个挑盐脚夫在主街与盐道上往返。
+- 数据接口：`otherTowns` 末尾加入 `shiguTown`；`interior-layout.js` 的布局表增加 3 个 id；`town-hud.js` 的镇徽换成 `Drum` 图标，页头「去下一镇」按 青岚 → 临江 → 石鼓 → 青岚 轮转；`main.js` 的云溪舆图仍单独保留带锁的石鼓卷四入口，不重复渲染。
+- 测试：`shigu-town.test.js`（镇页数据 / 外景 / 漫步 / 天气与短话）；可入屋三间由扩展后的 `town-interiors.test.js` 和既有的 `interior-walk.test.js` / `interior-character.test.js` 覆盖（全量 51 间、109 个室内人物）。扩展后的 `townpages.test.js` 锁 34 栋 salt-house、1 石鼓楼、1 石鼓台等；`town-roam.test.js` 加入石鼓出生点、盐仓 / 盐池 / 河心 / 栈桥 / 亭基。
+
+### 卷五 · 京城章图十景
+- 新模块 `jingcheng-scenes.js`：导出 `CAPITAL_SCENE_KEYS`、`CAPITAL_SITES`、`buildCapitalScene(key)`。十景仍是独立布景，但全部重新造景，并带回 `update(time, dt)`（水纹闪动、转轮、河灯、天灯、旗幡）。`jingcheng.js` 重构为渲染器 / 镜头 / 灯光 / 行走 / 导览的住持者：按景切换 `look`（背景、雾、日光、半球光的温度）、初始 `zoom`（宫门 0.84、长街 0.95 以免切顶）、行走范围 `WALK`、滚轮 / 加减号缩放。
+- 十景：南门长街（重檐金脊城楼、朱门铜钉、两排铺面、御街石灯、远处宫城屋顶）；北河官舫（两层金脊楼船、朱栏、官帆、桅杆旗、石阶码头、官箱、柳、芦苇、小舟）；南门客馆（客床帐、账台与钥匙墙、长案两卷文书、红毯、窗、柜）；长街茶楼（说书台与折屏、红色幕布、二层回廊与茶座、楼梯、柜台茶罐、散座）；靖王府听雁堂（整幅 Canvas 北河旧图、听雁堂匾、长案、铜炉、旧灯、宫灯、座屏）；都水监旧档房（五列档架与百卷档匣、木梯、阅档长案、油灯、水则木尺、水桶、档匣）；北河旧闸（四墩三孔、叠木闸板、转轮、绞盘、闸上木桥、水位石柱、闸房、白沫与流水）；宫门（三间门洞、朱墙金瓦、汉白玉阶与栏板、华表、石狮、铜鼎、旗幡）；金殿（三层丹陛、云龙石阶、金屏云龙捧日、御案、朱漆大柱、宫灯、鹤炉、掌扇）；云溪归雁桥（月夜木拱桥、红栏金顶、桥头牌坊、千盏莲灯、天灯、明月、星、远岸云溪剪影与窗灯）。
+- UI：`jingcheng.html` / `jingcheng.css` 重做纸墨宫墙配色，头部加 01 / 10 景序号；左上是「本景看点」三枚可点标签（`CAPITAL_SITES[key].landmarks`）；提示条写明「点地面 / 方向键行走 · 滚轮缩放 · E 打开卷册」。底部导航列出全部十景（宫门 / 金殿 / 归雁桥按卷册进度 9 / 10 / 18 节解锁，带 ◇ 小记）；左上卷册入口卡移到左下，解决之前压住场景名牌的问题。`?scene=gate|hall|bridge|...` 可在已解锁存档下直达任意一景。
+- 保色瓦面：`models.js` 的 `roofAt` 新增 `palette.preserve`，章图的 `mroof` 用它保留金瓦 / 青瓦 / 墨瓦各自的 `ink` 色；其它未传 preserve 的镇页瓦面仍靠 `applyRoofTiles` 的瓦面贴图染色，行为不变（`jingcheng-scenes.test.js` 单独锁定）。
+- 测试：`jingcheng-scenes.test.js`（十景元数据 / 三处看点 / 每景在 Node 下构图、合批、跑动画 / preserve 瓦色）。

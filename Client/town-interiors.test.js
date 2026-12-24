@@ -11,6 +11,7 @@ import { INTERIORS } from "./interior.js";
 const oldRooms = {
   qinglan: ["qinglanInn", "qinglanMill", "qinglanStoneShop"],
   linjiang: ["tingchao", "hudongXiu", "yuhang"],
+  shigu: [],
 };
 const expected = {
   qinglan: [
@@ -42,12 +43,14 @@ const expected = {
     "linjiangRiceWineShop",
     "linjiangBuddhistTemple",
   ],
+  shigu: ["shiguSaltStore", "shiguTea", "shiguDrumTower"],
 };
 
-test("青岚 15 处、临江 12 处可入屋；老路牌与新增名册齐全，不与云溪内景撞名", () => {
+test("青岚 15 处、临江 12 处、石鼓 3 处可入屋；老路牌与新增名册齐全，不与云溪内景撞名", () => {
   assert.deepEqual(Object.keys(TOWN_INTERIORS), [
     ...expected.qinglan,
     ...expected.linjiang,
+    ...expected.shigu,
   ]);
   assert.deepEqual(
     Object.keys(TOWN_INTERIOR_BUILDERS).sort(),

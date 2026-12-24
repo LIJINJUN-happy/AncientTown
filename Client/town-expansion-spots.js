@@ -54,6 +54,8 @@ function frontZ(entry, streetZ) {
 }
 
 export function extraTownSpots(townId) {
+  // 石鼓镇（卷四）有自己的一套盐埠风物，不挂青岚 / 临江的扩建门面。
+  if (townId !== "qinglan" && townId !== "linjiang") return [];
   const qinglan = townId === "qinglan";
   const list = qinglan ? QINGLAN_EXTERIOR : LINJIANG_EXTERIOR;
   const rooms = qinglan ? QINGLAN_INTERIORS : LINJIANG_INTERIORS;

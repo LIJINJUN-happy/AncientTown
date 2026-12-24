@@ -7,6 +7,7 @@ import {
   qinglanLandscape,
   linjiangLandscape,
 } from "./townpages.js";
+import { shiguLandscape } from "./shigu-scene.js";
 
 function checkScene(scene) {
   for (const { geometry } of scene.children) {
@@ -24,7 +25,7 @@ function checkScene(scene) {
 test("邻镇独立页面：各有自己的场景、风格建筑与风物导览", () => {
   assert.deepEqual(
     otherTowns.map((t) => t.id),
-    ["qinglan", "linjiang"],
+    ["qinglan", "linjiang", "shigu"],
   );
   for (const town of otherTowns) {
     assert.equal(town.file, town.id + ".html");
@@ -51,6 +52,8 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
   assert.equal(otherTowns[0].npcs.length, 11);
   assert.equal(otherTowns[1].spots.length, 20);
   assert.equal(otherTowns[1].npcs.length, 14);
+  assert.equal(otherTowns[2].spots.length, 13);
+  assert.equal(otherTowns[2].npcs.length, 12);
 
   const qinglan = new Scene();
   qinglanLandscape(qinglan);
@@ -89,4 +92,19 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
   assert.equal(features["fishing-net"], 1);
   assert.equal(features["fishing-jetty"], 1);
   assert.equal(features["fish-basket"], 8);
+
+  // 石鼓镇：独立的盐埠外景，与青岚、临江不共用一套山石 / 湖水。
+  const shigu = new Scene();
+  shiguLandscape(shigu);
+  checkScene(shigu);
+  const sg = shigu.children.map((o) => o.userData.style).filter(Boolean);
+  assert.equal(sg.filter((s) => s === "shigu-salt-house").length, 34);
+  assert.equal(sg.filter((s) => s === "shigu-drum-tower").length, 1);
+  assert.equal(sg.filter((s) => s === "shigu-drum-terrace").length, 1);
+  assert.equal(sg.filter((s) => s === "shigu-salt-pans").length, 1);
+  assert.equal(sg.filter((s) => s === "shigu-tea-stall").length, 1);
+  assert.equal(sg.filter((s) => s === "qinglan-mountain").length, 0);
+  assert.equal(sg.filter((s) => s === "linjiang-water").length, 0);
+  assert.ok(shigu.userData.shiguRoam.rects.length > 15);
+  assert.ok(shigu.userData.shiguGlows.length > 20);
 });

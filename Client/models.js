@@ -164,8 +164,10 @@ export function roofAt(x, z, y, w, d, h, palette = {}) {
   const tile = parts.at(-1),
     pos = tile.attributes.position;
   tile.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-  for (let i = 0; i < pos.count; i++)
-    tile.attributes.color.setXYZ(i, 0.9, 0.95, 1);
+  // 邻镇屋顶靠 tile 贴图着色；章图等未启用瓦面贴图的场景可保留 palette.ink 的瓦色。
+  if (!palette.preserve)
+    for (let i = 0; i < pos.count; i++)
+      tile.attributes.color.setXYZ(i, 0.9, 0.95, 1);
 
   box(rim, x, y + h, z, ridge + 0.32, 0.12, 0.13);
 }

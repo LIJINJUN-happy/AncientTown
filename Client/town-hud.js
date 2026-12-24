@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   ChevronRight,
   BookOpen,
+  Drum,
 } from "lucide";
 import { otherTowns, withSlot } from "./othertowns.js";
 
@@ -38,13 +39,22 @@ const icons = {
   ChevronLeft,
   ChevronRight,
   BookOpen,
+  Drum,
 };
 const icon = (name) => `<i data-lucide="${name}"></i>`;
 const $ = (q) => document.querySelector(q);
 
 export function townHud(town, slot) {
-  const next = otherTowns.find((t) => t.id !== town.id);
+  const townIndex = otherTowns.findIndex((t) => t.id === town.id);
+  const next = otherTowns[(townIndex + 1) % otherTowns.length];
   const mountain = town.id === "qinglan";
+  const townIcon =
+    { qinglan: "Mountain", linjiang: "Sailboat", shigu: "Drum" }[town.id] ||
+    "Map";
+  const townPlace =
+    { qinglan: "苍梧山下", linjiang: "落星湖畔", shigu: "逆水河畔" }[
+      town.id
+    ] || town.subtitle;
   const sections = {
     spot: "风物导览",
     npc: "镇上的人",
@@ -54,8 +64,8 @@ export function townHud(town, slot) {
   $("#town-hud").innerHTML = `
     <div id="hotspots" aria-label="${town.name}风物地标"></div>
     <button type="button" class="town-brand paper" data-guide="journal" title="翻阅镇志">
-      <span class="seal">${icon(mountain ? "Mountain" : "Sailboat")}</span>
-      <span><strong>${town.name}</strong><small>${slot === 2 ? "第二册" : "第一册"} · ${mountain ? "苍梧山下" : "落星湖畔"}</small></span>
+      <span class="seal">${icon(mountain ? "Mountain" : townIcon)}</span>
+      <span><strong>${town.name}</strong><small>${slot === 2 ? "第二册" : "第一册"} · ${townPlace}</small></span>
       ${icon("ChevronRight")}
     </button>
     <div class="town-top paper">

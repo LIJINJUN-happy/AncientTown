@@ -16,7 +16,7 @@ const plans = [
   [
     "楼座",
     0x804553,
-    "qinglanQinglou2 tingchao qinglanInn qinglanRestaurant teahouse qinglanCasino",
+    "qinglanQinglou2 tingchao qinglanInn qinglanRestaurant teahouse qinglanCasino shiguDrumTower",
   ],
   [
     "工棚",
@@ -26,7 +26,7 @@ const plans = [
   [
     "货栈",
     0x76623c,
-    "grainShop general linjiangGranary linjiangRiceSale yunxiPawnshop yunxiArmory",
+    "grainShop general linjiangGranary linjiangRiceSale yunxiPawnshop yunxiArmory shiguSaltStore",
   ],
   [
     "石关",
@@ -43,7 +43,7 @@ const plans = [
   [
     "铺面",
     0x416053,
-    "pharmacy hudongXiu yuhang yunxiBunShop linjiangRiceWineShop",
+    "pharmacy hudongXiu yuhang yunxiBunShop linjiangRiceWineShop shiguTea",
   ],
 ];
 export const layouts = Object.fromEntries(

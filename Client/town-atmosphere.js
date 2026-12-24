@@ -31,6 +31,11 @@ export function chooseTownWeather(townId, hour, day = 0) {
     if (night) return foggy ? "nightMist" : "night";
     return foggy ? "mist" : "day";
   }
+  if (townId === "shigu") {
+    // 盐埠的雾从河面起：白日是盐霜色的薄雾，入夜后雾里只剩风灯。
+    if (night) return foggy ? "nightMist" : "night";
+    return foggy ? "mist" : "day";
+  }
   return night ? "night" : "day";
 }
 

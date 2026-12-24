@@ -1,0 +1,119 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { Scene } from "three";
+import { otherTowns, otherTownById } from "./othertowns.js";
+import { shiguTown } from "./shigu-town.js";
+import { shiguLandscape } from "./shigu-scene.js";
+import { createTownRoam } from "./town-roam.js";
+import { chooseTownWeather } from "./town-atmosphere.js";
+import { townBarkLines, TOWN_BARKS } from "./bark-lines.js";
+import { interiorsForTown } from "./town-interiors.js";
+
+test("石鼓镇并列为第四张独立镇页：十三处风物、十二位镇民、导览与入屋名册齐全", () => {
+  assert.equal(otherTownById.shigu, shiguTown);
+  assert.equal(otherTowns[2], shiguTown);
+  assert.equal(shiguTown.file, "shigu.html");
+  assert.equal(shiguTown.seal, "鼓");
+  assert.equal(shiguTown.spots.length, 13);
+  assert.equal(shiguTown.npcs.length, 12);
+  assert.ok(shiguTown.intro.length > 60);
+  assert.equal(shiguTown.highlights.length, 5);
+  const ids = [...shiguTown.spots, ...shiguTown.npcs].map((s) => s.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const spot of shiguTown.spots) {
+    assert.ok(Number.isFinite(spot.x) && Number.isFinite(spot.z), spot.id);
+    assert.ok(spot.pages.length >= 3 && spot.pages.every((p) => p.includes("｜")), spot.id);
+    assert.ok(spot.height > 0, spot.id);
+  }
+  for (const npc of shiguTown.npcs) {
+    assert.ok(Number.isFinite(npc.x) && Number.isFinite(npc.z), npc.id);
+    assert.ok(npc.pages.length >= 2 && npc.pages.every((p) => p.includes("｜")), npc.id);
+    assert.ok(npc.name.includes("·"), npc.id);
+  }
+  assert.ok(shiguTown.spots.some((s) => s.name === "石鼓台"));
+  assert.ok(shiguTown.npcs.some((n) => n.name.includes("祝九")));
+  assert.deepEqual(Object.keys(interiorsForTown("shigu")), ["shiguSaltStore", "shiguTea", "shiguDrumTower"]);
+  for (const room of Object.values(interiorsForTown("shigu")))
+    assert.ok(shiguTown.spots.some((s) => s.id === room.spotId), room.id);
+});
+
+test("石鼓镇外景：盐埠屋排、盐仓、晒盐坡、石鼓台、石鼓楼、茶摊与栈桥都落进场景", () => {
+  const scene = new Scene();
+  shiguLandscape(scene);
+  const styles = scene.children.map((o) => o.userData.style).filter(Boolean);
+  const count = (name) => styles.filter((s) => s === name).length;
+  assert.equal(count("shigu-salt-house"), 34);
+  assert.equal(count("shigu-salt-warehouse"), 1);
+  assert.equal(count("shigu-old-store"), 1);
+  assert.equal(count("shigu-drum-terrace"), 1);
+  assert.equal(count("shigu-drum-tower"), 1);
+  assert.equal(count("shigu-tea-stall"), 1);
+  assert.equal(count("shigu-council-shed"), 1);
+  assert.equal(count("shigu-salt-pans"), 1);
+  assert.equal(count("shigu-town-gate"), 1);
+  assert.equal(count("shigu-harbor"), 1);
+  // 34 栋盐埠民居都是错缝石砖房，不是夯土 / 粉墙。
+  const brickHouses = scene.children.filter(
+    (o) => o.userData.style === "shigu-salt-house",
+  );
+  assert.ok(brickHouses.every((o) => o.userData.masonry === "stone-brick"));
+  assert.ok(
+    scene.children.some((o) => o.userData.style === "shigu-salt-warehouse"),
+    "盐仓也改用石砖砌墙",
+  );
+  assert.equal(scene.userData.shiguBoats.length, 6);
+  assert.ok(scene.userData.shiguGlows.length > 80);
+  assert.ok(scene.getObjectByName("石鼓面"));
+  // 所有几何都是有限数（node 下无贴图也能正常合批）。
+  scene.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const pos = obj.geometry?.attributes?.position;
+    if (!pos) return;
+    for (let i = 0; i < Math.min(pos.count, 120); i++)
+      assert.ok(Number.isFinite(pos.getX(i) + pos.getY(i) + pos.getZ(i)), obj.name || "mesh");
+  });
+  const html = readFileSync(new URL("./shigu.html", import.meta.url), "utf8");
+  assert.match(html, /data-town="shigu"/);
+  assert.match(html, /\/town-page\.js/);
+  assert.doesNotMatch(html, /<svg\b/);
+});
+
+test("石鼓镇入镇漫步：出生点可走，盐仓 / 盐池 / 河心挡人，栈桥与归帆亭台基可上", () => {
+  const scene = new Scene();
+  shiguLandscape(scene);
+  const map = createTownRoam("shigu", scene);
+  const [vx, vz] = shiguTown.visitor;
+  assert.equal(map.pass(vx, vz, 0), true);
+  assert.ok(map.route(vx, vz, vx, vz) !== null);
+  for (const spot of shiguTown.spots) {
+    const path = map.route(vx, vz, spot.x, spot.z);
+    assert.ok(path !== null, `走不到 ${spot.id}`);
+    for (const [x, z] of path) assert.equal(map.pass(x, z, 0), true, `${spot.id} 的路线`);
+  }
+  for (const npc of shiguTown.npcs)
+    assert.ok(map.route(vx, vz, npc.x, npc.z) !== null, `走不到 ${npc.id}`);
+  assert.equal(map.pass(-20, 0, 0), true); // 主街
+  assert.equal(map.pass(-20, -7, 0), false); // 盐仓屋基
+  assert.equal(map.pass(-52, -9, 0), false); // 晒盐坡盐池
+  assert.equal(map.pass(-30, 28, 0), false); // 河心
+  assert.equal(map.pass(2, 25.5, 0), true); // 石鼓渡栈桥
+  assert.ok(map.groundAt(2, 25.5) > 0.07);
+  assert.ok(map.groundAt(41, 16.5) > 0.2); // 归帆亭台基
+  assert.equal(map.pass(41, 16.5, 0), true);
+});
+
+test("石鼓镇天色与短话：昼晴 / 盐雾 / 夜 / 夜雾四套天色，十二人逐人五句短话", () => {
+  const mistDay = [0, 1, 2, 3, 4, 5, 6].find((d) => chooseTownWeather("shigu", 15, d) === "mist");
+  const clearDay = [0, 1, 2, 3, 4, 5, 6].find((d) => chooseTownWeather("shigu", 15, d) === "day");
+  assert.ok(mistDay !== undefined && clearDay !== undefined);
+  assert.equal(chooseTownWeather("shigu", 21, mistDay), "nightMist");
+  assert.equal(chooseTownWeather("shigu", 21, clearDay), "night");
+  assert.equal(Object.keys(TOWN_BARKS.shigu).length, 12);
+  for (const npc of shiguTown.npcs) {
+    const lines = townBarkLines("shigu", npc.id);
+    assert.equal(lines.length, 5, npc.id);
+    assert.equal(new Set(lines).size, 5, npc.id);
+    assert.ok(lines.every((l) => Array.from(l).length <= 48), npc.id);
+  }
+});

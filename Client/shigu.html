@@ -4,139 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#d8b984" />
-    <title>石鼓镇 · 盐埠回声 | 云溪镇</title>
+    <title>石鼓镇 · 逆水盐埠 | 云溪镇</title>
+    <link rel="stylesheet" href="/town.css" />
     <link rel="stylesheet" href="/shigu.css" />
-    <link rel="stylesheet" href="/volume-story.css" />
   </head>
-  <body data-volume-story="shigu">
-    <main id="shigu-scene" aria-label="石鼓镇盐埠插画">
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="夕阳下的石鼓盐埠：盐田、木仓、盐帆和一座高台上的石鼓">
-        <defs>
-          <linearGradient id="sg-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#c9d6c8" />
-            <stop offset="0.46" stop-color="#f0d9ad" />
-            <stop offset="1" stop-color="#d9b780" />
-          </linearGradient>
-          <linearGradient id="sg-land" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#b79062" />
-            <stop offset="1" stop-color="#886542" />
-          </linearGradient>
-          <linearGradient id="sg-salt" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#fff9e8" />
-            <stop offset="1" stop-color="#e3d4b4" />
-          </linearGradient>
-          <linearGradient id="sg-water" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#5f7d77" />
-            <stop offset="0.5" stop-color="#8a9d91" />
-            <stop offset="1" stop-color="#677e78" />
-          </linearGradient>
-          <linearGradient id="sg-drum" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#b96042" />
-            <stop offset="1" stop-color="#7f372b" />
-          </linearGradient>
-          <filter id="sg-glow">
-            <feGaussianBlur stdDeviation="10" />
-          </filter>
-        </defs>
-        <rect width="1440" height="900" fill="url(#sg-sky)" />
-        <circle cx="1085" cy="215" r="92" fill="#ffe9a9" opacity=".68" filter="url(#sg-glow)" />
-        <circle cx="1085" cy="215" r="46" fill="#fff0c1" opacity=".88" />
-        <path d="M0 400 L150 295 L250 335 L380 220 L510 330 L650 260 L790 340 L900 270 L1030 325 L1160 235 L1290 330 L1440 285 L1440 500 L0 500Z" fill="#a58a73" opacity=".6" />
-        <path d="M0 445 L150 365 L290 398 L430 320 L570 402 L710 350 L845 412 L960 350 L1110 402 L1250 330 L1430 414 L1440 520 L0 520Z" fill="#94745a" opacity=".75" />
-        <rect y="475" width="1440" height="425" fill="url(#sg-land)" />
-        <path d="M0 590 Q300 555 520 595 T1040 580 T1440 610 L1440 675 L0 690Z" fill="#9c7c59" opacity=".8" />
-        <!-- 上游水道 -->
-        <path d="M0 700 C260 655 390 705 570 670 C780 631 975 665 1180 625 C1270 607 1355 595 1440 600 L1440 670 C1280 665 1110 705 920 710 C675 718 490 717 310 742 C175 760 83 765 0 770Z" fill="url(#sg-water)" opacity=".95" />
-        <path d="M40 726 C300 698 465 718 636 692 M850 659 C1050 641 1220 631 1380 618" fill="none" stroke="#e8e3cc" stroke-width="3" stroke-linecap="round" opacity=".38" />
-        <!-- 晒盐坡：白霜与格子 -->
-        <g opacity=".92">
-          <path d="M90 820 L270 742 L438 802 L500 900 L130 900Z" fill="#e7dcc2" />
-          <path d="M100 815 L274 751 L424 808 L480 900 L138 900Z" fill="url(#sg-salt)" />
-          <path d="M163 796 L312 758 M189 820 L345 778 M204 850 L367 800 M224 874 L382 828" fill="none" stroke="#c7b389" stroke-width="8" opacity=".65" />
-          <path d="M225 742 L403 803 L463 894" fill="none" stroke="#a27e56" stroke-width="11" />
-          <path d="M580 848 L720 781 L855 828 L894 900 L617 900Z" fill="url(#sg-salt)" opacity=".92" />
-          <path d="M634 826 L768 804 M648 852 L815 830 M663 875 L850 854" fill="none" stroke="#cbb995" stroke-width="7" opacity=".7" />
-        </g>
-        <!-- 盐仓木棚 -->
-        <g>
-          <rect x="575" y="565" width="205" height="133" rx="4" fill="#9a6e48" />
-          <polygon points="551 570 671 486 806 570" fill="#604d3d" />
-          <path d="M563 568 L671 502 L793 568" fill="none" stroke="#b1966e" stroke-width="4" opacity=".65" />
-          <rect x="605" y="589" width="38" height="109" fill="#725434" />
-          <rect x="694" y="589" width="38" height="109" fill="#725434" />
-          <path d="M620 620 H765 M620 650 H765" stroke="#d4b985" stroke-width="4" opacity=".72" />
-          <!-- 盐袋 -->
-          <path d="M810 666 Q823 633 841 654 Q858 637 869 670Z" fill="#f5ecd3" />
-          <path d="M865 674 Q879 646 897 665 Q915 649 926 679Z" fill="#e9dcbb" />
-        </g>
-        <!-- 桅杆、盐帆 -->
-        <g stroke="#5b4433" stroke-width="7" stroke-linecap="round">
-          <path d="M1180 690 V466" />
-          <path d="M1275 650 V455" />
-        </g>
-        <path d="M1185 480 Q1110 527 1099 614 L1185 594Z" fill="#e5d9bf" />
-        <path d="M1185 480 Q1252 530 1264 609 L1185 594Z" fill="#c7b28e" />
-        <path d="M1280 468 Q1222 517 1213 590 L1280 574Z" fill="#d9c8a5" opacity=".78" />
-        <path d="M1180 458 L1229 470 L1180 482Z" fill="#9b523d" />
-        <path d="M1275 447 L1320 459 L1275 470Z" fill="#a76143" />
-        <!-- 高台与石鼓楼 -->
-        <g>
-          <rect x="875" y="531" width="265" height="48" rx="3" fill="#876347" />
-          <rect x="894" y="576" width="230" height="35" rx="2" fill="#6e5039" />
-          <rect x="927" y="460" width="162" height="74" rx="2" fill="#a57a51" />
-          <polygon points="900 467 1006 387 1113 467" fill="#594032" />
-          <path d="M919 463 L1005 405 L1095 463" fill="none" stroke="#bda077" stroke-width="4" opacity=".6" />
-          <rect x="949" y="474" width="22" height="60" fill="#694b35" />
-          <rect x="1046" y="474" width="22" height="60" fill="#694b35" />
-          <!-- 大鼓 -->
-          <ellipse cx="1008" cy="563" rx="69" ry="19" fill="#4f3028" opacity=".4" />
-          <rect x="940" y="510" width="136" height="52" rx="25" fill="#8b3f32" />
-          <ellipse cx="1008" cy="510" rx="68" ry="34" fill="url(#sg-drum)" stroke="#d2a869" stroke-width="7" />
-          <ellipse cx="1008" cy="510" rx="49" ry="21" fill="none" stroke="#d7b27b" stroke-width="2" opacity=".55" />
-          <path d="M981 496 L1025 515 L1011 527" fill="none" stroke="#e4c18b" stroke-width="2.5" opacity=".55" />
-          <g fill="#e0b76e">
-            <circle cx="951" cy="504" r="5" /><circle cx="960" cy="484" r="5" /><circle cx="989" cy="478" r="5" />
-            <circle cx="1025" cy="479" r="5" /><circle cx="1055" cy="490" r="5" /><circle cx="1066" cy="513" r="5" />
-            <circle cx="1051" cy="533" r="5" /><circle cx="1021" cy="541" r="5" /><circle cx="987" cy="538" r="5" /><circle cx="960" cy="527" r="5" />
-          </g>
-          <rect x="994" y="568" width="28" height="30" fill="#795437" />
-        </g>
-        <!-- 风灯 -->
-        <g>
-          <path d="M412 692 V560 M398 564 H426 M404 640 H420 M463 715 V614 M450 617 H476 M458 667 H470" stroke="#5d4634" stroke-width="5" />
-          <ellipse cx="412" cy="562" rx="13" ry="19" fill="#f1bd5c" />
-          <ellipse cx="463" cy="616" rx="12" ry="17" fill="#efb755" />
-          <circle cx="412" cy="560" r="35" fill="#f7c86f" opacity=".19" filter="url(#sg-glow)" />
-        </g>
-        <!-- 归帆亭 -->
-        <g>
-          <path d="M1262 760 L1304 724 L1351 760Z" fill="#60473a" />
-          <path d="M1285 760 V810 M1327 760 V810" stroke="#654b39" stroke-width="7" />
-          <rect x="1279" y="798" width="56" height="7" fill="#8f6848" />
-        </g>
-        <!-- 飞鸟与风纹 -->
-        <g fill="none" stroke="#6d5e4d" stroke-width="3" stroke-linecap="round" opacity=".6">
-          <path d="M300 254 q12 -12 24 0 q12 -12 24 0" />
-          <path d="M415 296 q9 -9 18 0 q9 -9 18 0" />
-          <path d="M680 222 q13 -13 26 0 q13 -13 26 0" />
-        </g>
-        <path d="M60 540 Q220 480 390 540 M1020 278 Q1130 250 1240 286" fill="none" stroke="#fff3d8" stroke-width="2" opacity=".28" />
-      </svg>
-    </main>
-    <header class="shigu-brand paper">
-      <span class="seal">鼓</span>
-      <span><strong>石鼓镇</strong><small>盐埠 · 逆水第三程</small></span>
-    </header>
-    <nav class="shigu-nav paper">
-      <a href="./index.html">回云溪</a>
-      <a href="./qinglan.html?story=1">去青岚</a>
-    </nav>
-    <aside class="shigu-caption paper">
-      <small>卷四 · 石鼓回声</small>
-      <b>三十年不响的鼓，在等一声归航。</b>
-      <p>盐霜白、夯土黄、灯笼金——这里不照夜航线，这里用鼓声认人。</p>
-    </aside>
-    <p class="shigu-foot">石鼓渡 · 盐仓 · 晒盐坡 · 归帆亭</p>
-    <script type="module" src="/shigu.js"></script>
+  <body data-town="shigu" data-weather="day">
+    <div id="scene" aria-label="石鼓镇三维场景"></div>
+    <div id="town-hud"></div>
+    <div id="loading">
+      <span class="loading-seal" data-bind="seal">鼓</span>
+      <b data-bind="loading">溯水 · 石鼓镇</b>
+      <small>正在铺开盐埠画卷</small>
+    </div>
+    <script type="module" src="/town-page.js"></script>
   </body>
 </html>

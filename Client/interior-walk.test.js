@@ -17,9 +17,9 @@ const floors = {
   qinglanQinglou3: ["qinglanQinglou2"],
 };
 
-test("三镇 48 间内景：从门口都能走到每位人物身边，活动区域连通且不与家具重叠", () => {
-  assert.equal(Object.keys(builders).length, 48);
-  assert.equal(Object.keys(rooms).length, 48);
+test("三镇 51 间内景：从门口都能走到每位人物身边，活动区域连通且不与家具重叠", () => {
+  assert.equal(Object.keys(builders).length, 51);
+  assert.equal(Object.keys(rooms).length, 51);
   for (const [id, build] of Object.entries(builders)) {
     const entry = build();
     const walk = createInteriorWalk(id, entry, { rooms });
