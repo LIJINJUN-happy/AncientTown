@@ -71,7 +71,7 @@ const STORY_KEYS = new Set(["gate", "hall", "bridge"]);
 const LOOK_DEFAULT = CAPITAL_SITES.city.look;
 // 走路的范围。每景的可走区域按它的布景来收，免得人一脚踩进河里或穿到供桌后面。
 const WALK = {
-  city: { x: [-3.3, 3.3], z: [-2.4, 31.0] },
+  city: { x: [-3.3, 3.3], z: [-2.4, 51.4] },
   street: { x: [-4.5, 4.5], z: [-2.0, 12.1] },
   dock: { x: [-4.2, 4.2], z: [7.1, 12.2] },
   inn: { x: [-3.6, 3.6], z: [-0.7, 5.75] },
@@ -109,7 +109,7 @@ function storyAccessible(key) {
   if (key === "bridge") return p >= 18;
   return true;
 }
-const zoomRange = () => (active === "city" ? [0.24, 1.45] : [0.7, 2.05]);
+const zoomRange = () => (active === "city" ? [0.12, 1.45] : [0.7, 2.05]);
 function setZoom(value) {
   const [lo, hi] = zoomRange();
   zoom = T.MathUtils.clamp(value, lo, hi);
@@ -133,11 +133,11 @@ function fitSunShadow(key) {
   // 京城总图扩成两坊一街后需要更宽的阴影正交盒；回到旧景时恢复原有精度。
   const wide = key === "city";
   Object.assign(sun.shadow.camera, {
-    left: wide ? -52 : -24,
-    right: wide ? 52 : 24,
-    top: wide ? 46 : 26,
-    bottom: wide ? -46 : -26,
-    far: wide ? 105 : 65,
+    left: wide ? -88 : -24,
+    right: wide ? 88 : 24,
+    top: wide ? 66 : 26,
+    bottom: wide ? -66 : -26,
+    far: wide ? 150 : 65,
   });
   sun.shadow.camera.updateProjectionMatrix();
 }
@@ -203,6 +203,10 @@ function show(key) {
   scene.add(stage);
   applyLook(site.look);
   fitSunShadow(key);
+  const [cx, cy, cz] = site.target || [0, 1, 0];
+  camera.position.set(cx + 13, cy + 19, cz + 28);
+  camera.lookAt(cx, cy, cz);
+  camera.updateMatrixWorld();
   const [hx, hy, hz] = site.hero || [0, 0.035, 4.7];
   hero.position.set(hx, hy, hz);
   hero.rotation.set(0, 0, 0);
@@ -261,6 +265,7 @@ function updateCityLabels() {
   const visible = active === "city" && access && !(reader && reader.isOpen());
   citySpotHost.hidden = !visible;
   if (!visible) return;
+  const labelScale = zoom < 0.21 ? 0.86 : 1;
   for (const { button, place } of cityLabels.values()) {
     projectedCityPoint.set(place.x, place.y, place.z).project(camera);
     const x = Math.round(((projectedCityPoint.x + 1) * innerWidth) / 2);
@@ -275,7 +280,7 @@ function updateCityLabels() {
     button.hidden = !inView || !storyAccessible(place.key);
     button.disabled = !storyAccessible(place.key);
     if (inView)
-      button.style.transform = `translate(-50%,-100%) translate(${x}px,${y}px)`;
+      button.style.transform = `translate(-50%,-100%) translate(${x}px,${y}px) scale(${labelScale})`;
   }
 }
 

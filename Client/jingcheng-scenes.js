@@ -634,7 +634,7 @@ function cloudStripe(ctx, x, y, z, w, d = 0.02, color = P.gold, ry = 0) {
 const SITE_INFO = {
   city: {
     name: "京城",
-    note: "城墙围出更大的京城，两坊一街又添三十二家只供观看的商铺；点街匾可入十处旧景。",
+    note: "京城再次外拓：外坊添一百零九户街景房舍、十六种样式，又有寺庙、祠堂、高楼与竹林；点街匾可入十处旧景。",
     look: {
       bg: 0xead7b3,
       sunColor: 0xffe3b2,
@@ -643,20 +643,21 @@ const SITE_INFO = {
       ground: 0x9b8a70,
       hemi: 2.02,
     },
-    zoom: 0.29,
+    zoom: 0.155,
+    target: [0, 10, 12],
     hero: [0, 0.035, 21.4],
     landmarks: [
       [
-        "城垣角楼",
-        "青砖脚、垛口、四角楼与东西城楼合抱着扩宽后的京城。南门重檐金瓦正对御街，鼓乐从这里一路通到宫城。",
+        "城垣宫阙",
+        "青砖脚、垛口、四角楼与东西城楼合抱再次外拓的京城。宫城金瓦、靖王府、都水监与北河仍留在原来的中轴上。",
       ],
       [
         "朱雀长街",
-        "南北御道一条金线，两侧是十二座茶楼、药局、当铺与书肆；东西两坊和南门内街又铺开三十二家客栈、酒家、茶庄、银楼、绸行和小吃铺，招幌与石灯层层点起。",
+        "南北御道一条金线，两侧是十二家题名老铺；东西两坊、南门内街又添一百零九户新屋——青瓦民宅、二层木楼、绸庄、客栈、钱庄、书楼与高阁错落，十六种样式各不相同。",
       ],
       [
-        "宫城金瓦",
-        "红墙金瓦从重檐宫门一路铺到金殿，汉白玉阶下的金水河映着灯火。北墙外便是北河官舫与旧闸。",
+        "外坊风物",
+        "大相国寺的香火与千佛塔、忠孝祠的敬祖堂、东西外坊的望京楼、钟鼓楼、文昌阁三座高楼，还有青竹苑的满苑修竹与竹亭，皆只作京城景物。",
       ],
     ],
   },
@@ -3343,7 +3344,7 @@ function buildBridge(ctx) {
 // 东西长街、成排不进入的铺面，和白虎街旁的靖王府、都水监与北河。
 
 export const CAPITAL_CITY_PLACES = Object.freeze([
-  { key: "street", name: "京城南门", x: 0, y: 7.3, z: 32.9 },
+  { key: "street", name: "京城南门", x: 0, y: 7.3, z: 53.3 },
   { key: "inn", name: "南门客馆", x: 11.4, y: 4.9, z: 18.9 },
   { key: "tea", name: "长街茶楼", x: -11.4, y: 4.9, z: 11.5 },
   { key: "mansion", name: "听雁堂", x: -19.5, y: 5.3, z: -13.9 },
@@ -3351,7 +3352,7 @@ export const CAPITAL_CITY_PLACES = Object.freeze([
   { key: "gate", name: "宫门", x: 0, y: 6.5, z: -4.8 },
   { key: "hall", name: "金殿", x: 0, y: 7.8, z: -17.2 },
   { key: "dock", name: "北河官舫", x: -15.5, y: 3.2, z: -28.2 },
-  { key: "sluice", name: "北河旧闸", x: 17.1, y: 2.5, z: -28.2 },
+  { key: "sluice", name: "北河旧闸", x: 17.1, y: 1.0, z: -28.2 },
   { key: "bridge", name: "归雁桥", x: 7.2, y: 2.7, z: -28.3 },
 ]);
 
@@ -3413,6 +3414,317 @@ export const CAPITAL_CITY_WALKERS = Object.freeze([
   [1.7, 1.5, 21.0, 7, 0.087],
   [-24.8, -0.5, 18.9, 2, 0.073],
   [24.8, 0.1, 18.4, 0, 0.077],
+  [-1.9, 33.0, 51.3, 4, 0.092],
+  [2.6, 32.1, 52.2, 5, 0.085],
+  [0.3, 36.0, 50.8, 6, 0.072],
+  [-2.8, 35.4, 48.0, 7, 0.088],
+  [1.4, 34.4, 49.0, 0, 0.078],
+  [-0.8, 40.0, 52.0, 1, 0.095],
+  [-40.4, -18.6, 47.0, 2, 0.1],
+  [-40.4, -15.8, 45.2, 3, 0.083],
+  [-40.4, 0.8, 30.6, 4, 0.092],
+  [-40.4, 2.0, 42.2, 5, 0.078],
+  [40.4, -18.0, 46.8, 6, 0.094],
+  [40.4, -15.2, 44.8, 7, 0.081],
+  [40.4, 0.4, 31.0, 0, 0.1],
+  [40.4, 3.2, 43.2, 1, 0.076],
+  [-47.95, -14.5, 27.0, 2, 0.08],
+  [-47.95, 3.2, 44.0, 3, 0.088],
+  [47.95, -14.0, 26.5, 4, 0.083],
+  [47.95, 4.0, 44.5, 5, 0.077],
+  [-1.2, 4.0, 20.8, 2, 0.071],
+  [2.0, 1.8, 19.2, 3, 0.083],
+  [-40.4, 15.0, 39.0, 6, 0.091],
+  [40.4, 14.2, 40.2, 7, 0.079],
+]);
+
+// 再往城外铺开的东西外坊和南门内街：十六种不同的民居 / 铺面 / 楼阁。
+// 每户只以样式编号存位置，由 cityOuterHouse 合批绘制，绝不进入 CAPITAL_CITY_PLACES。
+export const CAPITAL_OUTER_HOUSE_STYLES = Object.freeze([
+  {
+    name: "青瓦小户",
+    w: 4.7,
+    d: 2.7,
+    floors: 1,
+    wall: "#e5d6b5",
+    roof: ROOF_GREEN,
+    rise: 0.72,
+    ow: 1.0,
+    od: 0.95,
+  },
+  {
+    name: "青瓦二层楼",
+    w: 5.0,
+    d: 2.9,
+    floors: 2,
+    wall: "#dfcfac",
+    roof: ROOF_GREEN,
+    rise: 0.82,
+    ow: 1.06,
+    od: 0.96,
+    balcony: true,
+  },
+  {
+    name: "蓝瓦临街铺",
+    w: 5.3,
+    d: 3.0,
+    floors: 1,
+    wall: "#e5d4b0",
+    roof: ROOF_BLUE,
+    rise: 0.78,
+    ow: 1.08,
+    od: 1.0,
+    awning: "#8b5139",
+    banner: "#b7583d",
+  },
+  {
+    name: "红柱双层酒楼",
+    w: 5.1,
+    d: 3.0,
+    floors: 2,
+    wall: "#d9c09c",
+    roof: ROOF_WARM,
+    rise: 0.92,
+    ow: 1.12,
+    od: 1.0,
+    balcony: true,
+    awning: "#9a6d3a",
+  },
+  {
+    name: "三层绿瓦楼",
+    w: 4.85,
+    d: 2.9,
+    floors: 3,
+    wall: "#ddd0ad",
+    roof: ROOF_GREEN,
+    rise: 0.86,
+    ow: 1.02,
+    od: 0.95,
+    balcony: true,
+    banner: "#3f6576",
+  },
+  {
+    name: "白墙黛瓦居",
+    w: 4.65,
+    d: 2.7,
+    floors: 1,
+    wall: "#eee4cc",
+    roof: ROOF_DARK,
+    rise: 0.68,
+    ow: 0.98,
+    od: 0.9,
+  },
+  {
+    name: "绿瓦药铺",
+    w: 5.15,
+    d: 3.0,
+    floors: 2,
+    wall: "#dbceac",
+    roof: ROOF_GREEN,
+    rise: 0.82,
+    ow: 1.04,
+    od: 0.98,
+    awning: "#486761",
+    banner: "#d5a653",
+  },
+  {
+    name: "蓝瓦书楼",
+    w: 4.95,
+    d: 3.0,
+    floors: 3,
+    wall: "#e9dec1",
+    roof: ROOF_BLUE,
+    rise: 0.88,
+    ow: 1.1,
+    od: 1.0,
+    balcony: true,
+    stone: true,
+    tallWindows: true,
+  },
+  {
+    name: "暖瓦客栈",
+    w: 5.05,
+    d: 3.1,
+    floors: 3,
+    wall: "#dcc7a3",
+    roof: ROOF_WARM,
+    rise: 0.9,
+    ow: 1.0,
+    od: 0.98,
+    balcony: true,
+    banner: "#b7583d",
+  },
+  {
+    name: "蓝瓦绸缎庄",
+    w: 5.25,
+    d: 3.0,
+    floors: 2,
+    wall: "#e2d1ad",
+    roof: ROOF_BLUE,
+    rise: 0.86,
+    ow: 1.1,
+    od: 1.0,
+    awning: "#6c4f52",
+  },
+  {
+    name: "青瓦钱号",
+    w: 5.0,
+    d: 2.9,
+    floors: 2,
+    wall: "#d8c4a1",
+    roof: ROOF_GREEN,
+    rise: 0.82,
+    ow: 1.04,
+    od: 0.95,
+    stone: true,
+    awning: "#3f4e57",
+  },
+  {
+    name: "灰瓦货栈",
+    w: 5.5,
+    d: 3.2,
+    floors: 1,
+    wall: "#cab798",
+    roof: ROOF_DARK,
+    rise: 0.6,
+    ow: 1.04,
+    od: 1.0,
+  },
+  {
+    name: "青瓦小雅楼",
+    w: 4.75,
+    d: 2.75,
+    floors: 2,
+    wall: "#e5d7b8",
+    roof: ROOF_GREEN,
+    rise: 0.8,
+    ow: 1.0,
+    od: 0.92,
+    balcony: true,
+  },
+  {
+    name: "暖瓦重檐阁",
+    w: 4.75,
+    d: 2.85,
+    floors: 3,
+    wall: "#e1cda9",
+    roof: ROOF_WARM,
+    rise: 0.96,
+    ow: 1.22,
+    od: 1.12,
+    balcony: true,
+    stacked: true,
+  },
+  {
+    name: "金脊红楼",
+    w: 4.8,
+    d: 2.85,
+    floors: 2,
+    wall: "#a54c37",
+    roof: ROOF_GOLD,
+    rise: 1.0,
+    ow: 1.22,
+    od: 1.08,
+    balcony: true,
+    timber: "#6e3024",
+    tallWindows: true,
+  },
+  {
+    name: "蓝瓦四层望楼",
+    w: 4.45,
+    d: 2.85,
+    floors: 4,
+    wall: "#d9c8a9",
+    roof: ROOF_BLUE,
+    rise: 0.76,
+    ow: 1.0,
+    od: 0.92,
+    balcony: true,
+    stacked: true,
+    stone: true,
+  },
+]);
+
+function makeOuterHouses() {
+  const cols = [44.4, 51.5, 58.6, 65.7, 72.4];
+  const rows = [-19.0, -11.6, -4.2, 3.2, 10.6, 18.0, 25.4, 33.0, 40.3, 47.6];
+  const houses = [];
+  for (const sx of [-1, 1])
+    for (let ci = 0; ci < cols.length; ci++)
+      for (let ri = 0; ri < rows.length; ri++) {
+        if (sx < 0 && (ci === 1 || ci === 2) && ri >= 2 && ri <= 4) continue; // 大相国寺
+        if (sx > 0 && (ci === 2 || ci === 3) && (ri === 4 || ri === 5))
+          continue; // 青竹苑
+        if (sx > 0 && ci === 4 && ri === 6) continue; // 望京楼
+        if (sx < 0 && ci === 0 && ri === 5) continue; // 钟鼓楼
+        if (sx > 0 && ci === 0 && ri === 1) continue; // 文昌阁
+        houses.push({
+          x: sx * cols[ci],
+          z: rows[ri],
+          style:
+            (ci * 5 + ri * 3 + (sx > 0 ? 9 : 0)) %
+            CAPITAL_OUTER_HOUSE_STYLES.length,
+        });
+      }
+  for (const sx of [-1, 1])
+    for (const x of [11.4, 19.85, 28.9, 36.3])
+      for (const [ri, z] of [33.0, 40.3, 47.6].entries()) {
+        if (sx < 0 && (x === 19.85 || x === 11.4) && ri === 1) continue; // 忠孝祠
+        houses.push({
+          x: sx * x,
+          z,
+          style:
+            (ri * 5 + Math.round(x) + (sx > 0 ? 7 : 0)) %
+            CAPITAL_OUTER_HOUSE_STYLES.length,
+        });
+      }
+  return houses;
+}
+export const CAPITAL_OUTER_HOUSES = Object.freeze(makeOuterHouses());
+
+export const CAPITAL_OUTER_TOWERS = Object.freeze([
+  {
+    name: "望京楼",
+    x: 72.4,
+    z: 25.4,
+    w: 4.8,
+    d: 4.0,
+    levels: 5,
+    roof: ROOF_BLUE,
+    wall: "#d8c9aa",
+  },
+  {
+    name: "钟鼓楼",
+    x: -44.4,
+    z: 18.0,
+    w: 4.8,
+    d: 4.0,
+    levels: 5,
+    roof: ROOF_GREEN,
+    wall: "#b56147",
+  },
+  {
+    name: "文昌阁",
+    x: 44.4,
+    z: -11.6,
+    w: 4.2,
+    d: 3.8,
+    levels: 4,
+    roof: ROOF_GOLD,
+    wall: "#a14f3c",
+  },
+]);
+
+export const CAPITAL_OUTER_LANDMARKS = Object.freeze([
+  { kind: "temple", name: "大相国寺", x: -54.95, z: 2.6 },
+  { kind: "garden", name: "青竹苑", x: 62.1, z: 14.3 },
+  { kind: "ancestor", name: "忠孝祠", x: -15.6, z: 40.3 },
+  ...CAPITAL_OUTER_TOWERS.map((tower) => ({
+    kind: "tower",
+    name: tower.name,
+    x: tower.x,
+    z: tower.z,
+  })),
 ]);
 
 function cityWallX(ctx, x0, x1, z) {
@@ -3809,21 +4121,527 @@ function cityWardHouse(ctx, x, z, o = {}) {
   }
 }
 
+function cityOuterHouse(ctx, x, z, style) {
+  const g = ctx.stage;
+  const w = style.w,
+    d = style.d,
+    floors = style.floors;
+  const wall = style.wall,
+    roof = style.roof,
+    timber = style.timber || P.woodDark;
+  const fh = 1.36;
+  bx("#948973", x, FY + 0.11, z, w + 0.24, 0.22, d + 0.24);
+  bx(P.stoneLight, x, FY + 0.21, z, w + 0.08, 0.055, d + 0.08);
+  let y = FY + 0.24;
+  for (let f = 0; f < floors; f++) {
+    bx(wall, x, y + fh / 2, z, w, fh, d);
+    bx(timber, x, y + 0.06, z, w + 0.04, 0.11, d + 0.04);
+    bx(timber, x, y + fh - 0.06, z, w + 0.05, 0.12, d + 0.05);
+    for (const side of [-1, 1]) {
+      bx(
+        timber,
+        x + side * (w / 2 - 0.06),
+        y + fh / 2,
+        z + d / 2 + 0.01,
+        0.15,
+        fh,
+        0.08,
+      );
+      bx(
+        timber,
+        x + side * (w / 2 - 0.06),
+        y + fh / 2,
+        z - d / 2 - 0.01,
+        0.15,
+        fh,
+        0.08,
+      );
+    }
+    if (style.stone && f === 0)
+      bx(P.stoneLight, x, y + 0.3, z + d / 2 + 0.036, w * 0.96, 0.52, 0.046);
+    if (f === 0) {
+      bx(timber, x, y + 0.72, z + d / 2 + 0.045, w * 0.25, 1.08, 0.06);
+      bx(P.woodLight, x, y + 0.7, z + d / 2 + 0.08, w * 0.19, 0.92, 0.035);
+      bx("#4e3022", x, y + 0.7, z + d / 2 + 0.103, 0.035, 0.9, 0.022);
+      for (const side of [-1, 1])
+        cityWardWindow(
+          x + side * w * 0.315,
+          y + 0.9,
+          z + d / 2 + 0.045,
+          w * 0.19,
+          style.tallWindows ? 0.74 : 0.64,
+        );
+      bx(P.stoneLight, x, FY + 0.08, z + d / 2 + 0.27, w * 0.32, 0.14, 0.38);
+    } else {
+      if (style.balcony) {
+        bx(timber, x, y + 0.16, z + d / 2 + 0.32, w * 0.88, 0.075, 0.44);
+        for (let k = 0; k <= 7; k++)
+          bx(
+            timber,
+            x - w * 0.41 + (k * w * 0.82) / 7,
+            y + 0.35,
+            z + d / 2 + 0.52,
+            0.055,
+            0.4,
+            0.055,
+          );
+        bx(timber, x, y + 0.54, z + d / 2 + 0.52, w * 0.88, 0.05, 0.055);
+      }
+      for (const side of [-1, 1])
+        cityWardWindow(
+          x + side * w * 0.27,
+          y + 0.89,
+          z + d / 2 + 0.045,
+          w * 0.22,
+          style.tallWindows ? 0.8 : 0.62,
+        );
+    }
+    y += fh;
+    if (style.stacked && f < floors - 1)
+      mroof(
+        x,
+        z,
+        y - 0.05,
+        w + style.ow,
+        d + style.od,
+        style.rise * 0.36,
+        roof,
+      );
+  }
+  if (style.awning) {
+    const awningY = FY + 0.24 + 1.27;
+    sbox(g, x, awningY, z + d / 2 + 0.4, w * 0.69, 0.07, 0.59, style.awning, {
+      rx: 0.14,
+    });
+    sbox(
+      g,
+      x,
+      awningY - 0.045,
+      z + d / 2 + 0.685,
+      w * 0.69,
+      0.045,
+      0.065,
+      P.gold,
+      {
+        shadow: false,
+      },
+    );
+  }
+  mroof(x, z, y - 0.06, w + style.ow, d + style.od, style.rise, roof);
+  bx(P.goldDark, x, y + style.rise + 0.05, z, 0.12, 0.15, 0.38);
+  lamp(ctx, x - w * 0.3, y - 1.0, z + d / 2 + 0.4, { scale: 0.7 });
+  if (style.banner) {
+    bx(timber, x + w * 0.42, y - 0.15, z + d / 2 + 0.27, 0.055, 1.15, 0.055);
+    bannerStrip(
+      ctx,
+      x + w * 0.42,
+      y - 0.23,
+      z + d / 2 + 0.29,
+      0.26,
+      0.55,
+      style.banner,
+      {
+        motif: true,
+      },
+    );
+  }
+}
+
+function cityHighTower(ctx, tower) {
+  const g = ctx.stage;
+  const { x, z, w, d, levels, roof, wall, name } = tower;
+  bx("#8b806c", x, FY + 0.16, z, w + 1.0, 0.32, d + 1.0);
+  bx(P.marbleShade, x, FY + 0.4, z, w + 0.65, 0.16, d + 0.65);
+  let y = FY + 0.49;
+  let cw = w,
+    cd = d;
+  for (let i = 0; i < levels; i++) {
+    const fh = 1.26;
+    bx(wall, x, y + fh / 2, z, cw, fh, cd);
+    bx(P.woodDark, x, y + 0.07, z, cw + 0.04, 0.11, cd + 0.04);
+    bx(P.woodDark, x, y + fh - 0.06, z, cw + 0.05, 0.12, cd + 0.05);
+    for (const sx of [-1, 1]) {
+      scyl(
+        g,
+        x + sx * (cw / 2 - 0.08),
+        y + fh / 2,
+        z + cd / 2 + 0.04,
+        0.1,
+        0.14,
+        fh,
+        P.red,
+        {
+          radial: 8,
+        },
+      );
+      scyl(
+        g,
+        x + sx * (cw / 2 - 0.08),
+        y + fh / 2,
+        z - cd / 2 - 0.04,
+        0.1,
+        0.14,
+        fh,
+        P.red,
+        {
+          radial: 8,
+        },
+      );
+    }
+    if (i === 0) {
+      bx(P.woodDark, x, y + 0.63, z + cd / 2 + 0.045, cw * 0.23, 1.0, 0.06);
+      bx(P.redDark, x, y + 0.61, z + cd / 2 + 0.08, cw * 0.17, 0.86, 0.035);
+      bx(P.gold, x, y + 0.61, z + cd / 2 + 0.104, 0.04, 0.82, 0.022);
+    }
+    for (const sx of [-1, 1])
+      cityWardWindow(
+        x + sx * cw * 0.21,
+        y + fh * 0.56,
+        z + cd / 2 + 0.055,
+        cw * 0.17,
+        fh * 0.43,
+      );
+    if (i < levels - 1) {
+      mroof(x, z, y + fh - 0.03, cw + 1.08, cd + 1.0, 0.5, roof);
+      y += fh + 0.36;
+      cw *= 0.86;
+      cd *= 0.86;
+    } else y += fh;
+  }
+  mroof(x, z, y - 0.05, cw + 1.25, cd + 1.15, 0.9, roof);
+  scyl(g, x, y + 0.88, z, 0.1, 0.16, 0.3, P.gold, { radial: 8 });
+  ssphere(g, x, y + 1.09, z, 0.18, 0.2, 0.18, P.gold);
+  plaque(
+    ctx,
+    name,
+    x,
+    FY + 1.62,
+    z + d / 2 + 0.185,
+    Math.min(w * 0.66, 2.45),
+    0.43,
+  );
+  for (const sx of [-1, 1])
+    bigLantern(ctx, x + sx * w * 0.37, FY + 1.48, z + d / 2 + 0.2, 0.15, 0.26);
+  glow(ctx, x, y + 0.95, z, 2.4, 0xffb45a, 0.3);
+}
+
+function cityShrineGate(ctx, x, z, width, name, roof) {
+  const g = ctx.stage;
+  bx(P.stoneDark, x, FY + 0.12, z, width + 0.5, 0.24, 1.15);
+  bx(P.redDark, x, FY + 0.95, z, width, 1.62, 0.5);
+  bx("#261d18", x, FY + 0.87, z + 0.265, width * 0.38, 1.5, 0.055);
+  for (const sx of [-1, 1]) {
+    bx(
+      P.red,
+      x + sx * width * 0.13,
+      FY + 0.87,
+      z + 0.3,
+      width * 0.13,
+      1.34,
+      0.045,
+    );
+    bx(P.gold, x + sx * width * 0.13, FY + 0.87, z + 0.326, 0.045, 1.3, 0.022);
+  }
+  for (const sx of [-1, 1])
+    scyl(
+      g,
+      x + sx * width * 0.39,
+      FY + 1.03,
+      z + 0.27,
+      0.11,
+      0.14,
+      1.6,
+      P.red,
+      {
+        radial: 8,
+      },
+    );
+  bx(P.woodDark, x, FY + 1.76, z, width + 0.34, 0.13, 0.74);
+  mroof(x, z, FY + 1.82, width + 1.25, 2.05, 0.76, roof);
+  plaque(ctx, name, x, FY + 1.88, z + 0.39, Math.min(width * 0.62, 2.8), 0.47);
+  for (const sx of [-1, 1])
+    bigLantern(ctx, x + sx * width * 0.4, FY + 1.52, z + 0.36, 0.13, 0.25);
+  return g;
+}
+
+function cityShrineHall(ctx, x, z, w, d, roof, name, doubleRoof = true) {
+  const g = ctx.stage;
+  bx(P.marbleShade, x, FY + 0.19, z, w + 1.25, 0.38, d + 1.25);
+  bx(P.marble, x, FY + 0.42, z, w + 0.95, 0.1, d + 0.95);
+  stepsBlock(
+    ctx,
+    x,
+    z + d / 2 + 0.6,
+    Math.min(4.4, w * 0.43),
+    4,
+    0.13,
+    0.27,
+    P.marble,
+    FY,
+  );
+  bx(P.redDark, x, FY + 1.5, z, w, 2.08, d);
+  for (const fx of [-0.45, -0.3, -0.15, 0.15, 0.3, 0.45]) {
+    scyl(g, x + w * fx, FY + 1.51, z + d / 2 + 0.07, 0.12, 0.16, 2.2, P.red, {
+      radial: 8,
+    });
+    scyl(g, x + w * fx, FY + 2.55, z + d / 2 + 0.07, 0.2, 0.18, 0.1, P.gold, {
+      radial: 8,
+    });
+  }
+  for (const sx of [-1, 1])
+    cityWardWindow(
+      x + sx * w * 0.23,
+      FY + 1.43,
+      z + d / 2 + 0.045,
+      w * 0.17,
+      0.8,
+    );
+  bx(P.goldDark, x, FY + 2.66, z, w + 1.15, 0.16, d + 1.1);
+  mroof(x, z, FY + 2.18, w + 1.7, d + 1.45, 1.0, roof);
+  if (doubleRoof) {
+    bx(P.redDark, x, FY + 3.07, z, w * 0.57, 0.61, d * 0.5);
+    mroof(x, z, FY + 3.34, w * 0.84, d * 0.75, 0.82, roof);
+    ssphere(g, x, FY + 4.18, z, 0.16, 0.2, 0.16, P.gold);
+    scyl(g, x, FY + 4.04, z, 0.09, 0.14, 0.27, P.gold, { radial: 8 });
+  } else {
+    ssphere(g, x, FY + 3.15, z, 0.16, 0.2, 0.16, P.gold);
+    scyl(g, x, FY + 3.02, z, 0.09, 0.14, 0.27, P.gold, { radial: 8 });
+  }
+  plaque(
+    ctx,
+    name,
+    x,
+    FY + (doubleRoof ? 2.86 : 2.48),
+    z + d / 2 + 0.17,
+    Math.min(w * 0.46, 2.8),
+    0.5,
+  );
+  for (const sx of [-1, 1])
+    bigLantern(ctx, x + sx * w * 0.4, FY + 1.94, z + d / 2 + 0.17, 0.17, 0.3);
+  return g;
+}
+
+function cityCenser(ctx, x, z) {
+  const g = ctx.stage;
+  scyl(g, x, FY + 0.65, z, 0.38, 0.46, 0.32, "#726848", { radial: 12 });
+  scyl(g, x, FY + 0.87, z, 0.46, 0.4, 0.18, "#95875c", { radial: 12 });
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
+      scyl(
+        g,
+        x + sx * 0.27,
+        FY + 0.24,
+        z + sz * 0.2,
+        0.055,
+        0.07,
+        0.48,
+        "#675c44",
+        {
+          radial: 6,
+        },
+      );
+  for (const sx of [-1, 1])
+    scyl(g, x + sx * 0.39, FY + 1.04, z, 0.07, 0.08, 0.22, "#95875c", {
+      radial: 6,
+    });
+  glow(ctx, x, FY + 0.92, z, 1.3, 0xffb45a, 0.38);
+}
+
+function cityBamboo(ctx, x, z, h, tone = 0) {
+  const g = ctx.stage;
+  const stem = tone % 2 ? "#6d8c51" : "#7c9b5c";
+  scyl(g, x, FY + h / 2, z, 0.04, 0.072, h, stem, { radial: 5 });
+  for (let j = 0; j < 5; j++) {
+    const a = tone * 1.37 + j * 1.1 + x * 0.7 + z * 0.4;
+    const yy = FY + h * (0.46 + j * 0.11);
+    for (let k = -1; k <= 1; k++) {
+      const ang = a + k * 0.55;
+      bx(
+        tone % 3 === 0 ? "#94b36a" : "#7ea25d",
+        x + Math.cos(ang) * 0.4,
+        yy + 0.035 * k,
+        z + Math.sin(ang) * 0.34,
+        0.64,
+        0.035,
+        0.1,
+        ang + Math.PI / 2,
+      );
+    }
+  }
+}
+
+function cityBambooGrove(ctx, x, z) {
+  const g = ctx.stage;
+  bx("#89a16e", x, FY + 0.015, z, 11.0, 0.04, 12.7);
+  bx("#a9a086", x, FY + 0.034, z, 11.2, 0.04, 0.16);
+  for (const sx of [-1, 1])
+    bx("#a9a086", x + sx * 5.5, FY + 0.034, z, 0.16, 0.04, 12.8);
+  scyl(g, x - 1.8, FY + 0.035, z + 2.2, 2.0, 2.16, 0.035, "#507d78", {
+    radial: 20,
+  });
+  for (const [dx, dz, ang] of [
+    [-3.65, 2.2, 0.3],
+    [-1.85, 4.25, 1.3],
+    [0.32, 2.25, 0.2],
+    [-1.8, 0.15, 2.1],
+    [-2.8, 3.65, 0.9],
+    [-0.55, 3.4, 1.9],
+  ])
+    sbox(
+      g,
+      x - 1.8 + dx,
+      FY + 0.13,
+      z + 2.2 + dz,
+      0.46,
+      0.15,
+      0.34,
+      "#b7aa91",
+      {
+        ry: ang,
+      },
+    );
+  const px = x + 3.0,
+    pz = z + 3.9;
+  bx(P.stoneLight, px, FY + 0.12, pz, 2.45, 0.24, 2.45);
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
+      scyl(
+        g,
+        px + sx * 0.92,
+        FY + 1.27,
+        pz + sz * 0.92,
+        0.08,
+        0.11,
+        2.0,
+        P.red,
+        {
+          radial: 7,
+        },
+      );
+  bx(P.woodDark, px, FY + 2.23, pz, 2.15, 0.12, 2.15);
+  mroof(px, pz, FY + 2.3, 3.22, 3.22, 0.74, ROOF_GREEN);
+  plaque(ctx, "青竹苑", px, FY + 2.02, pz + 1.16, 1.65, 0.39);
+  for (let i = 0; i < 8; i++)
+    bx(
+      P.stoneLight,
+      x - 3.65 + i * 0.72,
+      FY + 0.05,
+      z + 4.8 - i * 0.14,
+      0.52,
+      0.035,
+      0.35,
+      0.2,
+    );
+  let state = 1907;
+  const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
+  let planted = 0;
+  for (let tries = 0; tries < 300 && planted < 68; tries++) {
+    const bx0 = x + (random() * 2 - 1) * 4.9;
+    const bz0 = z + (random() * 2 - 1) * 5.85;
+    if (Math.hypot(bx0 - px, bz0 - pz) < 2.05) continue;
+    if (Math.hypot(bx0 - (x - 1.8), bz0 - (z + 2.2)) < 2.55) continue;
+    if (Math.abs(bx0 - (x - 3.65)) < 0.46 && bz0 > z + 2.8) continue;
+    cityBamboo(ctx, bx0, bz0, 2.55 + random() * 2.45, tries);
+    planted++;
+  }
+  for (const [tx, tz, th, kind] of [
+    [x - 4.55, z - 4.45, 3.15, "pine"],
+    [x + 4.5, z - 4.4, 3.4, "green"],
+  ])
+    cityTree(ctx, tx, tz, th, kind);
+}
+
+function cityTemple(ctx) {
+  const cx = -54.95,
+    cz = 2.25;
+  const zBack = -4.65,
+    zFront = 9.15;
+  const xL = cx - 5.92,
+    xR = cx + 5.92;
+  bx(P.marbleShade, cx, FY + 0.012, cz, 11.2, 0.025, zFront - zBack - 0.2);
+  for (const [x0, x1] of [
+    [xL, cx - 2.55],
+    [cx + 2.55, xR],
+  ]) {
+    bx(P.redDark, (x0 + x1) / 2, FY + 1.04, zFront, x1 - x0, 1.9, 0.5);
+    bx(P.gold, (x0 + x1) / 2, FY + 2.01, zFront, x1 - x0 + 0.1, 0.16, 0.76);
+  }
+  for (const sx of [-1, 1]) {
+    bx(P.redDark, cx + sx * 5.92, FY + 1.04, cz, 0.48, 1.9, zFront - zBack);
+    bx(
+      P.gold,
+      cx + sx * 5.92,
+      FY + 2.01,
+      cz,
+      0.72,
+      0.16,
+      zFront - zBack + 0.08,
+    );
+  }
+  bx(P.redDark, cx, FY + 1.04, zBack, 11.84, 1.9, 0.48);
+  bx(P.gold, cx, FY + 2.01, zFront, 11.8, 0.16, 0.74);
+  bx(P.gold, cx, FY + 2.01, zBack, 11.92, 0.16, 0.72);
+  cityShrineGate(ctx, cx, zFront - 0.02, 4.85, "大相国寺", ROOF_GREEN);
+  cityShrineHall(ctx, cx, 1.7, 8.6, 3.65, ROOF_GOLD, "大雄宝殿");
+  cityHighTower(ctx, {
+    name: "千佛塔",
+    x: cx,
+    z: -2.55,
+    w: 3.0,
+    d: 3.0,
+    levels: 5,
+    roof: ROOF_GREEN,
+    wall: "#d8c7a5",
+  });
+  cityCenser(ctx, cx, 5.7);
+  cityTree(ctx, cx - 4.55, 5.5, 3.25, "gold");
+  cityTree(ctx, cx + 4.55, 5.5, 3.1, "pine");
+  for (const sx of [-1, 1])
+    stoneLion(ctx, cx + sx * 3.2, zFront + 1.08, 1, FY + 0.01);
+}
+
+function cityAncestralHall(ctx) {
+  const cx = -15.6,
+    cz = 40.3;
+  bx("#8f856f", cx, 0.8, 43.1, 12.6, 1.55, 0.42);
+  bx("#8f856f", cx, 0.8, 37.35, 12.6, 1.55, 0.42);
+  for (const sx of [-1, 1]) {
+    bx("#8f856f", cx + sx * 6.08, 0.8, cz, 0.42, 1.55, 5.75);
+    bx("#b4a78b", cx + sx * 6.08, 1.62, cz, 0.64, 0.11, 5.85);
+  }
+  bx("#b4a78b", cx, 1.62, 37.35, 12.7, 0.11, 0.64);
+  cityShrineGate(ctx, cx, 43.08, 3.65, "忠孝祠", ROOF_BLUE);
+  cityShrineHall(ctx, cx, 40.05, 8.2, 2.75, ROOF_BLUE, "敬祖堂", false);
+  cityCenser(ctx, cx, 41.7);
+  cityTree(ctx, cx - 4.9, 40.45, 2.75, "pine");
+  cityTree(ctx, cx + 4.9, 40.45, 2.9, "pine");
+}
+
 function buildCity(ctx) {
   const g = ctx.stage;
-  const SOUTH = 33.2,
+  const SOUTH = 53.6,
     NORTH = -24.7,
-    WEST = -42.6,
-    EAST = 42.6;
+    WEST = -77.4,
+    EAST = 77.4;
   const PAL_X = 12.7,
     PAL_S = -4.85,
     PAL_N = -22.7;
 
   // 城外薄土与城内青石，整块地台稍微抬起，让城像一方摊开的京城总图。
-  bx("#978f79", 0, -0.24, 3.5, 104, 0.4, 80);
-  bx("#7d7766", 0, -0.035, 3.5, 92, 0.08, 68);
-  tileFloor(-41.7, 41.7, -23.8, 32.6, "#b3a78f", "#a89c85", 2.1, 0.006, 0.04);
-  tileFloor(-3.55, 3.55, -3.1, 31.8, "#dfcfac", "#d4c3a0", 1.42, 0.012, 0.04);
+  bx("#978f79", 0, -0.24, 12, 170, 0.4, 102);
+  bx("#7d7766", 0, -0.035, 13, 158, 0.08, 93);
+  tileFloor(-76.7, 76.7, -23.8, 52.8, "#b3a78f", "#a89c85", 2.2, 0.006, 0.04);
+  tileFloor(
+    -3.55,
+    3.55,
+    -3.1,
+    SOUTH - 1.4,
+    "#dfcfac",
+    "#d4c3a0",
+    1.42,
+    0.012,
+    0.04,
+  );
   tileFloor(-25.5, 25.5, -3.15, 2.28, "#cabc9e", "#c0b192", 1.75, 0.012, 0.04);
   tileFloor(-10.4, 10.4, -21.7, -4.1, "#d2c2a1", "#c8b795", 1.8, 0.012, 0.04);
 
@@ -3843,22 +4661,45 @@ function buildCity(ctx) {
   cityGateTower(ctx, 0, NORTH, 4.25, "北安门", ROOF_GREEN);
 
   // 城墙外围的绿坡与零星老树：让城垣在暖纸上有一条清楚的边界。
-  bx("#8e997c", 0, -0.055, SOUTH + 3.1, 100, 0.09, 5.4);
-  bx("#8b967a", -47.4, -0.055, 4.1, 5.4, 0.09, 64);
-  bx("#8b967a", 47.4, -0.055, 4.1, 5.4, 0.09, 64);
+  bx("#8e997c", 0, -0.055, SOUTH + 3.1, 168, 0.09, 5.4);
+  bx(
+    "#8b967a",
+    -81.4,
+    -0.055,
+    (NORTH + SOUTH) / 2,
+    5.4,
+    0.09,
+    SOUTH - NORTH + 6.4,
+  );
+  bx(
+    "#8b967a",
+    81.4,
+    -0.055,
+    (NORTH + SOUTH) / 2,
+    5.4,
+    0.09,
+    SOUTH - NORTH + 6.4,
+  );
   for (const [tx, tz, th, kind] of [
-    [-46.9, -20.0, 4.2, "green"],
-    [-47.2, 1.5, 4.6, "gold"],
-    [-47.0, 20.8, 4.4, "green"],
-    [-46.8, 31.2, 4.0, "gold"],
-    [-32.4, 36.5, 4.3, "green"],
-    [-15.6, 36.8, 4.0, "gold"],
-    [15.8, 36.8, 4.4, "green"],
-    [32.6, 36.5, 4.2, "gold"],
-    [46.8, 30.3, 4.4, "green"],
-    [47.0, 16.0, 4.1, "gold"],
-    [46.9, -4.0, 4.4, "green"],
-    [47.1, -21.0, 4.5, "green"],
+    [-80.8, -21.0, 4.4, "green"],
+    [-81.0, -8.0, 4.1, "gold"],
+    [-80.7, 7.0, 4.6, "green"],
+    [-81.1, 22.4, 4.3, "gold"],
+    [-80.8, 39.0, 4.5, "green"],
+    [-80.9, 51.3, 4.0, "gold"],
+    [-64.2, 56.7, 4.2, "green"],
+    [-48.0, 56.8, 3.9, "gold"],
+    [-28.0, 56.7, 4.4, "green"],
+    [-8.2, 56.6, 4.1, "gold"],
+    [14.5, 56.8, 4.2, "green"],
+    [34.2, 56.5, 4.0, "gold"],
+    [54.6, 56.8, 4.4, "green"],
+    [72.2, 56.4, 4.0, "gold"],
+    [80.8, 42.0, 4.3, "green"],
+    [81.1, 25.2, 4.5, "gold"],
+    [80.7, 8.0, 4.0, "green"],
+    [81.0, -10.0, 4.4, "green"],
+    [80.9, -20.3, 4.2, "gold"],
   ])
     cityTree(ctx, tx, tz, th, kind);
 
@@ -4000,7 +4841,7 @@ function buildCity(ctx) {
     sbox(g, tx, 0.62, tz, 0.6, 1.05, 0.58, "#8c806c");
 
   // ── 北河：水门外的官舫与旧闸 ──
-  waterSurface(ctx, 0, -28.4, 66, 5.4, FY + 0.018, P.water);
+  waterSurface(ctx, 0, -28.4, 124, 5.4, FY + 0.018, P.water);
   for (const x of [-15.5, 17.1]) {
     sbox(g, x, 0.085, -25.0, 2.35, 0.11, 1.75, P.woodLight);
     for (const sx of [-0.93, 0.93])
@@ -4110,6 +4951,18 @@ function buildCity(ctx) {
     });
   }
 
+  for (const house of CAPITAL_OUTER_HOUSES)
+    cityOuterHouse(
+      ctx,
+      house.x,
+      house.z,
+      CAPITAL_OUTER_HOUSE_STYLES[house.style],
+    );
+  for (const tower of CAPITAL_OUTER_TOWERS) cityHighTower(ctx, tower);
+  cityTemple(ctx);
+  cityAncestralHall(ctx);
+  cityBambooGrove(ctx, 62.1, 14.3);
+
   // 沿御街的招棚、货箱与石灯。
   for (const [x, z, color] of [
     [-5.25, 18.4, "#8b5139"],
@@ -4122,6 +4975,12 @@ function buildCity(ctx) {
     [5.2, 26.6, "#486761"],
     [-5.25, 29.3, "#9a6d3a"],
     [5.2, 30.4, "#8b5139"],
+    [-5.3, 34.0, "#8b5139"],
+    [5.2, 37.2, "#486761"],
+    [-5.25, 41.2, "#9a6d3a"],
+    [5.2, 45.0, "#8b5139"],
+    [-5.3, 49.1, "#486761"],
+    [5.2, 50.7, "#9a6d3a"],
   ])
     cityStall(ctx, x, z, color);
   for (const [x, z] of [
@@ -4137,6 +4996,16 @@ function buildCity(ctx) {
     [4.95, 25.5],
     [-4.95, 29.7],
     [4.95, 29.7],
+    [-4.95, 34.0],
+    [4.95, 34.0],
+    [-4.95, 38.0],
+    [4.95, 38.0],
+    [-4.95, 42.0],
+    [4.95, 42.0],
+    [-4.95, 46.0],
+    [4.95, 46.0],
+    [-4.95, 50.0],
+    [4.95, 50.0],
   ])
     cityLamp(ctx, x, z);
   for (const [tx, tz, kind, h] of [
@@ -4151,6 +5020,34 @@ function buildCity(ctx) {
     [24.8, 24.2, "green", 2.35],
     [-32.6, 1.1, "green", 1.85],
     [32.6, 1.1, "green", 1.85],
+    [-7.05, 35.5, "gold", 2.3],
+    [7.05, 36.0, "green", 2.35],
+    [-7.0, 42.9, "green", 2.2],
+    [7.0, 43.1, "gold", 2.3],
+    [-7.05, 50.2, "gold", 2.2],
+    [7.05, 50.1, "green", 2.2],
+    [-44.4, 6.9, "green", 2.2],
+    [-44.4, 29.2, "gold", 2.3],
+    [-44.4, 43.95, "green", 2.2],
+    [-58.6, -15.3, "green", 2.3],
+    [-58.6, 21.7, "gold", 2.2],
+    [-58.6, 36.65, "green", 2.3],
+    [-65.7, -7.9, "gold", 2.2],
+    [-65.7, 14.3, "green", 2.3],
+    [-65.7, 29.2, "green", 2.1],
+    [44.4, 6.9, "gold", 2.2],
+    [44.4, 21.7, "green", 2.3],
+    [44.4, 36.65, "gold", 2.2],
+    [51.5, -15.3, "green", 2.2],
+    [51.5, 6.9, "green", 2.25],
+    [51.5, 29.2, "gold", 2.2],
+    [58.6, -15.3, "gold", 2.1],
+    [58.6, -7.9, "green", 2.3],
+    [58.6, 29.2, "green", 2.1],
+    [65.7, -7.9, "gold", 2.2],
+    [72.4, 14.3, "green", 2.2],
+    [72.4, 29.2, "gold", 2.2],
+    [72.4, 43.95, "green", 2.1],
   ])
     cityTree(ctx, tx, tz, h, kind);
   for (const [tx, tz, c] of [
@@ -4162,6 +5059,10 @@ function buildCity(ctx) {
     [7.4, 24.2, P.woodPale],
     [-7.3, 30.5, P.woodLight],
     [7.25, 30.6, P.woodPale],
+    [-7.35, 35.1, P.woodLight],
+    [7.4, 38.3, P.woodPale],
+    [-7.3, 45.7, P.woodLight],
+    [7.25, 49.2, P.woodPale],
   ]) {
     smallCrate(ctx, tx, FY, tz, 0.54, c);
     smallCrate(ctx, tx + 0.58, FY, tz + 0.07, 0.42, c);
@@ -4172,7 +5073,7 @@ function buildCity(ctx) {
   const walkers = [];
   for (const [i, [x, za, zb, kind, speed]] of CAPITAL_CITY_WALKERS.entries()) {
     const model = resident(kind);
-    model.scale.setScalar(0.72);
+    model.scale.setScalar(0.78);
     g.add(model);
     walkers.push({ model, x, za, zb, kind, speed, phase: i * 0.73 + 0.2 });
   }
