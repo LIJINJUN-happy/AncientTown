@@ -23,6 +23,7 @@ import { seasonWeather } from "./season-weather.js";
 import { wildlife } from "./wildlife.js";
 import { addYunxiAmbient } from "./ambient-life.js";
 import { buildYunxiWaterfallVisual } from "./yunxi-waterfall-visual.js";
+import { buildYunxiSacredTree } from "./yunxi-sacred-tree.js";
 import { treeWildlife } from "./tree-wildlife.js";
 import { nightWildlife } from "./night-wildlife.js";
 import { nightWatch } from "./night-watch.js";
@@ -64,6 +65,7 @@ export function world(select, time, follow, app) {
   const paint = inkPass(renderer),
     foliage = grove(scene);
   surfaces(scene);
+  const sacredTree = buildYunxiSacredTree(scene, foliage);
   const waves = new T.InstancedMesh(
       new T.BoxGeometry(1, 0.01, 0.032),
       new T.MeshBasicMaterial({
@@ -545,6 +547,7 @@ export function world(select, time, follow, app) {
       camera,
       app.playing() ? walker.player : null,
     );
+    sacredTree.update(ambientTime);
     treeAnimals.update(dt, ambientTime, look, camera, hour.clock);
     nocturnal.update(dt, hour.clock, look, ambientTime, camera, rainState);
     village.update(dt, ambientTime, hour.clock);
