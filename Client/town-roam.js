@@ -7,6 +7,7 @@ import {
   ljPeaks,
   ljPines,
   ljWillows,
+  linjiangPaddies,
   qlAutumnTrees,
   qinglanQuarry,
   qlPeaks,
@@ -20,6 +21,7 @@ import {
 } from "./town-boundary.js";
 import { QINGLAN_SOUTH_BRIDGES } from "./qinglan-expansion.js";
 import { QINGLAN_DEADWOOD } from "./qinglan-greenery.js";
+import { LINJIANG_VEGETABLE_PLOTS } from "./linjiang-farmland.js";
 
 // 青岚、临江两页的「入镇漫步」路网。
 // 镇页的静态景物是多块合并网格，不能像云溪一样从场景几何自动取碰撞；
@@ -252,8 +254,14 @@ export function createTownRoam(townId, scene) {
       circles.push({ x, z, r });
     for (const [x, z] of ljWillows) circles.push({ x, z, r: 0.32 });
     for (const [x, z] of islandPines) circles.push({ x, z, r: 0.26 });
-    // 两片湖田与稻草人（田埂整体也不让角色踩进浅水畦里）。
+    // 旧的两片湖田与稻草人（田埂整体也不让角色踩进浅水畦里）。
     addRect(rects, 56.6, 37.45, 9.45, 12.1);
+    // 新开的五片湖田：连田埂一起挡，边缘留 0.43 的土埂余量。
+    for (const field of linjiangPaddies.slice(2))
+      addRect(rects, field.x, field.z, field.w + 0.86, field.d + 0.86);
+    // 两片新菜畦：含四周的土垄一起挡住。
+    for (const plot of LINJIANG_VEGETABLE_PLOTS)
+      addRect(rects, plot.x, plot.z, plot.w + 0.44, plot.d + 0.44);
     // 落星岛的岛亭，保留绕廊一圈和木栈落脚处。
     addRect(rects, 100, 35.8, 3.1, 2.8);
   }

@@ -83,7 +83,7 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
     const feature = obj.userData.feature;
     if (feature) features[feature] = (features[feature] || 0) + 1;
   });
-  assert.equal(features["linjiang-paddy"], 2);
+  assert.equal(features["linjiang-paddy"], 7);
   assert.equal(features.scarecrow, 1);
   assert.equal(features["fish-drying-rack"], 3);
   assert.equal(features["fishing-net"], 1);

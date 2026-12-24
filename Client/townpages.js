@@ -16,6 +16,7 @@ import {
 } from "./town-boundary.js";
 import { buildQinglanSouthBank } from "./qinglan-expansion.js";
 import { buildLinjiangWestBank } from "./linjiang-expansion.js";
+import { buildLinjiangFarmland } from "./linjiang-farmland.js";
 
 // 邻镇是独立页面：这里只搭各自的场景，不再与云溪共用一张可走地图。
 // 两页的坐标各自在自己的世界里（青岚以西、临江以东），只被 town-page.js 的镜头使用。
@@ -1250,10 +1251,16 @@ export const ljPines = [
   [130.0, 22.5, 5.0],
 ];
 
-// 临江南郊的湖田：两片浅水稻畦，农人就在田里插秧、分秧。
+// 临江南郊的湖田：七片浅水稻畦，农人就在田里插秧、分秧。
 export const linjiangPaddies = [
   { x: 56.6, z: 34.3, w: 8.6, d: 5.1, seed: 11 },
   { x: 56.6, z: 40.65, w: 8.6, d: 4.85, seed: 23 },
+  // 围绕旧湖田补开的五片新畦：西、东两列与南边一畦，让水乡的田畴连成一片。
+  { x: 44.1, z: 33.6, w: 7.4, d: 4, seed: 31 },
+  { x: 44.1, z: 40.1, w: 7.4, d: 4, seed: 37 },
+  { x: 66.7, z: 34.5, w: 5.4, d: 4, seed: 41 },
+  { x: 67.1, z: 40.7, w: 5.2, d: 4, seed: 43 },
+  { x: 60.5, z: 46.5, w: 6, d: 3.9, seed: 47 },
 ];
 
 function addScarecrow(scene, x, z, angle = 0) {
@@ -1574,6 +1581,7 @@ export function linjiangLandscape(scene) {
   styledArch(scene, { x: 69.8, z: 16, span: 5.4, style: "water" });
   styledArch(scene, { x: 128.2, z: 16, span: 5.2, style: "water" });
   buildLinjiangPaddies(scene);
+  buildLinjiangFarmland(scene);
   buildLinjiangFisheryProps(scene);
   buildLinjiangBoundary(scene);
   buildLinjiangWestBank(scene);
