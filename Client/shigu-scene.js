@@ -1353,6 +1353,133 @@ function buildCactus(scene, x, z, s, seed) {
   return g;
 }
 
+
+function buildBarrelCactus(scene, x, z, s, seed) {
+  const g = new T.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = seed * 0.93 + 0.2;
+  g.scale.setScalar(s);
+  scene.add(g);
+  const tones = ["#567b51", "#65865a", "#4d724c", "#728e5f"];
+  const darks = ["#466a44", "#52754c", "#416340", "#5c7b50"];
+  const tone = tones[seed % 4], dark = darks[seed % 4];
+  // 一丛 1~3 颗，主球大、侧球小，像沙地里一窝圆滚滚的仙人掌。
+  const n = 1 + (seed % 3);
+  for (let k = 0; k < n; k++) {
+    const a = seed * 1.3 + k * 2.2;
+    const bx = k === 0 ? 0 : Math.cos(a) * (0.52 + (k % 2) * 0.12);
+    const bz = k === 0 ? 0 : Math.sin(a) * (0.48 + (k % 2) * 0.1);
+    const r = k === 0 ? 0.54 + (seed % 2) * 0.07 : 0.3 + (seed % 3) * 0.035;
+    attachSphere(g, bx, r * 0.83, bz, r, r * 0.9, r, k === 0 ? tone : seed % 2 ? "#63845a" : tone, { ws: 10, hs: 7 });
+    for (let j = 0; j < 8; j++) {
+      const b = j * 0.785 + seed * 0.4;
+      attachSphere(g, bx + Math.cos(b) * r * 0.64, r * 0.86, bz + Math.sin(b) * r * 0.64, r * 0.14, r * 0.68, r * 0.14, dark, { ws: 6, hs: 5 });
+    }
+    for (let j = 0; j < 10; j++) {
+      const b = j * 1.256 + seed;
+      attachSphere(g, bx + Math.cos(b) * r * 0.93, r * 0.93 + (j % 2) * r * 0.12, bz + Math.sin(b) * r * 0.93, 0.034, 0.05, 0.034, "#e7dbb2", { ws: 5, hs: 4 });
+    }
+    if ((seed + k) % 3 !== 0) {
+      attachSphere(g, bx, r * 1.77, bz, r * 0.24, r * 0.16, r * 0.24, (seed + k) % 2 ? "#e0a061" : "#d88d86", { ws: 7, hs: 5 });
+      for (let j = 0; j < 5; j++) {
+        const b = j * 1.256 + seed * 0.5;
+        attachSphere(g, bx + Math.cos(b) * r * 0.27, r * 1.78, bz + Math.sin(b) * r * 0.27, r * 0.15, r * 0.11, r * 0.15, j % 2 ? "#efd085" : "#e4a1a0", { ws: 6, hs: 4 });
+      }
+    }
+  }
+  attachSphere(g, 0.35, 0.04, 0.28, 0.14, 0.07, 0.1, "#b5a58a", { ws: 6, hs: 4 });
+  g.userData.style = "shigu-cactus-ball";
+  return g;
+}
+
+function buildDeadTree(scene, x, z, s, seed) {
+  const g = new T.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = seed * 1.17 + 0.3;
+  g.scale.setScalar(s);
+  scene.add(g);
+  const wood = seed % 2 ? "#806c55" : "#8b775e", pale = "#a79378", dark = "#5e4f3d";
+  const branches = seed % 2 === 0 ? [
+    [0, 0, 0, 0.08, 1.45, 0.02, 0.27, 0.36, wood], [0.08, 1.45, 0.02, -0.16, 2.55, 0.08, 0.13, 0.25, wood],
+    [-0.16, 2.55, 0.08, 0.18, 3.55, 0, 0.045, 0.13, pale], [0.05, 1.2, 0, -0.52, 2.02, 0.12, 0.1, 0.19, wood],
+    [-0.52, 2.02, 0.12, -1.12, 2.65, 0.3, 0.035, 0.1, pale], [-0.52, 2.02, 0.12, -0.62, 2.63, -0.22, 0.04, 0.085, wood],
+    [-0.62, 2.63, -0.22, -0.95, 3.05, -0.38, 0.012, 0.04, pale], [0.12, 1.65, 0, 0.67, 2.28, -0.12, 0.075, 0.15, wood],
+    [0.67, 2.28, -0.12, 1.22, 2.55, 0.05, 0.035, 0.075, pale], [0.67, 2.28, -0.12, 0.72, 2.92, -0.25, 0.03, 0.065, wood],
+    [0.72, 2.92, -0.25, 1.0, 3.25, -0.3, 0.012, 0.032, pale], [-0.07, 2.1, 0.05, 0.36, 2.78, -0.32, 0.06, 0.085, wood],
+    [0.36, 2.78, -0.32, 0.55, 3.32, -0.45, 0.015, 0.05, pale], [0.12, 1.0, -0.03, 0.45, 1.52, 0.45, 0.055, 0.11, wood],
+    [0.45, 1.52, 0.45, 0.82, 2.05, 0.72, 0.02, 0.05, pale],
+  ] : [
+    [0, 0, 0, 0.24, 1.35, -0.02, 0.32, 0.42, wood], [0.24, 1.35, -0.02, -0.02, 2.3, 0, 0.18, 0.25, wood],
+    [-0.02, 2.3, 0, -0.32, 3.08, 0.06, 0.07, 0.16, wood], [-0.02, 2.3, 0, 0.35, 2.86, -0.07, 0.04, 0.12, pale],
+    [0.22, 1.15, 0, 0.8, 1.7, 0.15, 0.1, 0.17, wood], [0.8, 1.7, 0.15, 1.35, 2.25, 0.05, 0.035, 0.09, pale],
+    [0.8, 1.7, 0.15, 0.92, 2.4, 0.26, 0.035, 0.075, wood], [0.92, 2.4, 0.26, 1.27, 2.72, 0.33, 0.015, 0.04, pale],
+    [0.15, 1.5, 0, -0.75, 2.05, -0.2, 0.08, 0.17, wood], [-0.75, 2.05, -0.2, -1.3, 2.42, -0.35, 0.025, 0.08, pale],
+    [-0.75, 2.05, -0.2, -0.92, 2.65, 0.03, 0.035, 0.07, wood], [-0.92, 2.65, 0.03, -1.15, 3.0, 0.13, 0.012, 0.035, pale],
+    [-0.02, 2.3, 0, -0.4, 2.92, 0.25, 0.035, 0.08, wood], [0.08, 0.9, 0.06, 0.25, 1.55, 0.42, 0.05, 0.12, wood],
+    [0.25, 1.55, 0.42, 0.6, 2.1, 0.66, 0.018, 0.05, pale],
+  ];
+  for (const [ax, ay, az, bx, by, bz, rt, rb, c] of branches)
+    limb(g, ax, ay, az, bx, by, bz, rt, rb, c, { radial: 6 });
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + seed;
+    limb(g, 0, 0.18, 0, Math.cos(a) * 0.58, 0.02, Math.sin(a) * 0.5, 0.035, 0.13, dark, { radial: 5 });
+  }
+  attachSphere(g, 0.06, 0.47, 0.19, 0.1, 0.16, 0.07, dark, { ws: 6, hs: 5 });
+  g.userData.style = "shigu-dead-tree";
+  return g;
+}
+
+function buildLizard(scene, x, z, ry, s, p) {
+  const g = new T.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = ry;
+  g.scale.setScalar(s);
+  scene.add(g);
+  attachSphere(g, 0, 0.085, 0, 0.32, 0.075, 0.16, p.body, { ws: 8, hs: 5 });
+  attachSphere(g, -0.05, 0.115, 0, 0.26, 0.055, 0.14, p.light, { ws: 8, hs: 5 });
+  attachSphere(g, 0.25, 0.085, 0, 0.18, 0.065, 0.12, p.body, { ws: 7, hs: 5 });
+  attachSphere(g, 0.39, 0.09, 0, 0.115, 0.058, 0.1, p.body, { ws: 7, hs: 5 });
+  attachSphere(g, 0.49, 0.078, 0, 0.055, 0.04, 0.06, p.body, { ws: 6, hs: 4 });
+  for (const sz of [-1, 1]) attachSphere(g, 0.395, 0.12, sz * 0.075, 0.022, 0.03, 0.014, "#2f2418", { ws: 6, hs: 4 });
+  for (const dx of [-0.15, 0, 0.12]) attachSphere(g, dx, 0.158, 0, 0.055, 0.022, 0.1, p.stripe, { ws: 6, hs: 4 });
+  limb(g, -0.27, 0.075, 0, -0.52, 0.065, 0.07, 0.055, 0.04, p.body, { radial: 5 });
+  limb(g, -0.52, 0.065, 0.07, -0.72, 0.065, 0.15, 0.04, 0.025, p.body, { radial: 5 });
+  limb(g, -0.72, 0.065, 0.15, -0.86, 0.06, 0.06, 0.025, 0.01, p.body, { radial: 5 });
+  for (const lx of [0.13, -0.18])
+    for (const sz of [-1, 1]) {
+      limb(g, lx, 0.07, sz * 0.11, lx + 0.06, 0.035, sz * 0.29, 0.04, 0.02, p.body, { radial: 4 });
+      attachSphere(g, lx + 0.07, 0.03, sz * 0.31, 0.07, 0.022, 0.045, p.body, { ws: 6, hs: 4 });
+    }
+  g.userData.style = "shigu-lizard";
+  return g;
+}
+
+const SHIGU_DUNE_CACTUS_SITES = [
+  [-49.4, -34.2, 1.08, 1], [-46.5, -36.3, 0.84, 2], [-43.2, -35.0, 1.15, 3], [-40.0, -36.8, 0.78, 0],
+  [-36.8, -35.3, 1.02, 2], [-33.5, -36.7, 0.9, 1], [-30.3, -35.0, 1.18, 3], [-27.5, -36.6, 0.8, 0],
+  [-24.5, -34.9, 1.0, 2], [-21.8, -36.8, 0.72, 1], [-18.8, -35.2, 1.05, 3], [-15.7, -36.6, 0.88, 0],
+  [-12.6, -34.8, 1.1, 2], [-9.7, -36.8, 0.76, 1], [-6.5, -35.0, 0.96, 3], [-3.5, -36.6, 1.08, 0],
+  [-0.2, -34.5, 0.83, 2], [2.8, -36.8, 0.92, 1], [6.0, -35.3, 1.12, 3], [9.4, -36.6, 0.8, 0],
+  [12.8, -35.0, 0.95, 2], [16.0, -36.8, 1.05, 1], [19.4, -35.2, 0.82, 3], [22.6, -36.5, 0.9, 0],
+  [25.7, -35.0, 1.08, 2], [28.4, -36.6, 0.74, 1], [-41.8, -29.4, 0.68, 2], [-19.0, -32.5, 0.78, 3],
+  [-1.0, -32.4, 0.7, 0], [18.5, -31.0, 0.7, 2],
+];
+const SHIGU_BARREL_CACTUS_SITES = [
+  [-51.3, -31.4, 1.1], [-45.6, -32.5, 0.85], [-41.7, -34.1, 0.95], [-38.0, -33.0, 1.15],
+  [-34.2, -34.4, 0.8], [-29.0, -33.1, 1.05], [-25.6, -35.0, 0.9], [-22.6, -33.0, 1.15],
+  [-19.0, -36.9, 0.95], [-15.0, -32.7, 0.85], [-11.7, -33.2, 1.1], [-7.6, -36.2, 0.95],
+  [-4.7, -32.8, 0.8], [-1.0, -35.0, 0.9], [3.5, -34.4, 1.05], [7.2, -33.6, 0.9],
+  [11.5, -35.8, 1.05], [15.0, -34.0, 0.8], [18.5, -36.5, 0.95], [22.0, -35.4, 0.85],
+  [25.0, -36.7, 1.0], [28.0, -33.3, 0.8], [30.2, -35.6, 0.9], [-30.7, -37.4, 0.85],
+  [-6.0, -37.3, 0.8], [14.0, -37.6, 0.9],
+];
+const SHIGU_DEAD_TREE_SITES = [[-44.6, -33.0, 1.0, 0], [24.0, -37.2, 1.08, 1]];
+const SHIGU_LIZARD_SITES = [[-31.8, -33.8, 0.5, 1.1, 0], [10.2, -34.8, -0.4, 1.0, 1]];
+const SHIGU_LIZARD_PALETTES = [
+  { body: "#c6a173", light: "#e2c79a", stripe: "#8f6d49" },
+  { body: "#b4805c", light: "#d6a880", stripe: "#7b5a3d" },
+];
+
 const SHIGU_CACTUS_SITES = [
   [-45, -30, 0.95, 1], [-39.4, -32.8, 1.12, 2], [-33.2, -30.4, 0.68, 3],
   [-12.2, -32.4, 1.0, 0], [-4.6, -31.2, 0.82, 1], [6.2, -32.3, 1.06, 2],
@@ -1368,9 +1495,21 @@ const SHIGU_CAMEL_PALETTES = [
   { body: "#d0ad79", light: "#e4c794", dark: "#9a7750" },
 ];
 function buildDesertLife(scene, roam) {
-  for (const [x, z, s, seed] of SHIGU_CACTUS_SITES) {
+  for (const [x, z, s, seed] of [...SHIGU_CACTUS_SITES, ...SHIGU_DUNE_CACTUS_SITES]) {
     buildCactus(scene, x, z, s, seed);
     roam.circles.push({ x, z, r: 0.43 * s });
+  }
+  SHIGU_BARREL_CACTUS_SITES.forEach(([x, z, s], i) => {
+    buildBarrelCactus(scene, x, z, s, i);
+    roam.circles.push({ x, z, r: 0.5 * s });
+  });
+  for (const [x, z, s, seed] of SHIGU_DEAD_TREE_SITES) {
+    buildDeadTree(scene, x, z, s, seed);
+    roam.circles.push({ x, z, r: 0.55 * s });
+  }
+  for (const [x, z, ry, s, i] of SHIGU_LIZARD_SITES) {
+    buildLizard(scene, x, z, ry, s, SHIGU_LIZARD_PALETTES[i]);
+    roam.circles.push({ x, z, r: 0.3 * s });
   }
   for (const [x, z, ry, s, i] of SHIGU_CAMEL_SITES) {
     buildCamel(scene, x, z, ry, s, SHIGU_CAMEL_PALETTES[i]);
