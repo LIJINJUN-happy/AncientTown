@@ -5,6 +5,7 @@ import { BoxGeometry, Mesh, MeshBasicMaterial, Scene } from "three";
 import { landscape } from "./land.js";
 import { roads } from "./roads.js";
 import { createJourney } from "./journey.js";
+import { roofClearance } from "./garden.js";
 import { exploreGroups, explorePlaces, extraBlocks } from "./worldmap.js";
 import { places } from "./story.js";
 import { buildYunxiSacredTree, SACRED_TREE } from "./yunxi-sacred-tree.js";
@@ -30,6 +31,20 @@ test("归雁圣树是舆图可达的北岭静景，带了一块树干碰撞", ()
 
   const map = new Scene();
   landscape(map);
+  const clearance = roofClearance(map, false)(SACRED_TREE.x, SACRED_TREE.z);
+  const crownRadius = Math.hypot(0.5, (1 - 0.24) / 2);
+  const safeWidth = (clearance - 0.09) / crownRadius;
+  const grownHeight = Math.min(SACRED_TREE.height, safeWidth / 0.54);
+  const before = { width: 4.610685306740126, height: 8.538306123592825 };
+  const volumeRatio =
+    (safeWidth * safeWidth * grownHeight) /
+    (before.width * before.width * before.height);
+  assert.ok(SACRED_TREE.height === 12.3);
+  assert.ok(volumeRatio >= 2.98, `树体应约为原来的三倍，当前 ${volumeRatio}`);
+  assert.ok(
+    safeWidth / 2 < clearance - 0.35,
+    "即使把冠幅放到最大，树冠边缘离最近屋顶也应有余量（不存在穿模）",
+  );
   const hero = createJourney();
   hero.quest = "end";
   const grid = roads(map, hero);
@@ -55,10 +70,10 @@ test("圣树把附近普通树清走，树冠下挂满会随风轻摆的许愿�
   near.position.set(SACRED_TREE.x + 1, 0, SACRED_TREE.z - 1);
   const far = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
   far.position.set(SACRED_TREE.x + 9, 0, SACRED_TREE.z + 9);
-  const farBox = new BoxGeometry(5, 8.9, 1);
+  const farBox = new BoxGeometry(5, 12.3, 1);
   const fakeTree = new Mesh(farBox, new MeshBasicMaterial());
   fakeTree.position.set(SACRED_TREE.x, 0, SACRED_TREE.z);
-  fakeTree.scale.set(7.2, 8.9, 1);
+  fakeTree.scale.set(6.65, 12.3, 1);
   const foliage = {
     trees: [
       { m: near, width: 1, height: 1, bucket: 0 },

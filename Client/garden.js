@@ -156,7 +156,7 @@ function treeShape() {
 }
 
 // 在屋顶的局部坐标里量到最近檐边或檐角的距离。屋基只用于角色碰撞。
-function roofClearance(scene, includeFacades) {
+export function roofClearance(scene, includeFacades) {
   const roofs = [];
   for (const m of scene.children) {
     let bounds = m.userData.roofs;
