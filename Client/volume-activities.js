@@ -186,21 +186,21 @@ export const volumeActivities = Object.freeze({
   },
   "v4-11": {
     type: "sort",
-    title: "三道水线",
-    prompt: "石壁上三道白线，老船夫各有认法。把每一道线同它的名字对上。",
+    title: "三道风线",
+    prompt: "北沙盐道的沙脊上留着三道旧痕，老把式凭它们认路。把每一道痕同它的名字对上。",
     bins: [
-      { id: "ebb", label: "退潮线" },
-      { id: "eddy", label: "回水线" },
-      { id: "home", label: "夜船归来水位" },
+      { id: "ebb", label: "旱风线" },
+      { id: "eddy", label: "回风线" },
+      { id: "home", label: "归队线" },
     ],
     items: [
-      { id: "low-line", label: "潮退后露出的最低一道", bin: "ebb" },
-      { id: "curl-line", label: "水撞石壁、回卷而成的那道", bin: "eddy" },
-      { id: "night-line", label: "夜盐船进湾时要认的那道", bin: "home" },
+      { id: "low-line", label: "最靠里那道：被最长的旱风磨得发白", bin: "ebb" },
+      { id: "curl-line", label: "沙窝里拐了弯那道：风卷沙回旋留下的", bin: "eddy" },
+      { id: "night-line", label: "最外一道：夜归盐队望见望沙亭风灯前要认的", bin: "home" },
     ],
     success:
-      "退潮线看水浅，回水线看水急，最上面那道留给夜归的船。旧水路就在眼前了。",
-    wrong: "白线记的是三种水势：潮退下去、回水卷回来、夜船进湾，各有各的高度。",
+      "旱风线记年岁，回风线记风向，最外一道留给夜归的盐队。北沙盐道的旧风口就在脚下。",
+    wrong: "三道旧痕各有名字：旱风磨出的线、在沙窝回旋的线、夜归盐队认的线。再对一遍。",
   },
   "v4-14": {
     type: "order",
@@ -208,34 +208,34 @@ export const volumeActivities = Object.freeze({
     prompt: "旧茶客把鼓语刻在碗底。按先后把三声鼓点排好。",
     options: [
       { id: "return", label: "报归" },
-      { id: "tide", label: "报潮" },
-      { id: "boat", label: "报船" },
+      { id: "tide", label: "报盐" },
+      { id: "boat", label: "报队" },
     ],
     order: ["tide", "boat", "return"],
-    success: "一声报潮，二声报船，三声报归。鼓声传过河湾，夜路上的人就听得见。",
-    wrong: "顺序不对：第一声报潮，第二声报船，最后才是报归。",
+    success: "一声报盐，二声报队，三声报归。鼓声传过沙脊，北沙盐道上的人就听得见。",
+    wrong: "顺序不对：第一声报盐，第二声报队，最后才是报归。",
   },
   "v4-16": {
     type: "select",
     title: "盐秤公议的规矩",
     prompt:
-      "《回声约》里关于盐秤、船班和夜归的规矩，哪些该当众立下？选出四条。",
+      "《回声约》里关于盐秤、车队和夜归的规矩，哪些该当众立下？选出四条。",
     options: [
       { id: "three-checks", label: "盐秤每年三校，校秤时盐工可在旁看" },
       { id: "public-loss", label: "盐罐里的损耗要当众记" },
       {
         id: "boat-rotation",
-        label: "夜船、客渡、运盐船排班，不年年都让盐号先走",
+        label: "夜队、客队、运盐车队要排班，不能年年都让盐号先走",
       },
-      { id: "old-lamps", label: "旧水路的灯位，留给夜归的人" },
+      { id: "old-lamps", label: "北沙盐道旧风口的灯位，留给夜归的人" },
       { id: "private-scale", label: "秤星由盐号自己刻，旁人不得过问" },
       { id: "quiet-loss", label: "盐罐的损耗只记在账房心里" },
     ],
     answers: ["three-checks", "public-loss", "boat-rotation", "old-lamps"],
     success:
-      "盐秤、盐罐、船班、旧水路的灯位，一条条写进《回声约》。秤杆从此不只称盐，也称规矩。",
+      "盐秤、盐罐、车队班次、旧风口的灯位，一条条写进《回声约》。秤杆从此不只称盐，也称规矩。",
     wrong:
-      "盐秤公议要把秤、损耗、船班和归路都摆在明处；不能交回盐号一家自己管。",
+      "盐秤公议要把秤、损耗、车队班次和归路都摆在明处；不能交回盐号一家自己管。",
   },
   "v5-04": {
     type: "select",
@@ -245,7 +245,7 @@ export const volumeActivities = Object.freeze({
     options: [
       { id: "lu-boat", label: "陆舟撑渡船，载过归乡的人" },
       { id: "gu-bridge", label: "顾青合上归雁桥的榫" },
-      { id: "zhu-drum", label: "祝九敲响石鼓，把夜船叫回港" },
+      { id: "zhu-drum", label: "祝九敲响石鼓，把盐队唤回镇" },
       { id: "one-wave", label: "昭宁郡主一挥手，四镇灯齐亮" },
       { id: "drum-self", label: "石鼓无风自响，听郡主号令" },
       { id: "move-river", label: "郡主一口气把一江水搬进田里" },
@@ -289,7 +289,7 @@ export const volumeActivities = Object.freeze({
       { id: "old-lamp-book", label: "书院旧灯谱的「骨」字页", bin: "qinglan" },
       { id: "hundred-trades", label: "百工碑廊的矿工名字拓片", bin: "qinglan" },
       { id: "echo-book", label: "《回声约》与盐秤公议的签押", bin: "shigu" },
-      { id: "sailbook", label: "归帆亭的夜航名册", bin: "shigu" },
+      { id: "sailbook", label: "望沙亭的夜行名册", bin: "shigu" },
     ],
     success:
       "四镇各两册，八件凭据分别归卷。殿上的名册，终于翻出了每座镇自己的笔迹。",

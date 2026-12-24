@@ -147,7 +147,7 @@ export function mountVolumeStory({ townId, slot = 1, onScene }) {
       return "还没有云溪的存档。先打开云溪，完成卷一《空头郡主》后再来。";
     if (volume.id === "linjiang")
       return "临江的门只为云溪的实封郡主打开：先完成卷一《空头郡主》的归雁灯会。";
-    return `这一卷要先走完${previous.volumeLabel}《${previous.title}》，再沿水路启程。`;
+    return `这一卷要先走完${previous.volumeLabel}《${previous.title}》，再沿灯路启程。`;
   }
   function readerHtml(hero, step) {
     const pages = volume.echoes ? courtPages(step, hero) : step.pages;
