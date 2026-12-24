@@ -6,14 +6,13 @@ import { createShiguRoam } from "./shigu-roam.js";
 import { resident, pose } from "./villagers.js";
 
 export function shiguActivities(scene, npcs = []) {
-  const map=createShiguRoam(scene);
+  const map = createShiguRoam(scene);
   const states = new Map();
   const porters = [];
   const routes = [
     {
       a: [-42.35, -3.2],
       b: [-42.35, -10.1],
-      speed: 0.26,
       phase: 0.3,
       kind: 2,
       scale: 0.92,
@@ -21,7 +20,6 @@ export function shiguActivities(scene, npcs = []) {
     {
       a: [8.0, 0.15],
       b: [-31.5, 0.15],
-      speed: 0.19,
       phase: 1.9,
       kind: 4,
       scale: 0.9,
@@ -54,7 +52,8 @@ export function shiguActivities(scene, npcs = []) {
     model.add(load);
     // resident 模板的缩放会放大扁担，所以按模板的实际尺寸再收一点。
     load.scale.setScalar(1.55);
-    porters.push({ model, ...route, stride: 0, previous: null });
+    load.position.y = 1.02;
+    porters.push({ model, ...route });
   }
   return {
     states,
@@ -66,15 +65,21 @@ export function shiguActivities(scene, npcs = []) {
         const x = p.a[0] + (p.b[0] - p.a[0]) * t;
         const z = p.a[1] + (p.b[1] - p.a[1]) * t;
         const dir = cycle < 1 ? 1 : -1;
-        if (p.previous)
-          p.stride += Math.hypot(x - p.previous[0], z - p.previous[1]) * 7;
-        p.previous = [x, z];
-        p.model.position.set(x, Math.max(.043,map.groundAt(x,z)), z);
+        const stride = (sec * 0.68 + p.phase * distance) * 8;
+        p.model.position.set(x, Math.max(0.043, map.groundAt(x, z)), z);
         p.model.rotation.y = Math.atan2(
           (p.b[0] - p.a[0]) * dir,
           (p.b[1] - p.a[1]) * dir,
         );
-        pose(p.model, 2, sec, p.stride, 0.55);
+        pose(p.model, p.kind, sec, stride, 1);
+        for (const leg of [p.model.getObjectByName("leg-1"), p.model.getObjectByName("leg1")]) {
+          const phase = stride + (leg.position.x < 0 ? 0 : Math.PI);
+          const swing = Math.sin(phase);
+          leg.rotation.x = 0.52 * swing;
+          // Extend the planted leg to the ground and lift the returning shoe.
+          leg.position.y = 0.593 * Math.cos(leg.rotation.x)
+            + 0.13 * Math.max(0, -Math.cos(phase));
+        }
       }
     },
   };

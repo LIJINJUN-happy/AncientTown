@@ -417,7 +417,7 @@ function rot(cx, cz, dx, dz, angle) {
 }
 
 // ── 盐仓：抬高的木仓、开敞门厅、前廊与盐袋 ───────────────────────────────────
-function saltWarehouse(scene, x, z) {
+function saltWarehouse(scene, x, z, roam) {
   const w = 12.0,
     d = 5.2;
   box(STONE_DARK, 0, 0.18, 0, w + 0.6, 0.36, d + 0.6);
@@ -446,6 +446,10 @@ function saltWarehouse(scene, x, z) {
   }
   addWindow(-4.6, y0 + 1.55, d / 2, 1.25, 0.62);
   addWindow(4.6, y0 + 1.55, d / 2, 1.25, 0.62);
+  // Deck height is shared by residents and the walking map.
+  const deckZ = z + d / 2 + 0.95;
+  roam.raised.push({ x0: x - w / 2 - 0.25, x1: x + w / 2 + 0.25,
+    z0: deckZ - 1.025, z1: deckZ + 1.025, y: 0.425 + 0.025 / 2 });
   // 前廊：木铺板、四柱、廊檐与台阶
   box("#9e7b55", 0, 0.34, d / 2 + 0.95, w + 0.5, 0.16, 2.05);
   for (let i = 0; i < 18; i++)
@@ -1586,7 +1590,7 @@ export function shiguLandscape(scene) {
   for (const [x, z, w, d, f, a] of houses) saltHouse(scene, x, z, w, d, f, a, {});
 
   // 标志建筑
-  saltWarehouse(scene, -20, -7.15);
+  saltWarehouse(scene, -20, -7.15, roam);
   buildOldStore(scene, -34, -7.0, roam);
   saltHouse(scene, -8.8, -9.0, 4.4, 3.4, 1, 0, { rise: 0.82 });
   nameBoard(scene, "盐仓账房", -8.8, 2.43, -7.19, 1.65, 0.48);

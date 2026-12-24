@@ -75,7 +75,8 @@ test("邻镇独立页面：各有自己的场景、风格建筑与风物导览",
   const linjiang = new Scene();
   linjiangLandscape(linjiang);
   const l = linjiang.children.map((o) => o.userData.style).filter(Boolean);
-  assert.equal(l.filter((s) => s === "linjiang-water").length, 25);
+  assert.equal(l.filter((s) => s === "linjiang-water").length, 24);
+  assert.equal(l.filter((s) => s === "linjiang-shrine").length, 1);
   assert.equal(l.filter((s) => s === "linjiang-tower").length, 1);
   assert.equal(l.filter((s) => s === "linjiang-pavilion").length, 3);
   assert.equal(l.filter((s) => s === "qinglan-mountain").length, 0);

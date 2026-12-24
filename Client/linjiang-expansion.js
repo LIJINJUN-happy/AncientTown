@@ -103,6 +103,73 @@ function jars(scene, x, z, count) {
   }
 }
 
+// 临街的一面敞开，供像、香鼎、拜席沿同一条轴线铺向街心。
+function buildFallingStarShrine(scene, s) {
+  const { x, z, w, d } = s;
+  const stone = "#aaa58f", wood = "#833e31", bronze = "#756747";
+  box("#817e6e", 0, 0.14, 0, w + 0.35, 0.28, d + 0.5);
+  box("#b2ac95", 0, 0.32, 0, w + 0.22, 0.12, d + 0.38);
+  for (const dx of [-1.86, 1.86]) {
+    for (const dz of [-0.92, 0.92]) {
+      cone(stone, dx, 0.49, dz, 0.21, 0.22, 0.17);
+      cone(wood, dx, 1.49, dz, 0.13, 1.8, 0.115);
+      box("#926542", dx, 2.41, dz, 0.49, 0.18, 0.28);
+    }
+    lantern(dx, 2.08, -1.08);
+  }
+  box("#653f31", 0, 2.56, -0.92, w, 0.23, 0.22);
+  roofAt(0, 0, 2.69, w + 1.05, d + 0.85, 0.98, { ink: "#40564f", edge: "#aa9970" });
+  for (const dx of [-0.79, 0.79])
+    cone(bronze, dx, 3.79, 0, 0.12, 0.33, 0.025);
+
+  // 与内殿的落星娘娘像呼应：青瓷旧袍、残臂与鎏金发冠。
+  cone(stone, 0, 0.52, 0.3, 0.64, 0.28, 0.55);
+  cone("#af965d", 0, 0.72, 0.3, 0.47, 0.15, 0.61);
+  cone("#719487", 0, 1.19, 0.3, 0.5, 0.85, 0.28);
+  rock("#c6b48b", 0, 1.85, 0.28, 0.246, 0.31, 0.23);
+  cone("#a88e59", 0, 2.14, 0.3, 0.23, 0.2, 0.16);
+  rock("#83a192", -0.29, 1.43, 0.18, 0.15, 0.25, 0.14);
+  rock("#c6b48b", -0.29, 1.31, 0.03, 0.1, 0.1, 0.11);
+  rock("#83a192", 0.28, 1.55, 0.26, 0.12, 0.13, 0.14);
+  for (const side of [-1, 1]) {
+    box("#694735", side * 0.59, 0.59, -0.58, 0.11, 0.42, 0.32);
+    cone("#a64832", side * 0.57, 0.99, -0.58, 0.06, 0.28, 0.06);
+    cone("#f8c576", side * 0.57, 1.16, -0.58, 0.043, 0.1, 0.004);
+  }
+  box("#92593a", 0, 0.81, -0.58, 1.56, 0.1, 0.45);
+  box(stone, 0, 0.11, -1.43, 2.55, 0.22, 0.47);
+  // 三足香鼎、红头线香与蒲团上的合掌香客。
+  for (const [dx, dz] of [[-0.24, -0.12], [0.24, -0.12], [0, 0.22]])
+    cone(bronze, dx, 0.21, -1.98 + dz, 0.075, 0.38, 0.06);
+  cone(bronze, 0, 0.48, -1.98, 0.26, 0.33, 0.43);
+  cone("#aa9365", 0, 0.66, -1.98, 0.45, 0.06, 0.45);
+  cone("#b6afa1", 0, 0.696, -1.98, 0.37, 0.018, 0.37);
+  for (const dx of [-0.13, 0, 0.13]) {
+    const tip = 1.1 + dx * 0.4;
+    box("#ad754d", dx, (0.7 + tip) / 2, -1.98, 0.025, tip - 0.7, 0.025);
+    box("#cf4823", dx, tip, -1.98, 0.029, 0.04, 0.029);
+  }
+  for (const dx of [-0.86, 0.86]) {
+    cone("#b3975f", dx, 0.08, -2.67, 0.39, 0.13, 0.37);
+    cone("#ccaf75", dx, 0.153, -2.67, 0.29, 0.025, 0.29);
+  }
+  const pilgrim = "#536d72";
+  rock(pilgrim, -0.86, 0.28, -2.67, 0.22, 0.14, 0.29);
+  cone(pilgrim, -0.86, 0.48, -2.64, 0.22, 0.42, 0.16);
+  rock("#c89f79", -0.86, 0.81, -2.57, 0.14, 0.16, 0.14);
+  rock("#483e36", -0.86, 0.91, -2.61, 0.15, 0.11, 0.14);
+  for (const side of [-1, 1]) {
+    rock(pilgrim, -0.86 + side * 0.12, 0.58, -2.48, 0.1, 0.1, 0.14);
+    rock("#c89f79", -0.86 + side * 0.04, 0.66, -2.39, 0.044, 0.096, 0.045);
+  }
+  const mesh = flush(scene, x, 0, z);
+  mesh.userData.house = { x, z, w, d, angle: 0, floors: 1 };
+  mesh.userData.style = "linjiang-shrine";
+  mesh.userData.place = s.id;
+  mesh.userData.noAutoSign = true;
+  addFrontBackPlaques(scene, s.name, x, z, w, d, 2.57);
+}
+
 function decorate(scene, s, mesh) {
   const { x, z, w, d, name } = s;
   if (s.id === "linjiangFishMarket") {
@@ -187,17 +254,6 @@ function decorate(scene, s, mesh) {
         0.035,
       );
     flush(scene);
-  } else if (s.id === "linjiangRuinedTemple") {
-    for (const dx of [-1.25, 0, 1.25]) {
-      box("#665743", x + dx, 0.33, z + 1.12, 0.8, 0.25, 0.48);
-      box("#8c7b60", x + dx, 0.51, z + 1.12, 0.58, 0.11, 0.39);
-      for (const dy of [0.22, 0.42, 0.62])
-        box("#7e6c4f", x + dx - 0.2, dy + 0.05, z + 1.14, 0.06, 0.16, 0.06);
-      cone("#61754f", x + dx + 0.27, 0.66, z + 1.15, 0.19, 0.32, 0.09);
-    }
-    rock("#6d715e", x - w / 2 - 0.45, 0.3, z + 1.3, 0.55, 0.55, 0.5);
-    rock("#817e6b", x + w / 2 + 0.25, 0.25, z + 1.25, 0.42, 0.42, 0.4);
-    flush(scene);
   }
   addFrontBackPlaques(scene, name, x, z, w, d, 1.32, 0);
   mesh.userData.noAutoSign = true;
@@ -212,8 +268,11 @@ export function buildLinjiangWestBank(scene) {
   let i = 0;
   for (const s of LINJIANG_EXTERIOR) {
     if (s.gate) continue;
-    const temple =
-      s.id === "linjiangRuinedTemple" || s.id === "linjiangBuddhistTemple";
+    if (s.id === "linjiangRuinedTemple") {
+      buildFallingStarShrine(scene, s);
+      continue;
+    }
+    const temple = s.id === "linjiangBuddhistTemple";
     const mesh = waterHouse(scene, s.x, s.z, s.w, s.d, s.floors, 0, {
       accent: accents[i++ % accents.length],
       balcony: s.floors > 1,

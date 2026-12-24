@@ -208,8 +208,9 @@ const looks = {
   },
 };
 const cameraSpec = town.camera;
-  // far 放到 420：为石鼓盐盆缩到最远时的环镇沙丘留出余量。
-  const camera = new T.OrthographicCamera(-15, 15, 10, -10, 0.1, 4000);
+// A wide orthographic view can see foreground terrain behind the orbit eye.
+// Reserve signed view-space depth for it at the widest zoom and lowest pitch.
+const camera = new T.OrthographicCamera(-15, 15, 10, -10, -240, 4000);
 const homeTarget = new T.Vector3(...cameraSpec.target);
 const offset = new T.Vector3(...cameraSpec.offset).setLength(47);
 const homePosition = homeTarget.clone().add(offset);
@@ -243,6 +244,7 @@ controls.dampingFactor = 0.065;
 controls.rotateSpeed = 0.55;
 controls.zoomSpeed = 0.8;
 controls.panSpeed = 0.75;
+controls.screenSpacePanning = false;
 controls.minZoom = 0.22;
 controls.maxZoom = 5.4;
 controls.minPolarAngle = 0.37;

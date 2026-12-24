@@ -244,7 +244,7 @@ export const shiguTown = {
     {
       id: "sangqing",
       name: "盐仓管事·桑青",
-      x: -15.3,
+      x: -17.1,
       z: -2.9,
       height: 2.04,
       kind: 5,
