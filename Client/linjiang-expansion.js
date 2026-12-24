@@ -212,11 +212,119 @@ export function buildLinjiangWestBank(scene) {
   let i = 0;
   for (const s of LINJIANG_EXTERIOR) {
     if (s.gate) continue;
+    const temple =
+      s.id === "linjiangRuinedTemple" || s.id === "linjiangBuddhistTemple";
     const mesh = waterHouse(scene, s.x, s.z, s.w, s.d, s.floors, 0, {
       accent: accents[i++ % accents.length],
       balcony: s.floors > 1,
-      awning: s.id !== "linjiangBuddhistTemple",
+      awning: !temple && s.id !== "linjiangGranary",
     });
+
+    if (temple) {
+      // 正殿重檐、朱柱与石台沿着原有屋基搭建。
+      box(
+        "#8f3d2b",
+        s.x,
+        s.floors > 1 ? 3.3 : 1.5,
+        s.z + s.d / 2 + 0.04,
+        s.w * 0.78,
+        0.95,
+        0.1,
+      );
+      for (const dx of [-0.42, -0.18, 0.18, 0.42])
+        box(
+          "#773a29",
+          s.x + s.w * dx,
+          1.2,
+          s.z + s.d / 2 + 0.17,
+          0.13,
+          2.4,
+          0.16,
+        );
+      roofAt(s.x, s.z, 2.65, s.w + 1.3, s.d + 1.2, 0.62, {
+        ink: "#425c52",
+        edge: "#a18a5e",
+      });
+      roofAt(s.x, s.z, 3.5, s.w * 0.78, s.d * 0.78, 0.55, {
+        ink: "#4b6358",
+        edge: "#a18a5e",
+      });
+      cone("#bca36a", s.x, 4.24, s.z, 0.22, 0.54, 0.02);
+      for (let i = 0; i < 3; i++)
+        box(
+          "#aea68e",
+          s.x,
+          0.09 + i * 0.08,
+          s.z + s.d / 2 + 0.7 - i * 0.22,
+          s.w * 0.58,
+          0.15,
+          0.24,
+        );
+    } else if (s.id === "linjiangGranary") {
+      for (const dx of [-0.35, 0, 0.35]) {
+        box(
+          "#6b4d34",
+          s.x + s.w * dx,
+          1.38,
+          s.z + s.d / 2 + 0.06,
+          0.16,
+          2.4,
+          0.16,
+        );
+        for (let j = 0; j < 4; j++)
+          box(
+            "#513c2e",
+            s.x + s.w * dx,
+            1.6 + j * 0.14,
+            s.z + s.d / 2 + 0.16,
+            0.61,
+            0.055,
+            0.08,
+          );
+      }
+      roofAt(s.x, s.z, 2.7, s.w + 1.1, s.d + 0.9, 0.38, {
+        ink: "#786954",
+        edge: "#aa9062",
+      });
+    } else if (s.id === "linjiangFishMarket" || s.id === "linjiangRiceSale") {
+      const color = s.id === "linjiangFishMarket" ? "#427e83" : "#b49758";
+      box(color, s.x, 1.88, s.z + s.d / 2 + 0.55, s.w + 0.3, 0.13, 1.4);
+      for (const dx of [-0.48, 0.48])
+        box(
+          "#765332",
+          s.x + s.w * dx,
+          0.93,
+          s.z + s.d / 2 + 1.03,
+          0.11,
+          1.84,
+          0.11,
+        );
+    } else if (s.id === "linjiangLanternShop") {
+      roofAt(s.x, s.z, 2.8, s.w * 0.72, s.d * 0.8, 0.65, {
+        ink: "#5a6571",
+        edge: "#bc9c5f",
+      });
+      for (const dx of [-0.3, 0, 0.3])
+        lantern(s.x + s.w * dx, 2.95, s.z + s.d / 2 + 0.1);
+    } else {
+      const roof = s.id === "linjiangWinery" ? "#755046" : "#8f794f";
+      roofAt(s.x, s.z, 2.65, s.w + 0.65, s.d + 0.7, 0.45, {
+        ink: roof,
+        edge: "#bb9a68",
+      });
+      for (const dx of [-0.35, 0.35]) {
+        cone(
+          "#815038",
+          s.x + s.w * dx,
+          0.65,
+          s.z + s.d / 2 + 0.4,
+          0.42,
+          0.95,
+          0.28,
+        );
+      }
+    }
+    flush(scene);
     decorate(scene, s, mesh);
   }
   // 西桥落点的双面门额，给这座城门一个新名分。

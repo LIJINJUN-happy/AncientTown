@@ -16,10 +16,10 @@ function surface(scene, kind, geometry, x, y, z, angle = 0) {
 }
 
 export function townGround(scene, x, z) {
-  const geo = new T.PlaneGeometry(240, 240);
+  const geo = new T.PlaneGeometry(4000, 4000);
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++)
-    uv.setXY(i, uv.getX(i) * 16, uv.getY(i) * 16);
+    uv.setXY(i, uv.getX(i) * (4000 / 15), uv.getY(i) * (4000 / 15));
   surface(scene, "grass", geo, x, -0.038, z);
 }
 

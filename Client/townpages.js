@@ -1516,7 +1516,7 @@ function buildLinjiangFisheryProps(scene) {
 
 export function linjiangLandscape(scene) {
   townGround(scene, 92, -2);
-  waterBand(scene, 17, 167);
+  waterBand(scene, -2100, 2100);
   flush(scene);
 
   road(scene, 45, 16, 132, 16, 2.2);

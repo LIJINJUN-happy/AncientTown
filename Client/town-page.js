@@ -209,7 +209,7 @@ const looks = {
 };
 const cameraSpec = town.camera;
   // far 放到 420：为石鼓盐盆缩到最远时的环镇沙丘留出余量。
-  const camera = new T.OrthographicCamera(-15, 15, 10, -10, 0.1, 420);
+  const camera = new T.OrthographicCamera(-15, 15, 10, -10, 0.1, 4000);
 const homeTarget = new T.Vector3(...cameraSpec.target);
 const offset = new T.Vector3(...cameraSpec.offset).setLength(47);
 const homePosition = homeTarget.clone().add(offset);
@@ -377,6 +377,17 @@ const markers = entries.map(({ spot, kind, i }) => {
 // ── 入镇漫步：诗落凝不再只是镇口的陈列，而是能在石街、桥、矿场与湖岸走的角色 ─────
 const roamMap = createTownRoam(townId, scene);
 hero.position.y = roamMap.groundAt(hero.position.x, hero.position.z);
+
+if(townId === "shigu"){
+  const groundRay=new T.Raycaster();
+  const staticMeshes=scene.children.filter(mesh=>mesh.isMesh&&!mesh.userData.house&&!mesh.userData.surface);
+  scene.updateMatrixWorld(true);
+  for(const {npc,model} of npcs){
+    groundRay.set(new T.Vector3(npc.x,1.2,npc.z),new T.Vector3(0,-1,0));
+    const hit=groundRay.intersectObjects(staticMeshes,false)[0];
+    model.position.y=Math.max(roamMap.groundAt(npc.x,npc.z),hit?.point.y??0)+.012;
+  }
+}
 const roamToggle = $("#roam-toggle");
 const scenery =
   townId === "shigu"
@@ -526,6 +537,7 @@ function exitRoam() {
   closeSpot();
   focusGoal = null;
   controls.enablePan = true;
+  controls.screenSpacePanning = false;
   controls.zoomToCursor = true;
   controls.minZoom = 0.22;
   setZoom(overviewZoom());
@@ -591,7 +603,6 @@ addEventListener("keydown", (e) => {
   if (
     interiorPage.active ||
     !guide.panel.hidden ||
-    !roaming ||
     e.ctrlKey ||
     e.metaKey ||
     e.altKey
@@ -1052,6 +1063,20 @@ function animate(now) {
   const sec = now / 1000;
   const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
   lastFrame = now;
+  if (!roaming && card.hidden && guide.panel.hidden) {
+    const dx = Number(roamKeys.has("KeyD") || roamKeys.has("ArrowRight"))
+      - Number(roamKeys.has("KeyA") || roamKeys.has("ArrowLeft"));
+    const dz = Number(roamKeys.has("KeyS") || roamKeys.has("ArrowDown"))
+      - Number(roamKeys.has("KeyW") || roamKeys.has("ArrowUp"));
+    const right = new T.Vector3().setFromMatrixColumn(camera.matrix, 0);
+    right.y = 0;
+    right.normalize();
+    const forward = new T.Vector3().crossVectors(right, new T.Vector3(0, 1, 0));
+    const movement = right.multiplyScalar(dx).addScaledVector(forward, dz)
+      .multiplyScalar(dt * 12 / Math.max(0.6, camera.zoom));
+    controls.target.add(movement);
+    camera.position.add(movement);
+  }
   controls.update();
   if (roaming && hero) {
     updateRoam(dt);

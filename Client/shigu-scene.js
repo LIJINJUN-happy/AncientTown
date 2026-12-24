@@ -1531,7 +1531,7 @@ export function shiguLandscape(scene) {
   townGround(scene, -4, -2);
   // 沙地裙边：拉到最远看盆地时，田字地面的外边仍然接得上沙色。
   const sandSkirt = new T.Mesh(
-    new T.PlaneGeometry(620, 620),
+    new T.PlaneGeometry(4000, 4000),
     new T.MeshStandardMaterial({ color: "#a38c6b", roughness: 1 }),
   );
   sandSkirt.rotation.x = -Math.PI / 2;
@@ -1554,6 +1554,8 @@ export function shiguLandscape(scene) {
     [40.9, 17.2, 41.2, 16.3, 6.0],
   ])
     townRoad(scene, x1, z1, x2, z2, w);
+  // 相交道路逐层留出深度，避免盐盆内长条路面争用同一平面。
+  scene.children.filter(m=>m.userData.surface==="pave").forEach((m,i)=>{m.position.y=.012+i*.0015;});
   // 民居：先排屋，同一套错缝红砖墙 / 木腰檐 / 草棚顶
   const houses = [
     // 主街北侧
@@ -1656,7 +1658,8 @@ export function shiguLandscape(scene) {
   for (const [x, z, sx, sz] of [[-44.7, -1.3, 1.3, .55], [-30.2, 2.8, 1.6, .4], [25.5, -1.0, 1.1, .5], [13.5, 16.5, 1.0, .4], [-13.3, 21.5, 1.0, .4], [18.5, 28.8, 3.2, .85], [33, 26.5, 2.0, .58]]) {
     const patch = new T.Mesh(new T.CircleGeometry(1, 14), crustMat);
     patch.rotation.x = -Math.PI / 2;
-    patch.position.set(x, 0.017, z);
+    patch.position.set(x, 0.027, z);
+    patch.material=crustMat.clone();patch.material.depthWrite=false;patch.material.polygonOffset=true;patch.material.polygonOffsetFactor=-1;patch.material.polygonOffsetUnits=-1;
     patch.scale.set(sx, sz, 1);
     patch.receiveShadow = true;
     scene.add(patch);

@@ -374,7 +374,7 @@ function addSmallBoat(
       const sway = Math.sin(t * 2.25 + phase);
       oar.rotation.y = -0.45 + sway * 0.38;
       oar.rotation.z = -0.26 + sway * 0.035;
-      person.rotation.x += 0.055 + sway * 0.03;
+      person.rotation.x = 0.055 + sway * 0.03;
       const left = person.children[2],
         right = person.children[4];
       left.rotation.x = -0.5 - sway * 0.18;
