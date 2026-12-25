@@ -235,3 +235,46 @@ test("章图保色瓦面：palette.preserve 时瓦片保留 ink 色而不是被�
   assert.ok(normalized > 0, "old towns still let the tile map tint roofs");
   void paint;
 });
+
+test("京城漫步能从御街走到东西外坊，行人的整段路线保持净空", () => {
+  const { streets, group, update } = buildCapitalScene("city");
+  const spawn = CAPITAL_SITES.city.hero;
+  for (const [x, z] of [
+    [-70, 22],
+    [70, 22],
+    [0, 50],
+  ]) {
+    const path = streets.route(spawn[0], spawn[2], x, z);
+    assert.deepEqual(path.at(-1), [x, z]);
+    let [px, , pz] = spawn;
+    for (const [nx, nz] of path) {
+      const samples = Math.ceil(Math.hypot(nx - px, nz - pz) / 0.1);
+      for (let i = 1; i <= samples; i++)
+        assert.ok(
+          streets.open(
+            px + ((nx - px) * i) / samples,
+            pz + ((nz - pz) * i) / samples,
+          ),
+        );
+      px = nx;
+      pz = nz;
+    }
+  }
+  assert.equal(streets.open(11.4, 19), false);
+  assert.equal(streets.open(79, 20), false);
+  const walkers = group.children.filter((o) => o.userData.cityWalker);
+  assert.equal(walkers.length, CAPITAL_CITY_WALKERS.length);
+  for (let i = 0; i < walkers.length; i++) {
+    const [x, a, b] = CAPITAL_CITY_WALKERS[i];
+    for (let z = Math.min(a, b); z <= Math.max(a, b); z += 0.1)
+      assert.ok(streets.open(x, z), "行走路线与布景相交 " + i);
+  }
+  for (let t = 0; t < 180; t += 0.6) {
+    update(t, 0.6);
+    walkers.forEach(({ position: p }, i) => {
+      assert.equal(p.y, streets.height(p.x, p.z));
+      for (let j = 0; j < i; j++)
+        assert.ok(p.distanceTo(walkers[j].position) > 0.48);
+    });
+  }
+});

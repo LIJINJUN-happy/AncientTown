@@ -400,3 +400,12 @@ body[data-scene="city"] .capital-notes {
     font-size: 9px;
   }
 }
+#city-walk {
+  border: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #74442e;
+  color: #fff5db;
+  font: inherit;
+  cursor: pointer;
+}

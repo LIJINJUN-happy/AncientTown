@@ -1,6 +1,7 @@
 // 卷五《金殿灯书》的京城章图：一张城墙围合的京城总图，连着十处可入的旧景建筑。
 // 视口正交镜头、墨线渲染与行走沿用首版骨架；总图与各景的建筑、灯火、水另行深度绘制。
 import * as T from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { inkPass } from "./ink.js";
 import { traveller, pose } from "./villagers.js";
 import { mountVolumeStory, volumeSaveKey } from "./volume-story-ui.js";
@@ -46,7 +47,7 @@ sun.shadow.normalBias = 0.035;
 sun.shadow.camera.updateProjectionMatrix();
 const hemi = new T.HemisphereLight(0xfff4db, 0x8a7160, 2.1);
 scene.add(sun, sun.target, hemi);
-const camera = new T.OrthographicCamera(-16, 16, 10, -10, 0.1, 120);
+const camera = new T.OrthographicCamera(-16, 16, 10, -10, -220, 400);
 camera.position.set(13, 20, 28);
 camera.lookAt(0, 1, 0);
 camera.updateMatrixWorld();
@@ -54,6 +55,38 @@ const paint = inkPass(render);
 const hero = traveller();
 scene.add(hero);
 const goal = new T.Vector3();
+
+const controls = new OrbitControls(camera, render.domElement);
+controls.enableZoom = false;
+controls.enablePan = false;
+controls.minPolarAngle = 0.3;
+controls.maxPolarAngle = 1.16;
+const walkButton = document.querySelector("#city-walk");
+const keys = new Set();
+let roaming = false;
+let path = [];
+const sceneCache = new Map();
+function toggleRoam(value) {
+  roaming = value;
+  walkButton.textContent = value ? "返回全景" : "漫步";
+  walkButton.setAttribute("aria-pressed", String(value));
+  keys.clear();
+  path = [];
+  goal.copy(hero.position);
+  const target = value
+    ? hero.position.clone()
+    : new T.Vector3(...CAPITAL_SITES.city.target);
+  if (value) target.y += 0.75;
+  controls.target.copy(target);
+  camera.position.copy(target).add(new T.Vector3(13, 19, 28));
+  controls.update();
+  setZoom(value ? 2.3 : CAPITAL_SITES.city.zoom);
+  updateCityLabels();
+}
+walkButton.addEventListener("click", () => {
+  if (active === "city" && !reader?.isOpen()) toggleRoam(!roaming);
+  walkButton.blur();
+});
 
 let active = null;
 let stage = null;
@@ -71,7 +104,6 @@ const STORY_KEYS = new Set(["gate", "hall", "bridge"]);
 const LOOK_DEFAULT = CAPITAL_SITES.city.look;
 // 走路的范围。每景的可走区域按它的布景来收，免得人一脚踩进河里或穿到供桌后面。
 const WALK = {
-  city: { x: [-3.3, 3.3], z: [-2.4, 51.4] },
   street: { x: [-4.5, 4.5], z: [-2.0, 12.1] },
   dock: { x: [-4.2, 4.2], z: [7.1, 12.2] },
   inn: { x: [-3.6, 3.6], z: [-0.7, 5.75] },
@@ -101,7 +133,7 @@ const progress = () => {
   }
 };
 function storyAccessible(key) {
-  if (key === "city") return true;
+  if (!STORY_KEYS.has(key)) return true;
   if (!access) return false;
   const p = progress();
   if (key === "gate") return p >= 9;
@@ -109,7 +141,8 @@ function storyAccessible(key) {
   if (key === "bridge") return p >= 18;
   return true;
 }
-const zoomRange = () => (active === "city" ? [0.12, 1.45] : [0.7, 2.05]);
+const zoomRange = () =>
+  active === "city" ? (roaming ? [1.1, 4] : [0.12, 1.45]) : [0.7, 2.05];
 function setZoom(value) {
   const [lo, hi] = zoomRange();
   zoom = T.MathUtils.clamp(value, lo, hi);
@@ -182,6 +215,23 @@ function friendlyName(key) {
   return CAPITAL_SITES[key]?.name || key;
 }
 
+const floorRay = new T.Raycaster();
+const downward = new T.Vector3(0, -1, 0);
+function placeFeet() {
+  if (active === "city") {
+    hero.position.y = current.streets.height(hero.position.x, hero.position.z);
+    return;
+  }
+  floorRay.ray.origin.copy(hero.position);
+  floorRay.ray.origin.y += 0.24;
+  floorRay.ray.direction.copy(downward);
+  floorRay.far = 0.65;
+  const hit = floorRay
+    .intersectObjects(current.floorMeshes, false)
+    .find((hit) => hit.face?.normal.y > 0.6);
+  if (hit) hero.position.y = hit.point.y;
+}
+
 function show(key) {
   const site = CAPITAL_SITES[key];
   if (!site) return;
@@ -190,25 +240,37 @@ function show(key) {
     return;
   }
   // 卷中三景只有随着卷册进度才放进导航；onScene 触发的瞬间进度已到当前节。
-  // 未解锁时只许看总图和旧长街，其余去处按钮都锁着。
-  if (
-    (!access && key !== "city" && key !== "street") ||
-    (STORY_KEYS.has(key) && !storyAccessible(key))
-  )
-    return;
+  if (STORY_KEYS.has(key) && !storyAccessible(key)) return;
   if (stage) scene.remove(stage);
   active = key;
-  current = buildCapitalScene(key);
+  roaming = false;
+  keys.clear();
+  path = [];
+  walkButton.hidden = key !== "city";
+  walkButton.textContent = "漫步";
+  walkButton.setAttribute("aria-pressed", "false");
+  if (!sceneCache.has(key)) sceneCache.set(key, buildCapitalScene(key));
+  current = sceneCache.get(key);
   stage = current.group;
   scene.add(stage);
+  if (key !== "city" && !current.floorMeshes) {
+    stage.updateMatrixWorld(true);
+    current.floorMeshes = [];
+    stage.traverse((m) => {
+      if (m.isMesh && !m.material.transparent) current.floorMeshes.push(m);
+    });
+  }
   applyLook(site.look);
   fitSunShadow(key);
   const [cx, cy, cz] = site.target || [0, 1, 0];
   camera.position.set(cx + 13, cy + 19, cz + 28);
-  camera.lookAt(cx, cy, cz);
+  controls.target.set(cx, cy, cz);
+  controls.update();
   camera.updateMatrixWorld();
   const [hx, hy, hz] = site.hero || [0, 0.035, 4.7];
   hero.position.set(hx, hy, hz);
+  hero.scale.setScalar(key === "city" ? 0.78 : 0.58);
+  placeFeet();
   hero.rotation.set(0, 0, 0);
   goal.copy(hero.position);
   zoom = site.zoom ?? 1;
@@ -220,7 +282,7 @@ function show(key) {
   if (hint)
     hint.innerHTML =
       key === "city"
-        ? "点街匾入内　·　滚轮缩放　·　<kbd>E</kbd> 打开卷册"
+        ? "漫步后点地面或用方向键行走　·　拖动旋转　·　滚轮缩放"
         : "点地面 / 方向键行走　·　滚轮缩放　·　<kbd>E</kbd> 打开卷册";
   if (sceneIndex)
     sceneIndex.textContent = `${String(CAPITAL_SCENE_KEYS.indexOf(key) + 1).padStart(2, "0")} / ${String(CAPITAL_SCENE_KEYS.length).padStart(2, "0")}`;
@@ -262,7 +324,7 @@ if (citySpotHost) {
 const projectedCityPoint = new T.Vector3();
 function updateCityLabels() {
   if (!citySpotHost) return;
-  const visible = active === "city" && access && !(reader && reader.isOpen());
+  const visible = active === "city" && !(reader && reader.isOpen());
   citySpotHost.hidden = !visible;
   if (!visible) return;
   const labelScale = zoom < 0.21 ? 0.86 : 1;
@@ -270,7 +332,11 @@ function updateCityLabels() {
     projectedCityPoint.set(place.x, place.y, place.z).project(camera);
     const x = Math.round(((projectedCityPoint.x + 1) * innerWidth) / 2);
     const y = Math.round(((1 - projectedCityPoint.y) * innerHeight) / 2);
+    const nearby =
+      !roaming ||
+      Math.hypot(hero.position.x - place.x, hero.position.z - place.z) < 6;
     const inView =
+      nearby &&
       projectedCityPoint.z > -1 &&
       projectedCityPoint.z < 1 &&
       x > 42 &&
@@ -310,11 +376,12 @@ for (const [key, site] of Object.entries(CAPITAL_SITES)) {
 show("city");
 // 放在首景之后挂载：`?story=1` 会自动打开卷册，它的 onScene 能立刻把场景切到当前节点。
 reader = mountVolumeStory({ townId: "jingcheng", slot, onScene: show });
-if (!access) reader.open();
+
 const requestedScene = params.get("scene");
-if (access && requestedScene && CAPITAL_SITES[requestedScene])
-  show(requestedScene);
+if (requestedScene && CAPITAL_SITES[requestedScene]) show(requestedScene);
 refreshDestinations();
+if (active === "city" && params.get("roam") === "1" && !reader.isOpen())
+  toggleRoam(true);
 
 const ray = new T.Raycaster();
 const ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
@@ -323,8 +390,18 @@ function walk(x, z) {
   goal.x = T.MathUtils.clamp(x, range.x[0], range.x[1]);
   goal.z = T.MathUtils.clamp(z, range.z[0], range.z[1]);
 }
+let down;
+render.domElement.addEventListener("pointerdown", (e) => {
+  down = [e.clientX, e.clientY];
+});
 render.domElement.addEventListener("click", (e) => {
-  if (!access || reader.isOpen()) return;
+  if (
+    reader.isOpen() ||
+    !down ||
+    Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5
+  )
+    return;
+  if (active === "city" && !roaming) return;
   ray.setFromCamera(
     new T.Vector2(
       (e.clientX / innerWidth) * 2 - 1,
@@ -333,21 +410,29 @@ render.domElement.addEventListener("click", (e) => {
     camera,
   );
   const hit = ray.ray.intersectPlane(ground, new T.Vector3());
-  if (hit) walk(hit.x, hit.z);
+  if (!hit) return;
+  if (roaming) {
+    path = current.streets.route(
+      hero.position.x,
+      hero.position.z,
+      hit.x,
+      hit.z,
+    );
+    goal.copy(hero.position);
+  } else walk(hit.x, hit.z);
 });
 render.domElement.addEventListener(
   "wheel",
   (e) => {
-    if (!access || reader.isOpen()) return;
+    if (reader.isOpen()) return;
     e.preventDefault();
     setZoom(zoom * (e.deltaY < 0 ? 1.09 : 1 / 1.09));
   },
   { passive: false },
 );
 render.domElement.addEventListener("dblclick", () => {
-  setZoom(CAPITAL_SITES[active]?.zoom ?? 1);
+  setZoom(roaming ? 2.3 : (CAPITAL_SITES[active]?.zoom ?? 1));
 });
-const keys = new Set();
 const movement = new Set([
   "w",
   "a",
@@ -360,9 +445,14 @@ const movement = new Set([
 ]);
 window.addEventListener("keydown", (e) => {
   const key = e.key.toLowerCase();
-  if (!access || reader.isOpen() || e.target.closest("button,a")) return;
+  if (reader.isOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (key === "escape" && roaming) {
+    toggleRoam(false);
+    return;
+  }
   if (movement.has(key)) {
     e.preventDefault();
+    if (active === "city" && !roaming) toggleRoam(true);
     keys.add(key);
   }
   if (key === "e") reader.open();
@@ -385,6 +475,7 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+const goalOffset = new T.Vector3();
 let before = 0,
   stride = 0;
 render.setAnimationLoop((ms) => {
@@ -392,14 +483,30 @@ render.setAnimationLoop((ms) => {
     dt = Math.min(0.05, t - before);
   before = t;
   if (current) current.update(t, dt);
-  if (access && !reader.isOpen()) {
+  if (!reader.isOpen() && (roaming || active !== "city")) {
     const dx =
       Number(keys.has("d") || keys.has("arrowright")) -
       Number(keys.has("a") || keys.has("arrowleft"));
     const dz =
       Number(keys.has("s") || keys.has("arrowdown")) -
       Number(keys.has("w") || keys.has("arrowup"));
-    if (dx || dz)
+    if (roaming) {
+      if (dx || dz) {
+        path = [];
+        const yaw = controls.getAzimuthalAngle();
+        const step = (dt * 4.2) / Math.hypot(dx, dz);
+        const x =
+          hero.position.x + (dx * Math.cos(yaw) + dz * Math.sin(yaw)) * step;
+        const z =
+          hero.position.z + (dz * Math.cos(yaw) - dx * Math.sin(yaw)) * step;
+        goal.copy(hero.position);
+        if (current.streets.open(x, goal.z)) goal.x = x;
+        if (current.streets.open(goal.x, z)) goal.z = z;
+      } else if (path.length && hero.position.distanceTo(goal) < 0.016) {
+        const [x, z] = path.shift();
+        goal.set(x, hero.position.y, z);
+      }
+    } else if (dx || dz)
       walk(hero.position.x + dx * 0.25, hero.position.z + dz * 0.25);
     const distance = hero.position.distanceTo(goal);
     if (distance > 0.015) {
@@ -409,9 +516,19 @@ render.setAnimationLoop((ms) => {
       );
       const step = Math.min(distance, dt * 4.2);
       hero.position.lerp(goal, step / distance);
+      placeFeet();
+      goal.y = hero.position.y;
       stride += step * 7;
       pose(hero, 6, t, stride, 1);
     } else pose(hero, 6, t, stride, 0);
+    if (roaming) {
+      const delta = goalOffset.copy(hero.position);
+      delta.y += 0.75;
+      delta.sub(controls.target);
+      camera.position.add(delta);
+      controls.target.add(delta);
+      controls.update();
+    }
   }
   updateCityLabels();
   paint(scene, camera);
