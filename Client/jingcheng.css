@@ -409,3 +409,30 @@ body[data-scene="city"] .capital-notes {
   font: inherit;
   cursor: pointer;
 }
+#destinations[hidden] { display: none; }
+#destinations { bottom: 105px; max-width: min(720px, calc(100vw - 24px)); }
+.capital-toolbar, .capital-zoom {
+  position: absolute; z-index: 10; display: flex;
+  background: var(--paper); border: 1px solid var(--rule);
+  box-shadow: inset 0 0 0 3px #fff3da, 0 6px 20px #3a2c2530;
+  border-radius: 14px; padding: 5px;
+}
+.capital-toolbar { bottom: 12px; left: 50%; transform: translateX(-50%); gap: 4px; }
+.capital-toolbar button, .capital-zoom button {
+  border: 0; background: transparent; color: #543e2e; cursor: pointer;
+  font: 15px var(--script); border-radius: 8px;
+}
+.capital-toolbar button { min-width: 66px; padding: 8px; display: grid; gap: 3px; justify-items: center; }
+.capital-toolbar button span { font: 22px sans-serif; }
+.capital-toolbar button:hover, .capital-zoom button:hover, .capital-toolbar button[aria-pressed="true"] { background: #ecd8b7; }
+.capital-zoom { right: 18px; top: 50%; transform: translateY(-50%); flex-direction: column; }
+.capital-zoom button { width: 39px; height: 36px; font: 20px sans-serif; }
+.capital-hint { bottom: 12px; border-radius: 8px; background: #624530; color: #fff4dc; }
+body[data-volume-story="jingcheng"] .volume-story-entry { top: 105px; bottom: auto; }
+#city-walk { background: transparent; color: #543e2e; }
+@media(max-width:700px) {
+ .capital-toolbar { bottom: 9px; }
+ .capital-zoom { right: 10px; }
+ #destinations { bottom: 95px; max-height: 45vh; overflow-y: auto; }
+ body[data-volume-story="jingcheng"] .volume-story-entry { top: 100px; bottom: auto; }
+}

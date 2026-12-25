@@ -58,7 +58,8 @@ const goal = new T.Vector3();
 
 const controls = new OrbitControls(camera, render.domElement);
 controls.enableZoom = false;
-controls.enablePan = false;
+controls.enablePan = true;
+controls.screenSpacePanning = false;
 controls.minPolarAngle = 0.3;
 controls.maxPolarAngle = 1.16;
 const walkButton = document.querySelector("#city-walk");
@@ -68,6 +69,9 @@ let path = [];
 const sceneCache = new Map();
 function toggleRoam(value) {
   roaming = value;
+  document.body.classList.toggle("roaming", value);
+  controls.enablePan = !value;
+  hint.innerHTML = value ? "方向键 / WASD 行走　点击地面寻路　<kbd>Tab</kbd> 全景" : "拖动旋转　右键平移　<kbd>Tab</kbd> 漫步";
   walkButton.textContent = value ? "返回全景" : "漫步";
   walkButton.setAttribute("aria-pressed", String(value));
   keys.clear();
@@ -100,6 +104,25 @@ const noteText = document.querySelector("#capital-note-text");
 const sceneIndex = document.querySelector("#scene-index");
 const citySpotHost = document.querySelector("#capital-spots");
 const hint = document.querySelector(".capital-hint");
+const placesToggle = document.querySelector("#places-toggle");
+placesToggle.addEventListener("click", () => {
+  destinations.hidden = !destinations.hidden;
+  placesToggle.setAttribute("aria-expanded", String(!destinations.hidden));
+});
+document.querySelector("#story-toggle").addEventListener("click", () => reader.open());
+document.querySelector("#zoom-in").addEventListener("click", () => setZoom(zoom * 1.28));
+document.querySelector("#zoom-out").addEventListener("click", () => setZoom(zoom / 1.28));
+document.querySelector("#zoom-reset").addEventListener("click", () => {
+  if (active === "city") toggleRoam(roaming);
+  else showReset();
+});
+function showReset() {
+  const site = CAPITAL_SITES[active];
+  controls.target.set(...site.target);
+  camera.position.copy(controls.target).add(new T.Vector3(13,19,28));
+  controls.update();
+  setZoom(site.zoom ?? 1);
+}
 const STORY_KEYS = new Set(["gate", "hall", "bridge"]);
 const LOOK_DEFAULT = CAPITAL_SITES.city.look;
 // 走路的范围。每景的可走区域按它的布景来收，免得人一脚踩进河里或穿到供桌后面。
@@ -244,6 +267,8 @@ function show(key) {
   if (stage) scene.remove(stage);
   active = key;
   roaming = false;
+  document.body.classList.remove("roaming");
+  controls.enablePan = true;
   keys.clear();
   path = [];
   walkButton.hidden = key !== "city";
@@ -282,7 +307,7 @@ function show(key) {
   if (hint)
     hint.innerHTML =
       key === "city"
-        ? "漫步后点地面或用方向键行走　·　拖动旋转　·　滚轮缩放"
+        ? "拖动旋转　右键平移　<kbd>Tab</kbd> 漫步"
         : "点地面 / 方向键行走　·　滚轮缩放　·　<kbd>E</kbd> 打开卷册";
   if (sceneIndex)
     sceneIndex.textContent = `${String(CAPITAL_SCENE_KEYS.indexOf(key) + 1).padStart(2, "0")} / ${String(CAPITAL_SCENE_KEYS.length).padStart(2, "0")}`;
@@ -370,7 +395,11 @@ for (const [key, site] of Object.entries(CAPITAL_SITES)) {
           : site.note;
   if (STORY_KEYS.has(key)) button.classList.add("is-story");
   button.disabled = !storyAccessible(key);
-  button.addEventListener("click", () => show(key));
+  button.addEventListener("click", () => {
+    show(key);
+    destinations.hidden = true;
+    placesToggle.setAttribute("aria-expanded", "false");
+  });
   destinations.append(button);
 }
 show("city");
@@ -446,13 +475,17 @@ const movement = new Set([
 window.addEventListener("keydown", (e) => {
   const key = e.key.toLowerCase();
   if (reader.isOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (key === "tab" && active === "city") {
+    e.preventDefault();
+    toggleRoam(!roaming);
+    return;
+  }
   if (key === "escape" && roaming) {
     toggleRoam(false);
     return;
   }
   if (movement.has(key)) {
     e.preventDefault();
-    if (active === "city" && !roaming) toggleRoam(true);
     keys.add(key);
   }
   if (key === "e") reader.open();
@@ -483,6 +516,15 @@ render.setAnimationLoop((ms) => {
     dt = Math.min(0.05, t - before);
   before = t;
   if (current) current.update(t, dt);
+  if (active === "city" && !roaming && !reader.isOpen()) {
+    const dx = Number(keys.has("d") || keys.has("arrowright")) - Number(keys.has("a") || keys.has("arrowleft"));
+    const dz = Number(keys.has("s") || keys.has("arrowdown")) - Number(keys.has("w") || keys.has("arrowup"));
+    const yaw = controls.getAzimuthalAngle();
+    const delta = new T.Vector3(dx * Math.cos(yaw) + dz * Math.sin(yaw), 0, dz * Math.cos(yaw) - dx * Math.sin(yaw)).multiplyScalar(dt * 25);
+    controls.target.add(delta);
+    camera.position.add(delta);
+    controls.update();
+  }
   if (!reader.isOpen() && (roaming || active !== "city")) {
     const dx =
       Number(keys.has("d") || keys.has("arrowright")) -

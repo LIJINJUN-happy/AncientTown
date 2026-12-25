@@ -20,7 +20,6 @@
       <p id="scene-note">四面城垣合围，御街直通宫城。点街上的匾额入内。</p>
     </header>
     <nav class="capital-return paper" aria-label="返回">
-      <button type="button" id="city-walk" aria-pressed="false">漫步</button>
       <a href="./shigu.html?story=1">回石鼓</a><a href="./index.html">回云溪</a>
     </nav>
     <aside id="capital-notes" class="capital-notes paper" aria-label="本景看点">
@@ -31,7 +30,17 @@
     <p class="capital-hint">
       点街匾入内　·　滚轮缩放　·　<kbd>E</kbd> 打开卷册
     </p>
-    <nav id="destinations" class="paper" aria-label="京城去处"></nav>
+    <nav class="capital-toolbar paper" aria-label="场景操作">
+      <button type="button" id="city-walk" aria-pressed="false"><span>♧</span>漫步</button>
+      <button type="button" id="places-toggle" aria-expanded="false" aria-controls="destinations"><span>☷</span>风物</button>
+      <button type="button" id="story-toggle"><span>▤</span>卷册</button>
+    </nav>
+    <div class="capital-zoom paper" aria-label="视角缩放">
+      <button type="button" id="zoom-in" aria-label="放大">＋</button>
+      <button type="button" id="zoom-reset" aria-label="重置视角">◎</button>
+      <button type="button" id="zoom-out" aria-label="缩小">－</button>
+    </div>
+    <nav id="destinations" class="paper" aria-label="京城去处" hidden></nav>
     <script type="module" src="/jingcheng.js"></script>
   </body>
 </html>
