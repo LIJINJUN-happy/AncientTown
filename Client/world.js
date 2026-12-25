@@ -5,6 +5,8 @@ import { surfaces } from "./surfaces.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { landscape, boat, spots } from "./land.js";
+import { mansionHousehold } from "./mansion-household.js";
+import { buildGateGuards } from "./gate-guards.js";
 import { resident, detailLevel } from "./villagers.js";
 import { crowdWanderers, localWanderers } from "./ambient-crowd.js";
 import { folk, sites } from "./town.js";
@@ -225,6 +227,8 @@ export function world(select, time, follow, app) {
   // 环境短话：55 位常驻镇民、新街 7 位、赶牲畜/散步的村人、夜间打更与归人。
   // 话由 bark-lines.js 提供，气泡只挂在 #world 内，不抢面板、人物卡和对话的层级。
   const barkLayer = createBarkLayer({ container: root });
+  const updateHousehold = mansionHousehold(scene);
+  const palaceGreeting = buildGateGuards(scene);
   const barkSources = [];
   const barkSourceById = new Map();
   function addBarkSource(model, lines, lift = 1.4) {
@@ -268,6 +272,7 @@ export function world(select, time, follow, app) {
   const barkPoint = new T.Vector3();
   function updateBarks(sec) {
     const enabled = visiting === -1 && !app.blocked?.();
+    const greeting = palaceGreeting(sec, walker.player.position, enabled && app.playing());
     if (!enabled) {
       barkSeen.clear();
       barkDirector.update(sec, barkSeen, { enabled: false });
@@ -293,16 +298,17 @@ export function world(select, time, follow, app) {
         Math.hypot(model.position.x - hx, model.position.z - hz),
       );
     }
-    const active = barkDirector.update(sec, barkSeen, {
+    const ambient = barkDirector.update(sec, barkSeen, {
       enabled: true,
       allowNear: app.playing(),
       allowFar: true,
     });
+    const active = greeting || ambient;
     if (!active) {
       barkLayer.hide();
       return;
     }
-    const source = barkSourceById.get(active.id);
+    const source = greeting || barkSourceById.get(active.id);
     const model = source?.model;
     if (!model || !model.visible) {
       barkLayer.hide();
@@ -550,6 +556,7 @@ export function world(select, time, follow, app) {
     sacredTree.update(ambientTime, camera);
     treeAnimals.update(dt, ambientTime, look, camera, hour.clock);
     nocturnal.update(dt, hour.clock, look, ambientTime, camera, rainState);
+    updateHousehold(ambientTime);
     village.update(dt, ambientTime, hour.clock);
     nightShift.update(dt, ambientTime, hour.clock);
     updateBarks(now / 1000);

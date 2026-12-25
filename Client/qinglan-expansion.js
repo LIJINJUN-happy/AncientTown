@@ -280,9 +280,14 @@ function buildTerraces(scene, s) {
   terraces.userData.noAutoSign = true;
   terraces.userData.feature = "qinglan-terraces";
   terraces.userData.place = s.id;
-  // 最南边的梯田也常被近景山石吃掉牌面，田头双面牌抬高到山石之上。
-  addPlaque(scene, s.name, x, 3.1, z - d / 2 - 0.18, Math.PI, 2.2);
-  addPlaque(scene, s.name, x, 3.1, z + d / 2 + 0.18, 0, 2.2);
+  // 一块双面田牌立在临路的低田外沿，两根木桩从牌背一直插进土里。
+  const signX = x + w / 2 - 2, signZ = z - d / 2 - 0.32;
+  for (const side of [-1, 1])
+    box("#735139", signX + side * 0.73, 0.57, signZ, 0.12, 1.28, 0.13);
+  flush(scene);
+  for (const side of [-1, 1])
+    addPlaque(scene, s.name, signX, 1.22, signZ + side * 0.11,
+      side > 0 ? 0 : Math.PI, 2.05);
 }
 
 function decorate(scene, s, mesh) {
