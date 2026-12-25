@@ -240,7 +240,8 @@ function buildSheepPen(scene, s) {
     sheep.scale.multiplyScalar(scale);
     scene.add(sheep);
   }
-  addFrontBackPlaques(scene, s.name, x, z, w, d, 1.27, 0);
+  // 南岸的羊圈在近景山脊后：名牌抬到草棚脊上，远处的镜头才读得到整行字。
+  addFrontBackPlaques(scene, s.name, x, z, w, d, 2.45, 0);
 }
 
 function buildTerraces(scene, s) {
@@ -279,8 +280,9 @@ function buildTerraces(scene, s) {
   terraces.userData.noAutoSign = true;
   terraces.userData.feature = "qinglan-terraces";
   terraces.userData.place = s.id;
-  addPlaque(scene, s.name, x, 1.4, z - d / 2 - 0.18, Math.PI, 2.2);
-  addPlaque(scene, s.name, x, 1.4, z + d / 2 + 0.18, 0, 2.2);
+  // 最南边的梯田也常被近景山石吃掉牌面，田头双面牌抬高到山石之上。
+  addPlaque(scene, s.name, x, 3.1, z - d / 2 - 0.18, Math.PI, 2.2);
+  addPlaque(scene, s.name, x, 3.1, z + d / 2 + 0.18, 0, 2.2);
 }
 
 function decorate(scene, s, mesh) {

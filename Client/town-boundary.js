@@ -259,6 +259,7 @@ function addBoundaryGate(scene, gate) {
   const group = new T.Group();
   group.name = gate.id;
   group.userData.boundaryGate = gate.id;
+  group.userData.plaque = gate.plaque;
   group.position.set(gate.x, 0, gate.z);
   group.rotation.y = gate.angle;
   // styledArch 在世界坐标的 x/z 上落笔；把他放进局部坐标为 0 的组，
@@ -266,8 +267,10 @@ function addBoundaryGate(scene, gate) {
   styledArch(group, { x: 0, z: 0, span: gate.span, style: gate.style });
 
   // 檐下木匾：先画木框、金边，再在浏览器里叠加两字镇名。
-  box("#35261d", 0, 2.02, 0.32, 1.86, 0.56, 0.12);
-  box("#c9a35c", 0, 2.02, 0.39, 1.68, 0.38, 0.035);
+  const plaqueY = 2.02;
+  group.userData.plaqueLocal = { y: plaqueY, z: 0.412, width: 1.56, height: 0.32 };
+  box("#35261d", 0, plaqueY, 0.32, 1.86, 0.56, 0.12);
+  box("#c9a35c", 0, plaqueY, 0.39, 1.68, 0.38, 0.035);
   flush(group);
   const texture = plaqueTexture(gate.plaque);
   if (texture) {
@@ -280,7 +283,7 @@ function addBoundaryGate(scene, gate) {
         side: T.DoubleSide,
       }),
     );
-    plaque.position.set(0, 2.02, 0.412);
+    plaque.position.set(0, plaqueY, 0.412);
     plaque.renderOrder = 3;
     group.add(plaque);
   }

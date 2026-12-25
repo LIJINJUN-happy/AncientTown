@@ -30,6 +30,9 @@ export function addPlaque(scene, text, x, y, z, angle = 0, span = 1.9) {
   const height = span * 0.235;
   const group = new T.Group();
   group.name = `牌匾 · ${text}`;
+  group.userData.plaque = text;
+  group.userData.boardWidth = span;
+  group.userData.boardHeight = height;
   group.position.set(x, y, z);
   group.rotation.y = angle;
   // 木框先归属到牌匾自己的小组，不能吞掉调用方待合并的户外零件。
@@ -54,11 +57,22 @@ export function addPlaque(scene, text, x, y, z, angle = 0, span = 1.9) {
 }
 
 // 一栋屋子的前后两面都挂上同一块全名牌，转镜头时不会只看到空木背。
-export function addFrontBackPlaques(scene, text, x, z, w, d, y, angle = 0) {
+export function addFrontBackPlaques(
+  scene,
+  text,
+  x,
+  z,
+  w,
+  d,
+  y,
+  angle = 0,
+  outset = 0,
+) {
   const c = Math.cos(angle),
     s = Math.sin(angle);
   for (const side of [1, -1]) {
-    const offset = d / 2 + 0.58;
+    // 有雨棚/披檐的铺面要把名牌再往外挪一点，才不会被棚沿切掉半行字。
+    const offset = d / 2 + 0.58 + outset;
     addPlaque(
       scene,
       text,

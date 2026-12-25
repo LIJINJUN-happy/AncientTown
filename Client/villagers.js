@@ -1448,6 +1448,10 @@ export function newcomers(m, i, t) {
 }
 export function pose(m, i, t, stride = 0, moving = 0) {
   const step = Math.sin(stride) * moving;
+  // 站定的人也要有气息：四肢随呼吸轻轻换重，不再从头到脚只有头和眼睛在动。
+  // moving=1 时这一项归零，赶路/干活的摆动完全照旧。
+  const idle = 1 - Math.min(1, moving);
+  const breathe = Math.sin(t * 1.28 + i * 0.67) * idle;
   const [head, body, leftArm, leftLeg, rightArm, rightLeg] = m.children;
   const blink = (t + i * 0.793) % (3.4 + (i % 5) * 0.37);
   head.children[0].scale.y =
@@ -1458,10 +1462,10 @@ export function pose(m, i, t, stride = 0, moving = 0) {
     0.023 * step,
   );
   body.rotation.y = 0.064 * step;
-  leftLeg.rotation.x = 0.338 * step;
-  rightLeg.rotation.x = -0.338 * step;
-  leftArm.rotation.x = -0.249 * step - 0.126;
-  rightArm.rotation.x = 0.249 * step - 0.126;
+  leftLeg.rotation.x = 0.338 * step + 0.022 * breathe;
+  rightLeg.rotation.x = -0.338 * step - 0.022 * breathe;
+  leftArm.rotation.x = -0.249 * step - 0.126 + 0.034 * breathe;
+  rightArm.rotation.x = 0.249 * step - 0.126 - 0.034 * breathe;
   leftArm.rotation.z = -0.071 - 0.032 * step;
   rightArm.rotation.z = 0.071 - 0.032 * step;
   for (const leg of [leftLeg, rightLeg])

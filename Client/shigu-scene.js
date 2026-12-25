@@ -231,6 +231,10 @@ function textTexture(text) {
 }
 function nameBoard(scene, text, x, y, z, w = 2.4, h = 0.66, ry = 0) {
   const g = new T.Group();
+  g.name = `石鼓名匾 · ${text}`;
+  g.userData.nameBoard = text;
+  g.userData.boardWidth = w;
+  g.userData.boardHeight = h;
   g.position.set(x, y, z);
   g.rotation.y = ry;
   scene.add(g);
@@ -651,7 +655,8 @@ function buildDrumTerrace(scene, roam) {
   }
   banner(scene, cx - 2.79, 4.25, cz + 2.0, 0.55, 2.25, "#a54132");
   banner(scene, cx + 2.79, 4.25, cz + 2.0, 0.55, 2.25, "#a54132");
-  nameBoard(scene, "石鼓台", cx, 5.63, cz + 2.16, 2.45, 0.64);
+  // 匾额挂到檐口前沿之外，镜头从东南上空看时不会被檐角遮住上半行字。
+  nameBoard(scene, "石鼓台", cx, 5.63, cz + 2.6, 2.45, 0.64);
   roam.rects.push({ x: cx, z: cz, hw: 5.08, hd: 4.26, angle: 0 });
   // 铜钉 / 盐霜旧痕在缓存里用名字留作验收
   face.name = "石鼓面";
@@ -734,7 +739,8 @@ function buildDrumTower(scene, x, z) {
   m.userData.house = { x, z, w: 5.1, d: 4.75, angle: 0, floors: 3 };
   banner(scene, x - 1.15, 4.55, z + 1.46, 0.5, 1.45, "#a64032");
   banner(scene, x + 1.15, 4.55, z + 1.46, 0.5, 1.45, "#a64032");
-  nameBoard(scene, "石鼓楼", x, 4.72, z + 1.56, 2.15, 0.56);
+  // 楼檐层层挑出，名牌向前挪到檐口之外，不躲在瓦檐后面。
+  nameBoard(scene, "石鼓楼", x, 4.72, z + 2.16, 2.15, 0.56);
   return m;
 }
 
@@ -795,7 +801,8 @@ function buildTeaStall(scene, x, z, roam) {
   }
   addLantern(scene, x - 2.3, 2.25, z + 2.22, 0.85);
   addLantern(scene, x + 2.3, 2.25, z + 2.22, 0.85);
-  nameBoard(scene, "半盏茶", x, 2.22, z + 2.5, 1.75, 0.52);
+  // 从另一侧环视时茶棚的一根前柱会切到末字，名牌向外挪出半个柱宽。
+  nameBoard(scene, "半盏茶", x, 2.22, z + 2.6, 1.75, 0.52);
   // 路牌、柱脚与桌凳的碰撞
   for (const sx of [-1, 1])
     for (const sz of [-1, 1])
@@ -842,7 +849,8 @@ function buildCouncilShed(scene, x, z, roam) {
   roam.rects.push({ x, z: z + 0.1, hw: 2.95, hd: 0.82, angle: 0 });
   roam.rects.push({ x, z: z - 0.95, hw: 2.6, hd: 0.17, angle: 0 });
   roam.rects.push({ x, z: z + 1.38, hw: 2.6, hd: 0.17, angle: 0 });
-  nameBoard(scene, "盐仓议事棚", x, 2.74, z + 2.17, 2.25, 0.52);
+  // 草檐和垂穗会盖住上半行字，名牌移到棚口最前沿。
+  nameBoard(scene, "盐仓议事棚", x, 2.74, z + 2.72, 2.25, 0.52);
   addLantern(scene, x - 3.1, 1.9, z + 2.18, 0.76);
   addLantern(scene, x + 3.1, 1.9, z + 2.18, 0.76);
   return m;
@@ -943,7 +951,8 @@ function buildOldStore(scene, x, z, roam) {
   m.userData.masonry = "red-brick";
   m.userData.roofStyle = "thatch";
   m.userData.house = { x, z, w: w + 0.15, d: d + 0.15, angle: 0, floors: 1 };
-  nameBoard(scene, "旧盐仓", x, 2.86, z + d / 2 + 0.16, 1.75, 0.5);
+  // 草檐会擦掉末尾和两侧笔画，抬高少许让整块匾露出。
+  nameBoard(scene, "旧盐仓", x, 2.96, z + d / 2 + 0.16, 1.75, 0.5);
   addLantern(scene, x - 2.6, 2.2, z + d / 2 + 0.5, 0.78);
   // 散落的旧盐包与木棋盘筐
   scatterSaltSacks(scene, x + 2.25, 0.38, z + d / 2 + 0.7, 2);
@@ -1067,7 +1076,8 @@ function buildCrescentSpring(scene, roam) {
   attachBox(scene, px, 0.87, pz, 0.34, 0.035, 0.24, "#d8c192");
   for (const [dx, dz] of [[-1.02, 0.06], [1.02, 0.06], [0.04, -0.82]])
     attachCyl(scene, px + dx, 0.48, pz + dz, 0.215, 0.25, 0.34, STONE_DARK, { radial: 10 });
-  nameBoard(scene, "月泉亭", px, 2.03, pz + 1.46, 1.22, 0.36);
+  // 旧名牌整个缩在攒尖亭顶里；降到檐下前柱间，露出一整行“月泉亭”。
+  nameBoard(scene, "月泉亭", px, 1.5, pz + 1.7, 1.22, 0.36);
   // 月牙泉木牌
   const bx = sx + 4.6, bz = sz - rz - 0.45;
   nameBoard(scene, "月牙泉", bx, 1.62, bz, 2.25, 0.6);
@@ -1190,7 +1200,8 @@ function buildPavilion(scene, x, z, roam) {
     attachBox(scene, x - 0.75, 2.03 - i * 0.145, z + 2.153, 0.055, 0.055, 0.012, "#6e4f37", { castShadow: false });
   attachBox(scene, x - 0.35, 1.48, z + 2.12, 0.14, 1.45, 0.035, "#b28d5b");
   attachBox(scene, x - 0.35, 1.48, z + 2.14, 0.09, 1.35, 0.015, "#d8ba86");
-  nameBoard(scene, "望沙亭", x, 2.82, z + 2.42, 1.8, 0.5);
+  // 亭顶的攒尖大檐会挡住旧位置，名牌降到亭檐下、柱枋之前。
+  nameBoard(scene, "望沙亭", x, 2.02, z + 2.77, 1.8, 0.5);
   bannersFor(scene, x, z);
   return { posts };
 }
@@ -1227,8 +1238,13 @@ function buildTownGate(scene, roam) {
   m.userData.style = "shigu-town-gate";
   addLantern(scene, x + 0.25, 3.05, -1.55, 0.9);
   addLantern(scene, x + 0.25, 3.05, 1.55, 0.9);
-  nameBoard(scene, "石鼓镇", x + 0.2, 3.32, 0, 2.1, 0.58, Math.PI / 2);
-  nameBoard(scene, "石鼓镇", x - 0.2, 3.32, 0, 2.1, 0.58, -Math.PI / 2);
+  // 双面名牌原先缩在窄窄的茅檐下面，两面都被檐角遮住。挪到檐外，
+  // 再用两根短木托从檐内接住，转动镜头时两面“石鼓镇”都能读全。
+  for (const side of [-1, 1]) {
+    nameBoard(scene, "石鼓镇", x + side, 3.32, 0, 2.1, 0.58, side * Math.PI / 2);
+    for (const sz of [-0.7, 0.7])
+      attachBox(scene, x + side * 0.56, 3.69, sz, 1, 0.055, 0.07, WOOD_DARK);
+  }
   return m;
 }
 
@@ -1563,7 +1579,8 @@ export function shiguLandscape(scene) {
   // 民居：先排屋，同一套错缝红砖墙 / 木腰檐 / 草棚顶
   const houses = [
     // 主街北侧
-    [6.8, -7.3, 4.6, 3.2, 1, 0.01], [12.2, -7.5, 4.8, 3.3, 1, -0.01],
+    // 主街起首两屋留足檐距，草棚两重檐不再互相切入。
+    [6.0, -7.3, 4.6, 3.2, 1, 0.01], [12.2, -7.5, 4.8, 3.3, 1, -0.01],
     [40.5, -7.4, 4.4, 3.2, 1, 0.02], [41.3, -14.6, 4.6, 3.4, 1, -0.02],
     [42.2, -21.8, 4.2, 3.2, 1, 0.03],
     // 后排

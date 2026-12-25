@@ -1,11 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BoxGeometry, Mesh, MeshBasicMaterial, Scene } from "three";
+import {
+  BoxGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  Quaternion,
+  Scene,
+  Vector3,
+} from "three";
 import { landscape } from "./land.js";
 import { roads } from "./roads.js";
 import { createJourney } from "./journey.js";
-import { roofClearance } from "./garden.js";
+import { roofClearance, TREE_CROWN_PIVOT } from "./garden.js";
 import { exploreGroups, explorePlaces, extraBlocks } from "./worldmap.js";
 import { places } from "./story.js";
 import { buildYunxiSacredTree, SACRED_TREE } from "./yunxi-sacred-tree.js";
@@ -27,7 +34,7 @@ test("归雁圣树是舆图可达的靖王府旁静景，带了一块树干碰�
   );
   const world = readFileSync(new URL("./world.js", import.meta.url), "utf8");
   assert.match(world, /buildYunxiSacredTree\(scene, foliage\)/);
-  assert.match(world, /sacredTree\.update\(ambientTime\)/);
+  assert.match(world, /sacredTree\.update\(ambientTime, camera\)/);
 
   const map = new Scene();
   landscape(map);
@@ -102,5 +109,59 @@ test("圣树把附近普通树清走，树冠下挂满会随风轻摆的许愿�
     [...result.root.children].every((o) =>
       Number.isFinite(o.position.x + o.position.y + o.position.z),
     ),
+  );
+  // 树冠的立面随镜头转向；许愿牌、红绸和祈愿光点必须绕同一树根转。
+  const before = result.plaques[0].group.getWorldPosition(new Vector3());
+  const camera = {
+    getWorldDirection(target) {
+      return target.set(1, 0, 0);
+    },
+  };
+  result.update(2.1, camera);
+  assert.ok(Math.abs(result.ornaments.rotation.y + Math.PI / 2) < 1e-9);
+  assert.ok(Math.abs(result.ornaments.rotation.x) < 1e-9);
+  assert.ok(Math.abs(result.ornaments.rotation.z) < 1e-9);
+  const after = result.plaques[0].group.getWorldPosition(new Vector3());
+  assert.ok(before.distanceTo(after) > 0.2, "许愿牌世界坐标应随镜头转向");
+  assert.ok(
+    Math.abs(
+      before.clone().sub(result.root.position).length() -
+        after.clone().sub(result.root.position).length(),
+    ) < 1e-9,
+    "挂饰不离开树冠",
+  );
+  // 上下调俯仰角也会转树冠：挂饰须绕同一支点翻过去，不能只跟左右环视。
+  const tilted = {
+    getWorldDirection(target) {
+      return target.set(0, -0.6, -0.8);
+    },
+  };
+  result.update(2.1, tilted);
+  const expected = new Quaternion()
+    .setFromAxisAngle(new Vector3(0, 1, 0), 0)
+    .multiply(
+      new Quaternion().setFromAxisAngle(
+        new Vector3(1, 0, 0),
+        Math.atan2(-0.6, Math.hypot(0, 0.8)),
+      ),
+    );
+  assert.ok(result.ornaments.quaternion.angleTo(expected) < 1e-6);
+  const pivot = new Vector3(
+    0,
+    TREE_CROWN_PIVOT * SACRED_TREE.height - result.root.position.y,
+    0,
+  );
+  const expectedPosition = pivot
+    .clone()
+    .sub(pivot.clone().applyQuaternion(expected));
+  assert.ok(result.ornaments.position.distanceTo(expectedPosition) < 1e-9);
+  const tiltedPosition = result.plaques[0].group.getWorldPosition(new Vector3());
+  assert.ok(after.distanceTo(tiltedPosition) > 0.2, "许愿牌应随俯仰角翻动");
+  const pivotWorld = result.root.position.clone().add(pivot);
+  assert.ok(
+    Math.abs(
+      after.distanceTo(pivotWorld) - tiltedPosition.distanceTo(pivotWorld),
+    ) < 1e-9,
+    "俯仰后挂饰仍绕树冠中心等距旋转",
   );
 });

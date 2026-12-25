@@ -255,7 +255,25 @@ function decorate(scene, s, mesh) {
       );
     flush(scene);
   }
-  addFrontBackPlaques(scene, name, x, z, w, d, 1.32, 0);
+  // 鱼市、售米处的雨棚和酒坊、米酒铺的檐沿都会割到名牌边角，名牌随之前移，
+  // 挂在各自檐口之外；没有外挑遮挡的铺面仍保持原来的位置。
+  const plaqueOutset =
+    s.id === "linjiangFishMarket" || s.id === "linjiangRiceSale"
+      ? 0.82
+      : s.id === "linjiangWinery" || s.id === "linjiangRiceWineShop"
+        ? 0.15
+        : 0;
+  addFrontBackPlaques(
+    scene,
+    name,
+    x,
+    z,
+    w,
+    d,
+    1.32,
+    0,
+    plaqueOutset,
+  );
   mesh.userData.noAutoSign = true;
   mesh.userData.place = s.id;
 }
@@ -387,8 +405,9 @@ export function buildLinjiangWestBank(scene) {
     decorate(scene, s, mesh);
   }
   // 西桥落点的双面门额，给这座城门一个新名分。
-  addPlaque(scene, "临江城门", 39.4, 3.03, 16, Math.PI / 2, 2.35);
-  addPlaque(scene, "临江城门", 39.4, 3.03, 16, -Math.PI / 2, 2.35);
+  // 双面门额原来贴在门楼的窄檐里，被翘角剪掉大半；各自向外让开一点。
+  addPlaque(scene, "临江城门", 39.65, 3.13, 16, Math.PI / 2, 2.35);
+  addPlaque(scene, "临江城门", 39.15, 3.13, 16, -Math.PI / 2, 2.35);
   for (const [x, z] of [
     [27.4, 14.4],
     [27.4, 17.6],

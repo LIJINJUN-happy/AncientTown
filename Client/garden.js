@@ -128,6 +128,9 @@ const crownBase = 0.24;
 const crownHalf = (1 - crownBase) / 2;
 const crownCenter = 1 - crownHalf;
 const crownRadius = Math.hypot(0.5, crownHalf);
+// 树冠在 mesh 本地坐标（y 尚未乘 height）中绕这个高度转；同一常数也给
+// 归雁圣树的挂饰用，保证俯仰视角下许愿牌与树冠绕同一个中心。
+export const TREE_CROWN_PIVOT = crownCenter - root;
 function treeShape() {
   const geometry = new T.PlaneGeometry(1, 1, 1, 2);
   const { position, uv } = geometry.attributes;

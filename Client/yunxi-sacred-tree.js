@@ -1,6 +1,7 @@
 import * as T from "three";
 import { exploreGroups, explorePlaces, extraBlocks } from "./worldmap.js";
 import { places } from "./story.js";
+import { TREE_CROWN_PIVOT } from "./garden.js";
 
 // 靖王府北侧草坡上的归雁圣树：一株大到压过屋脊的常青古树，树冠下密密挂着
 // 云溪人写的许愿牌。它是一处主世界静景，不占镇务等级、任务或存档字段。
@@ -409,6 +410,12 @@ export function buildYunxiSacredTree(scene, foliage) {
   // 一圈浅浅的石台与香案，给“许愿”一个落脚的礼敬处。
   addAltar(root);
 
+  // 树冠是一块随镜头转向的立面，挂饰必须围着同一根树干转。石台、石碑
+  // 留在 root 上，许愿牌、红绸、树晕与祈愿光点统一挂在 ornaments 上。
+  const ornaments = new T.Group();
+  ornaments.name = "圣树挂饰";
+  root.add(ornaments);
+
   // 许愿牌：上百块，沿树冠的弧面分三层挂下，红绳系在看不见的枝上。
   const plaqueTextures = WISHES.map((_, i) => wishTexture(i));
   const plaqueWidth = 0.42;
@@ -447,7 +454,7 @@ export function buildYunxiSacredTree(scene, foliage) {
     mesh.renderOrder = 20;
     group.add(mesh);
     group.rotation.y = random() * 1.0 - 0.5;
-    root.add(group);
+    ornaments.add(group);
     plaques.push({
       group,
       phase: random() * Math.PI * 2,
@@ -457,7 +464,7 @@ export function buildYunxiSacredTree(scene, foliage) {
     });
   }
 
-  const ribbons = addRedRibbons(root, w, h, random);
+  const ribbons = addRedRibbons(ornaments, w, h, random);
 
   // 淡淡的金色树晕与绕树的祈愿光点，只添一层“圣”的气息。
   const halo = new T.Sprite(
@@ -475,7 +482,7 @@ export function buildYunxiSacredTree(scene, foliage) {
   halo.position.set(0, h * 0.67, -0.18);
   halo.scale.set(w * 1.2, h * 0.78, 1);
   halo.renderOrder = 1;
-  root.add(halo);
+  ornaments.add(halo);
 
   const glows = [];
   const glowTexture = haloTexture();
@@ -501,7 +508,7 @@ export function buildYunxiSacredTree(scene, foliage) {
     const size = 0.1 + random() * 0.13;
     glow.scale.set(size, size, 1);
     glow.renderOrder = 22;
-    root.add(glow);
+    ornaments.add(glow);
     glows.push({
       glow,
       phase: random() * Math.PI * 2,
@@ -511,7 +518,26 @@ export function buildYunxiSacredTree(scene, foliage) {
     });
   }
 
-  function update(time) {
+  const direction = new T.Vector3(0, 0, -1);
+  const crownPivot = new T.Vector3(0, TREE_CROWN_PIVOT * h - root.position.y, 0);
+  const yaw = new T.Quaternion();
+  const pitch = new T.Quaternion();
+  const up = new T.Vector3(0, 1, 0);
+  const right = new T.Vector3(1, 0, 0);
+  function update(time, camera) {
+    if (camera) camera.getWorldDirection(direction);
+    const horizontal = Math.hypot(direction.x, direction.z);
+    // garden.treeShape() 把树冠绕树身中段朝向镜头：先随镜头俯仰绕本地 X
+    // 轴转，再绕竖轴转到 (-dz, dx) 的朝向。挂饰绕同一个支点做同样的
+    // 转动，所以左右环视或上下调整俯仰角时都不会留在原地。
+    const yawAngle =
+      horizontal > 1e-6 ? Math.atan2(-direction.x, -direction.z) : 0;
+    yaw.setFromAxisAngle(up, yawAngle);
+    pitch.setFromAxisAngle(right, Math.atan2(direction.y, horizontal));
+    ornaments.quaternion.copy(yaw).multiply(pitch);
+    ornaments.position
+      .copy(crownPivot)
+      .sub(crownPivot.clone().applyQuaternion(ornaments.quaternion));
     for (const p of plaques) {
       const sway = Math.sin(time * p.speed + p.phase);
       p.group.rotation.z = p.tilt + sway * p.twist;
@@ -528,5 +554,5 @@ export function buildYunxiSacredTree(scene, foliage) {
     }
   }
   update(0);
-  return { update, root, plaques, ribbons, glows, tree: bigTree, cleared };
+  return { update, root, ornaments, plaques, ribbons, glows, tree: bigTree, cleared };
 }

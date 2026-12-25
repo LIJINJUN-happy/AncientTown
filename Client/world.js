@@ -547,7 +547,7 @@ export function world(select, time, follow, app) {
       camera,
       app.playing() ? walker.player : null,
     );
-    sacredTree.update(ambientTime);
+    sacredTree.update(ambientTime, camera);
     treeAnimals.update(dt, ambientTime, look, camera, hour.clock);
     nocturnal.update(dt, hour.clock, look, ambientTime, camera, rainState);
     village.update(dt, ambientTime, hour.clock);
